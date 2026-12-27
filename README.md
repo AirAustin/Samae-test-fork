@@ -106,6 +106,7 @@ See [the changelog](CHANGELOG.md) for the latest source changes. In the app, ope
 - Splork — hotd0g fork; unified MobileGestalt cache token/App Group race
 - [huami1314 — GestaltX](https://github.com/huami1314/GestaltX) — unified MobileGestalt token route and capability key mappings
 - [forcequitOS/worse_query](https://github.com/forcequitOS/worse_query) — App Group container query / legacy symlink technique
+- [kolbicz — WQ Files](https://github.com/kolbicz/WQFiles) — LaunchServices container/name lookup and cache-cleaner reference
 - Terminus — 0xjohnny, ecc521 and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox tokens
 - FilzaJailed27 — Terminus bridge and sandbox-escape reference
 - libgrabkernel2 — Alfie CG (MIT); partial — Dhinak G (MIT), bundled with Terminus

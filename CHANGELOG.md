@@ -27,6 +27,8 @@
 ### App lists and local data
 
 - App Badges, App Launch Images, App Sound Files, App Caches, and app pickers share a consistent row layout. App Caches is available under Apps. Scans show inline progress and group results by app data, shared app groups, and extensions. Select a category to see its total or clean its results.
+- App Caches now resolves containers from the LaunchServices records (and the container identifier attributes) instead of showing UUIDs. Extension rows show the parent app name plus the extension label, App Group rows say “App Group”, and the cleaner skips Samae's own container.
+- App icons now fall back through App Group/extension parent bundle IDs, try the system icon API for installed and built-in apps, and use the App Store only when no local icon is available.
 - App Sound Files and App Launch Images scan readable folders first, list matching apps, and let you scan again.
 - Backups has a clearer overview and confirmation before deleting saved originals. Settings can schedule a local reset with or without keeping backups.
 - Test Access shows a plain-language result. Credits identify Facet as huami1314’s project.
