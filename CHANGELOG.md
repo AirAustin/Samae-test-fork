@@ -1,5 +1,15 @@
 # Samae changelog
 
+## 3.0.3 (2026-12-27)
+
+### Terminus
+
+- Updated the bundled Terminus core to [`Mikasa-san/Terminus`](https://github.com/Mikasa-san/Terminus) `74ba6ab`, expanding the exact-build target table from 8 to 35 profiles.
+- Added the S4, S5, S6, S9, S10, and `zero_s9_h18` carrier templates and their linker sections, plus the updated exact-write handling for H16/H18 targets.
+- Brought in the matching kernelcache handling, memory-pressure limiting during KASLR, local `HOST_VM_INFO64` ABI layout, and iPhone14,5 socket target support from the same revision.
+- Kept Samae's KPF patchfinder fallback, process-layout query, sandbox-token issuance, and automatic hotd0g fallback intact.
+- Documented every port and its validation status in [docs/terminus-device-support.md](docs/terminus-device-support.md). It lists 34 in-range device/build pairs for iOS 27.0–27.2.1; an additional 27.3 RC profile remains outside the enabled range.
+
 ## 3.0.2 (2026-12-27)
 
 ### Automatic Terminus fallback

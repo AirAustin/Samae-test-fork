@@ -78,6 +78,7 @@
 		5ADEF2ABE7E4871BF9928A2A /* ParticleSpriteRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF9084EF36D7B8D9FFE9724 /* ParticleSpriteRenderer.swift */; };
 		5BFDB7C56F841E60940812B3 /* OTAStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEB398023CA0496A5AC2A06 /* OTAStore.swift */; };
 		5D61F2AB599A999436F54F5F /* LockScreenSimulatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12293B142D2E16C99936CC49 /* LockScreenSimulatorView.swift */; };
+		5E021C8BCB515A5A833004C4 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 42F9271232D622DAF11E9A34 /* README.md */; };
 		5E2B8104688E8FD58C0A4D4C /* IconBatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CAAF419DF40AA0B88DAF8D /* IconBatchView.swift */; };
 		603D8517AB2CB22E265FB00E /* UIKitTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC29C64241108DF905A4FB57 /* UIKitTool.swift */; };
 		62B0297FEF756108C44FE667 /* CacheTokenAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = CB73A27046C456AC344C7EE5 /* CacheTokenAccess.m */; };
@@ -285,6 +286,7 @@
 		3E8E06984FC53C50D079D79B /* MobileGestaltExtra.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileGestaltExtra.swift; sourceTree = "<group>"; };
 		41197D525E345C3DBFE908E1 /* Samae.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Samae.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4121DD5E612C9BBD15FA00DA /* MorphEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorphEditorView.swift; sourceTree = "<group>"; };
+		42F9271232D622DAF11E9A34 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		4318187A260BD972EB33CEB0 /* hi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hi; path = hi.lproj/Localizable.strings; sourceTree = "<group>"; };
 		455107546F31C3620F3698AA /* MobileGestalt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileGestalt.swift; sourceTree = "<group>"; };
 		462F8E921BFE4796F2CCA65A /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsView.swift; sourceTree = "<group>"; };
@@ -906,6 +908,7 @@
 		FA75DA750233C57F0EAF5A71 /* third_party */ = {
 			isa = PBXGroup;
 			children = (
+				42F9271232D622DAF11E9A34 /* README.md */,
 				F74CED239833BF03DF596D71 /* libgrabkernel2 */,
 				B80C51743C732A9BFD2EA07A /* partial */,
 			);
@@ -1051,6 +1054,7 @@
 				43ED512024E1A7D52C81E909 /* Localizable.strings in Resources */,
 				2F11A43CEF2F9A0EDE58F96C /* PosterSeed.bundle in Resources */,
 				0EB586F559C79013A63E6995 /* PresetGallery.bundle in Resources */,
+				5E021C8BCB515A5A833004C4 /* README.md in Resources */,
 				02186FAB0A475D6B7890B8A2 /* VideoCAML in Resources */,
 				875A81E5358F6EA27B69E1B7 /* changelog.json in Resources */,
 			);
@@ -1324,7 +1328,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -1345,7 +1349,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.0.2;
+				MARKETING_VERSION = 3.0.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1385,11 +1389,22 @@
 					"-Wl,-no_compact_unwind",
 					"-Wl,-sectcreate,__HWX,__read,$(SRCROOT)/Sources/Access/terminus/resources/read_template.hwx",
 					"-Wl,-sectcreate,__HWX,__read_h12,$(SRCROOT)/Sources/Access/terminus/resources/read_h12_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s4,$(SRCROOT)/Sources/Access/terminus/resources/read_s4_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s5,$(SRCROOT)/Sources/Access/terminus/resources/read_s5_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s6,$(SRCROOT)/Sources/Access/terminus/resources/read_s6_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s9,$(SRCROOT)/Sources/Access/terminus/resources/read_s9_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s10,$(SRCROOT)/Sources/Access/terminus/resources/read_s10_template.hwx",
 					"-Wl,-sectcreate,__HWX,__write_max,$(SRCROOT)/Sources/Access/terminus/resources/write_max_template.hwx",
 					"-Wl,-sectcreate,__HWX,__write_exact6,$(SRCROOT)/Sources/Access/terminus/resources/write_exact6_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero,$(SRCROOT)/Sources/Access/terminus/resources/zero_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero_h12,$(SRCROOT)/Sources/Access/terminus/resources/zero_h12_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_h18_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s4,$(SRCROOT)/Sources/Access/terminus/resources/zero_s4_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s5,$(SRCROOT)/Sources/Access/terminus/resources/zero_s5_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s6,$(SRCROOT)/Sources/Access/terminus/resources/zero_s6_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s9,$(SRCROOT)/Sources/Access/terminus/resources/zero_s9_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s9_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_s9_h18.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s10,$(SRCROOT)/Sources/Access/terminus/resources/zero_s10_template.hwx",
 					"-lcompression",
 					"-lz",
 				);
@@ -1436,7 +1451,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -1451,7 +1466,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.0.2;
+				MARKETING_VERSION = 3.0.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1516,11 +1531,22 @@
 					"-Wl,-no_compact_unwind",
 					"-Wl,-sectcreate,__HWX,__read,$(SRCROOT)/Sources/Access/terminus/resources/read_template.hwx",
 					"-Wl,-sectcreate,__HWX,__read_h12,$(SRCROOT)/Sources/Access/terminus/resources/read_h12_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s4,$(SRCROOT)/Sources/Access/terminus/resources/read_s4_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s5,$(SRCROOT)/Sources/Access/terminus/resources/read_s5_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s6,$(SRCROOT)/Sources/Access/terminus/resources/read_s6_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s9,$(SRCROOT)/Sources/Access/terminus/resources/read_s9_template.hwx",
+					"-Wl,-sectcreate,__HWX,__read_s10,$(SRCROOT)/Sources/Access/terminus/resources/read_s10_template.hwx",
 					"-Wl,-sectcreate,__HWX,__write_max,$(SRCROOT)/Sources/Access/terminus/resources/write_max_template.hwx",
 					"-Wl,-sectcreate,__HWX,__write_exact6,$(SRCROOT)/Sources/Access/terminus/resources/write_exact6_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero,$(SRCROOT)/Sources/Access/terminus/resources/zero_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero_h12,$(SRCROOT)/Sources/Access/terminus/resources/zero_h12_template.hwx",
 					"-Wl,-sectcreate,__HWX,__zero_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_h18_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s4,$(SRCROOT)/Sources/Access/terminus/resources/zero_s4_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s5,$(SRCROOT)/Sources/Access/terminus/resources/zero_s5_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s6,$(SRCROOT)/Sources/Access/terminus/resources/zero_s6_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s9,$(SRCROOT)/Sources/Access/terminus/resources/zero_s9_template.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s9_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_s9_h18.hwx",
+					"-Wl,-sectcreate,__HWX,__zero_s10,$(SRCROOT)/Sources/Access/terminus/resources/zero_s10_template.hwx",
 					"-lcompression",
 					"-lz",
 				);
