@@ -11,7 +11,10 @@
 ### Access
 
 - iOS 27.0–27.2.1 (builds 24A/24B) now uses Terminus automatically: ANE kernel read/write issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache without a carrier folder.
-- iOS 27.3–27.4 beta 1 and iOS 26 keep the hotd0g/blobswap carrier route and Splork's MobileGestalt cache token.
+- iOS 27.3–27.4 beta 1 uses hotd0g file access with an automatic carrier: a visible file in the app's own Documents supplies the FileProvider identifier, so no On My iPhone folder has to be selected. The Splork App Group race is used only for the MobileGestalt cache.
+- iOS 27.3 tests confirmed that `com.apple.developer.siri` and the VoiceShortcuts mach-lookup exception are not required for the hotd0g connection or the App Group parent grant. `Samae.entitlements` no longer declares either; the App Group remains required for Samae's MobileGestalt tools.
+- The App Group-free MobileGestalt write routes tested on iOS 27.3 (legacy class-13 and class-2 container queries, direct LocalStorage `fid`, and the MobileHouseArrest code-signing identity) are patched or denied; see `docs/27.3-app-group-test-notes.md`.
+- iOS 26 keeps the hotd0g/blobswap carrier route and Splork's MobileGestalt cache token.
 - Test Access shows the active access method, Terminus status, covered roots, and checks `/Applications` in addition to the protected data paths on the Terminus route.
 - Terminus sandbox tokens are cached privately per boot; the first run may download the exact kernelcache. Two unfinished runs disable Terminus until `Documents/.terminus_attempts` is deleted.
 
