@@ -49,6 +49,11 @@ struct StatusBarConfig: Equatable, Codable {
     var hideRingerSilence = false
     var hideQuietMode = false
     var hideBluetooth = false
+    var hideWiFi = false
+    var hideCellular = false
+    var hideBattery = false
+    var hideClock = false
+    var hideTethering = false
 
     init() {}
 
@@ -78,12 +83,17 @@ struct StatusBarConfig: Equatable, Codable {
         hideRingerSilence = try c.decodeIfPresent(Bool.self, forKey: .hideRingerSilence) ?? false
         hideQuietMode = try c.decodeIfPresent(Bool.self, forKey: .hideQuietMode) ?? false
         hideBluetooth = try c.decodeIfPresent(Bool.self, forKey: .hideBluetooth) ?? false
+        hideWiFi = try c.decodeIfPresent(Bool.self, forKey: .hideWiFi) ?? false
+        hideCellular = try c.decodeIfPresent(Bool.self, forKey: .hideCellular) ?? false
+        hideBattery = try c.decodeIfPresent(Bool.self, forKey: .hideBattery) ?? false
+        hideClock = try c.decodeIfPresent(Bool.self, forKey: .hideClock) ?? false
+        hideTethering = try c.decodeIfPresent(Bool.self, forKey: .hideTethering) ?? false
     }
 
     var isEmpty: Bool { self == StatusBarConfig() }
 
     var hasHiddenIcons: Bool {
-        hideVPN || hideLocation || hideRotationLock || hideAlarm || hideRingerSilence || hideQuietMode || hideBluetooth
+        hideVPN || hideLocation || hideRotationLock || hideAlarm || hideRingerSilence || hideQuietMode || hideBluetooth || hideWiFi || hideCellular || hideBattery || hideClock || hideTethering
     }
 
     var hasCarrierName: Bool {

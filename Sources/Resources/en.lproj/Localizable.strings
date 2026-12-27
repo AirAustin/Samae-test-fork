@@ -3209,3 +3209,8 @@
 "Apply Failed" = "Apply Failed";
 "Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Choose a .passthm, a ZIP, or a folder that contains the dialer key images.";
 "Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically.";
+"Hide Wi-Fi" = "Hide Wi-Fi";
+"Hide Cellular" = "Hide Cellular";
+"Hide Battery" = "Hide Battery";
+"Hide Clock" = "Hide Clock";
+"Hide Personal Hotspot" = "Hide Personal Hotspot";
