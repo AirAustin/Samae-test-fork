@@ -1,6 +1,14 @@
 # Samae changelog
 
-## 3.0 (unreleased)
+## 3.0.1 (2026-12-27)
+
+- Installed Wallpapers resolves the newest versioned PosterBoard snapshot and can save or share the HEIC originals.
+- App Caches shows real app names and icons from the LaunchServices records instead of UUIDs.
+- hotd0g no longer requires the Siri entitlement; iOS 27.3 App Group limits documented.
+- The Cloud gallery's **Camlo Official** channel loads from the public Camlo wallpaper repo again, alongside CAPlayground, Nugget and the built-in landscapes.
+- Localization: the new Wallpapers, Studio, Cloud and Settings screens are now fully translated across all 13 languages.
+
+## 3.0 (2026-12-26)
 
 ### Search
 
