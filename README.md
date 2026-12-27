@@ -35,7 +35,7 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 - **Automatic Terminus fallback.** On **iOS 27.0–27.2.1 (24A/24B)**, if Terminus fails to open, Samae automatically switches to **hotd0g/blobswap file access** and **Splork’s legacy MobileGestalt cache token** in the same process. No relaunch or reinstall is needed, and a fresh launch tries Terminus again.
 - **One effective route everywhere.** File grants, direct I/O, UIKit/CSStore, MobileGestalt, TwitterGlass, Settings, and Test Access now all follow the active route. If the Terminus fallback also cannot discover a carrier, Settings → Access falls back to the **On My iPhone** folder picker instead of showing Terminus-only guidance.
 - **Better diagnostics.** A failed Terminus run is recorded in Session Log with the automatic switch to hotd0g/Splork. **Settings → Access → Test Access** retries Terminus, then probes the hotd0g carrier, XPC connection, Splork token, and representative system paths.
-- **Faster rebuilds.** The new [build-ipa.sh](scripts/build-ipa.sh) keeps a reusable DerivedData path, defaults to incremental Swift compilation, disables the index store, and skips dSYM generation. It also ad-hoc signs the widget and app with their entitlements before packaging. GitHub Actions uses the same script and caches its DerivedData between runs; the first cold build still compiles everything.
+- **Faster rebuilds.** The new [build-ipa.sh](scripts/build-ipa.sh) keeps a reusable DerivedData path, defaults to incremental Swift compilation, disables the index store, and skips dSYM generation. It also ad-hoc signs the widget and app with their entitlements before packaging. GitHub Actions uses the same script and caches its DerivedData plus Xcode's shared module caches between runs; the first cold build still compiles everything.
 
 ## What’s new in 3.0
 
@@ -173,7 +173,7 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 
 ## Releases
 
-GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It uses [build-ipa.sh](scripts/build-ipa.sh) with incremental Release compilation, caches DerivedData between runs, and ad-hoc signs the widget and app with their entitlements. No Apple Developer certificate is needed for the ad-hoc IPA; a sideloading tool still signs it with your own certificate and profile.
+GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It uses [build-ipa.sh](scripts/build-ipa.sh) with incremental Release compilation, caches DerivedData and the shared Xcode module caches between runs, and ad-hoc signs the widget and app with their entitlements. No Apple Developer certificate is needed for the ad-hoc IPA; a sideloading tool still signs it with your own certificate and profile.
 
 1. Open **Actions → Build IPA → Run workflow**.
 2. Pick the branch, tag, or commit to build.

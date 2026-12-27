@@ -24,7 +24,7 @@
           "date": "2026-12-27",
           "localizedDescription": "• Automatic Terminus fallback: if Terminus fails on iOS 27.0–27.2.1, Samae switches to hotd0g/blobswap file access and Splork's legacy MobileGestalt cache token in the same process\n• File grants, direct I/O, UIKit, MobileGestalt, Settings, and Test Access all follow the active route\n• Test Access retries Terminus, then probes the hotd0g carrier, XPC connection, Splork token, and representative system paths\n• No relaunch or reinstall is needed; a fresh launch tries Terminus again\n• If automatic carrier discovery fails, Settings → Access offers the On My iPhone folder picker\n• Faster builds: incremental Release compilation with a cached DerivedData path in CI, plus ad-hoc signing of the app and widget with their entitlements",
           "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/3.0.2/Samae_3.0.2.ipa",
-          "size": 17784692,
+          "size": 17634007,
           "minOSVersion": "26.0",
           "maxOSVersion": "27.9"
         },

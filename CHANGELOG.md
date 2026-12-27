@@ -13,7 +13,7 @@
 
 - Added `scripts/build-ipa.sh` for local and CI builds: release compilation, ad-hoc signing of the widget and app with their entitlements, signature verification, and `Samae.ipa` packaging.
 - Rebuilds reuse a persistent DerivedData path and default to incremental Swift compilation, with the index store disabled and dSYM generation skipped. A cold build still compiles everything. Override `SWIFT_COMPILATION_MODE`, `DEBUG_INFORMATION_FORMAT`, `DERIVED_DATA_PATH`, `MARKETING_VERSION`, or `IPA_PATH` when needed.
-- GitHub Actions now restores and saves the same DerivedData cache, skips installing XcodeGen when it is already present, and uses the shared build script for the signed release IPA.
+- GitHub Actions now restores and saves the same DerivedData plus Xcode's shared SDK/module caches, skips installing XcodeGen when it is already present, and uses the shared build script for the signed release IPA.
 
 ## 3.0.1 (2026-12-27)
 

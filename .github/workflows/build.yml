@@ -68,7 +68,11 @@ jobs:
         continue-on-error: true
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/SamaeDerivedData
+          path: |
+            ${{ runner.temp }}/SamaeDerivedData
+            ~/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+            ~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
+            ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
           key: ${{ steps.cache-key.outputs.key }}
           restore-keys: |
             samae-xcode271-build-v1-
@@ -128,7 +132,11 @@ jobs:
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/SamaeDerivedData
+          path: |
+            ${{ runner.temp }}/SamaeDerivedData
+            ~/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+            ~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
+            ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
           key: ${{ steps.cache-key.outputs.key }}
 
       - name: Upload IPA artifact
