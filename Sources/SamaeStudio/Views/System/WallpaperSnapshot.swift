@@ -2,256 +2,345 @@
 
 import Compression
 import CoreGraphics
+import ImageIO
 import Metal
 import Photos
 import SwiftUI
 import UIKit
 
-private enum SnapshotSide: String, CaseIterable, Identifiable, Sendable {
-    case lock, home
-
-    var id: Self { self }
-    var title: String { self == .lock ? L("Lock Screen") : L("Home Screen") }
-    var suffix: String { "-\(rawValue).atx" }
-}
-
-private enum WallpaperImageRole: String, Sendable {
-    case original, portrait
+private enum WallpaperImageKind: CaseIterable, Hashable, Sendable {
+    case lock, home, original, portrait
 
     var title: String {
-        self == .original ? L("Original") : L("Portrait Layer Background")
+        switch self {
+        case .lock: return L("Lock Screen")
+        case .home: return L("Home Screen")
+        case .original: return L("Original")
+        case .portrait: return L("Portrait Layer Background")
+        }
     }
 
-    var fileName: String {
-        self == .original ? "original.heic" : "portrait-layer_background.heic"
+    var symbol: String {
+        switch self {
+        case .lock: return "lock"
+        case .home: return "house"
+        case .original: return "photo"
+        case .portrait: return "person.crop.rectangle"
+        }
+    }
+
+    var isSnapshot: Bool { self == .lock || self == .home }
+
+    func matches(_ file: URL) -> Bool {
+        let name = file.lastPathComponent.lowercased()
+        switch self {
+        case .lock: return name.hasSuffix("-lock.atx")
+        case .home: return name.hasSuffix("-home.atx")
+        case .original: return name == "original.heic"
+        case .portrait: return name == "portrait-layer_background.heic"
+        }
     }
 }
 
-private struct WallpaperImageFile: Identifiable, Sendable {
-    let id: String
+private struct WallpaperImageFile: Identifiable, Hashable, Sendable {
     let url: URL
-    let data: Data
-    let version: Int
-    let role: WallpaperImageRole
+    let kind: WallpaperImageKind
     let relativePath: String
 
+    var id: URL { url }
     var fileName: String { url.lastPathComponent }
+    var pngName: String { url.deletingPathExtension().lastPathComponent + ".png" }
 }
 
-private struct WallpaperSnapshotResult: Sendable {
-    let images: [SnapshotSide: Data]
-    let rawSnapshots: [SnapshotSide: Data]
-    let snapshotFiles: [SnapshotSide: URL]
-    let originals: [WallpaperImageFile]
-    let portraits: [WallpaperImageFile]
-    let versions: [Int]
-    let failed: Bool
+private struct WallpaperSnapshotCatalog: Sendable {
+    let files: [WallpaperImageFile]
+    let version: Int?
 
-    static let empty = WallpaperSnapshotResult(
-        images: [:], rawSnapshots: [:], snapshotFiles: [:],
-        originals: [], portraits: [], versions: [], failed: false
-    )
+    var snapshots: [WallpaperImageFile] { files.filter { $0.kind.isSnapshot } }
+    var artwork: [WallpaperImageFile] { files.filter { !$0.kind.isSnapshot } }
 }
 
 struct WallpaperSnapshotView: View {
     let poster: SystemPosterRecord
-    @State private var side: SnapshotSide = .lock
-    @State private var reading = false
-    @State private var saving = false
-    @State private var images: [SnapshotSide: Data] = [:]
-    @State private var rawSnapshots: [SnapshotSide: Data] = [:]
-    @State private var snapshotFiles: [SnapshotSide: URL] = [:]
-    @State private var originals: [WallpaperImageFile] = []
-    @State private var portraits: [WallpaperImageFile] = []
-    @State private var versions: [Int] = []
-    @State private var shareExport: TemporaryExport?
-    @State private var message: String?
+    @State private var catalog: WallpaperSnapshotCatalog?
+    @State private var selection: WallpaperImageFile?
+    @State private var loading = false
 
     var body: some View {
-        List {
-            Section {
-                ToolRow(icon: poster.symbolName, tint: .indigo, title: poster.title, detail: poster.sectionTitle)
-                LabeledContent(L("UUID")) {
-                    Text(poster.uuid)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                }
-                Button(L("Copy UUID"), systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = poster.uuid
-                    SamaeHaptics.notify(.success)
-                }
-                if let version = versions.first {
-                    LabeledContent(L("Installed version"), value: String(version))
-                }
-            }
-            .themedCard()
-
-            Section {
-                if !images.isEmpty || !rawSnapshots.isEmpty {
-                    Picker(L("Screen"), selection: $side) {
-                        ForEach(SnapshotSide.allCases) { side in Text(side.title).tag(side) }
-                    }
-                    .pickerStyle(.segmented)
-
-                    if let data = images[side], let image = UIImage(data: data) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: 370, maxHeight: 460)
-                            .frame(maxWidth: .infinity)
-                            .clipShape(.rect(cornerRadius: 20))
-                            .padding(.vertical, 8)
-                            .accessibilityLabel(side.title)
-                        Button(L("Save to Photos"), systemImage: "square.and.arrow.down") {
-                            save(data)
-                        }
-                        .disabled(reading || saving)
-                        Button(L("Download PNG"), systemImage: "square.and.arrow.up") {
-                            let stem = snapshotFiles[side]?.deletingPathExtension().lastPathComponent
-                                ?? "RuntimeSnapshot-\(side.rawValue)"
-                            download(data, name: stem + ".png")
-                        }
-                        .disabled(reading || saving)
-                        if let raw = rawSnapshots[side] {
-                            Button(L("Download .atx"), systemImage: "square.and.arrow.up") {
-                                download(raw, name: snapshotFiles[side]?.lastPathComponent
-                                         ?? "RuntimeSnapshot-\(side.rawValue).atx")
-                            }
-                            .disabled(reading || saving)
-                        }
-                    } else if let raw = rawSnapshots[side] {
-                        Text(L("This snapshot could not be rendered, but the original .atx file can still be downloaded."))
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                SamaeTabHero(icon: poster.symbolName, tint: .indigo, title: poster.title,
+                             detail: poster.sectionTitle)
+                if let catalog {
+                    if catalog.snapshots.isEmpty {
+                        Label(L("No snapshots found for this wallpaper."), systemImage: "photo")
                             .foregroundStyle(.secondary)
-                        Button(L("Download .atx"), systemImage: "square.and.arrow.up") {
-                            download(raw, name: snapshotFiles[side]?.lastPathComponent
-                                     ?? "RuntimeSnapshot-\(side.rawValue).atx")
+                        if catalog.artwork.isEmpty {
+                            InstalledPosterThumbnail(poster: poster, contentMode: .fit)
+                                .frame(height: 240)
+                                .clipShape(.rect(cornerRadius: 20))
+                                .accessibilityLabel(L("Wallpaper artwork"))
                         }
-                        .disabled(reading || saving)
                     } else {
-                        Text(L("No snapshot for this screen.")).foregroundStyle(.secondary)
+                        fileSection(L("Snapshots"), files: catalog.snapshots)
                     }
+                    if !catalog.artwork.isEmpty {
+                        fileSection(L("Wallpaper artwork"), files: catalog.artwork)
+                    }
+                } else {
+                    ProgressView(L("Preparing snapshots…"))
+                        .frame(maxWidth: .infinity, minHeight: 100)
                 }
-                if images.isEmpty, let data = poster.previewJPEG, let image = UIImage(data: data) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: 240, maxHeight: 250)
-                        .frame(maxWidth: .infinity)
-                        .clipShape(.rect(cornerRadius: 16))
-                        .padding(.vertical, 8)
-                        .accessibilityLabel(L("Wallpaper artwork"))
-                }
-                if reading || saving {
-                    ProgressView(reading ? L("Preparing snapshots…") : L("Saving image…"))
-                } else if images.isEmpty && rawSnapshots.isEmpty && message == nil {
-                    Text(L("No snapshots found for this wallpaper."))
-                        .foregroundStyle(.secondary)
-                }
-                if let message {
-                    Text(message).font(.footnote).foregroundStyle(.secondary)
-                }
-                Button(L("Refresh"), systemImage: "arrow.clockwise") { load() }
-                    .disabled(reading || saving)
-            } header: {
-                Text(L("Snapshots"))
+                metadata
             }
-            .themedCard()
-
-            imageSection(WallpaperImageRole.original, files: originals)
-            imageSection(WallpaperImageRole.portrait, files: portraits)
+            .padding(16)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
-        .navigationTitle(poster.title)
+        .navigationTitle(L("Snapshots"))
         .navigationBarTitleDisplayMode(.inline)
         .samaeScreen()
-        .task(id: poster.id) { load() }
-        .sheet(item: $shareExport) { ShareSheet(export: $0) }
-    }
-
-    private func load() {
-        guard !reading else { return }
-        reading = true
-        message = nil
-        images = [:]
-        rawSnapshots = [:]
-        snapshotFiles = [:]
-        originals = []
-        portraits = []
-        versions = []
-        let path = poster.bundlePath
-        Task {
-            defer { reading = false }
-            let result = await Task.detached(priority: .userInitiated) {
-                WallpaperSnapshot.read(bundlePath: path)
-            }.value
-            images = result.images
-            rawSnapshots = result.rawSnapshots
-            snapshotFiles = result.snapshotFiles
-            originals = result.originals
-            portraits = result.portraits
-            versions = result.versions
-            side = images[.lock] != nil || rawSnapshots[.lock] != nil ? .lock : .home
-            if result.failed {
-                message = L("Some files or snapshots couldn’t be read or decoded.")
+        .task(id: poster.id) { await load() }
+        .refreshable { await load() }
+        .navigationDestination(item: $selection) { file in
+            WallpaperImageDetail(file: file)
+                .id(file.id)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(L("Refresh"), systemImage: "arrow.clockwise") {
+                    Task { await load() }
+                }
+                .labelStyle(.iconOnly)
+                .disabled(loading)
             }
         }
     }
 
-    @ViewBuilder
-    private func imageSection(_ role: WallpaperImageRole, files: [WallpaperImageFile]) -> some View {
-        if !files.isEmpty {
-            Section {
-                ForEach(files) { file in
-                    VStack(alignment: .leading, spacing: 10) {
-                        if let image = UIImage(data: file.data) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxWidth: 370, maxHeight: 460)
-                                .frame(maxWidth: .infinity)
-                                .clipShape(.rect(cornerRadius: 20))
-                                .padding(.vertical, 4)
+    private var metadata: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let version = catalog?.version {
+                LabeledContent(L("Installed version"), value: String(version))
+            }
+            Text(L("UUID")).font(.subheadline.weight(.semibold))
+            Text(poster.uuid)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+            Button(L("Copy UUID"), systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = poster.uuid
+                SamaeHaptics.notify(.success)
+            }
+            .buttonStyle(.borderless)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .samaePanel()
+    }
+
+    private func fileSection(_ title: String, files: [WallpaperImageFile]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+            ForEach(files) { file in
+                Button {
+                    selection = file
+                } label: {
+                    HStack(spacing: 12) {
+                        SamaeIconBadge(icon: file.kind.symbol, tint: .indigo, size: 42)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(file.kind.title).font(.headline)
+                            Text(file.kind.isSnapshot ? file.fileName : file.relativePath)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
                         }
-                        Text(file.relativePath)
-                            .font(.caption.monospaced())
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textSelection(.enabled)
-                        HStack(spacing: 10) {
-                            Button(L("Save to Photos"), systemImage: "square.and.arrow.down") {
-                                save(file.data)
-                            }
-                            .disabled(reading || saving)
-                            Button(L("Download"), systemImage: "square.and.arrow.up") {
-                                download(file.data, name: file.fileName)
-                            }
-                            .disabled(reading || saving)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .samaePanel()
+                    .contentShape(.rect(cornerRadius: 18))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func load() async {
+        guard !loading else { return }
+        loading = true
+        defer { loading = false }
+        let path = poster.bundlePath
+        let worker = Task.detached(priority: .userInitiated) {
+            WallpaperSnapshot.scan(bundlePath: path)
+        }
+        let result = await withTaskCancellationHandler {
+            await worker.value
+        } onCancel: {
+            worker.cancel()
+        }
+        guard !Task.isCancelled else { return }
+        catalog = result
+    }
+}
+
+private struct WallpaperImageContent: Sendable {
+    let source: Data?
+    let imageData: Data?
+    let thumbnail: CGImage?
+
+    static func load(_ file: WallpaperImageFile) -> Self {
+        let maxBytes = (file.kind.isSnapshot ? 32 : 128) * 1024 * 1024
+        let source = WallpaperSnapshot.readFile(file.url, maxBytes: maxBytes)
+        let imageData = file.kind.isSnapshot
+            ? source.flatMap { try? SnapshotATX.png($0) }
+            : source
+        let thumbnail = imageData.flatMap { data -> CGImage? in
+            guard let image = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: 1600,
+            ]
+            return CGImageSourceCreateThumbnailAtIndex(image, 0, options as CFDictionary)
+        }
+        return Self(source: source, imageData: imageData, thumbnail: thumbnail)
+    }
+}
+
+private struct WallpaperImageDetail: View {
+    let file: WallpaperImageFile
+    @State private var content: WallpaperImageContent?
+    @State private var busy = false
+    @State private var export: TemporaryExport?
+    @State private var message: String?
+    @State private var saved = false
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                if let thumbnail = content?.thumbnail {
+                    Image(thumbnail, scale: 1, label: Text(file.kind.title))
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 500, maxHeight: 540)
+                        .clipShape(.rect(cornerRadius: 22))
+                } else if let content {
+                    ContentUnavailableView {
+                        Label(file.kind.title, systemImage: file.kind.symbol)
+                    } description: {
+                        if file.kind.isSnapshot && content.source != nil {
+                            Text(L("This snapshot could not be rendered, but the original .atx file can still be downloaded."))
+                        } else {
+                            Text(L("Some files or snapshots couldn’t be read or decoded."))
                         }
                     }
-                    .padding(.vertical, 4)
+                } else {
+                    ProgressView(L("Preparing snapshots…"))
+                        .frame(maxWidth: .infinity, minHeight: 220)
                 }
-            } header: {
-                Text(role.title)
-            } footer: {
-                Text(L("Found in the newest version of this wallpaper that contains this file."))
+
+                if let content {
+                    actions(content)
+                }
+                Text(file.relativePath)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
             }
-            .themedCard()
+            .padding(16)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
+        .navigationTitle(file.kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .samaeScreen()
+        .task(id: file.id) {
+            let selectedFile = file
+            let worker = Task.detached(priority: .userInitiated) {
+                WallpaperImageContent.load(selectedFile)
+            }
+            let loaded = await withTaskCancellationHandler {
+                await worker.value
+            } onCancel: {
+                worker.cancel()
+            }
+            if !Task.isCancelled { content = loaded }
+        }
+        .sheet(item: $export) { ShareSheet(export: $0) }
+    }
+
+    private func actions(_ content: WallpaperImageContent) -> some View {
+        VStack(spacing: 8) {
+            if let data = content.imageData, content.thumbnail != nil {
+                action(L("Save to Photos"), icon: "photo.badge.arrow.down", prominent: true) {
+                    save(data)
+                }
+                if file.kind.isSnapshot {
+                    action(L("Download PNG"), icon: "arrow.down.to.line") {
+                        download(data, name: file.pngName)
+                    }
+                }
+            }
+            if let data = content.source {
+                action(file.kind.isSnapshot ? L("Download .atx") : L("Download"), icon: "arrow.down.to.line") {
+                    download(data, name: file.fileName)
+                }
+            }
+            if busy {
+                ProgressView()
+            }
+            if let message {
+                Label(message, systemImage: saved ? "checkmark.circle.fill" : "exclamationmark.circle")
+                    .font(.footnote)
+                    .foregroundStyle(saved ? Color.green : Color.secondary)
+            }
+        }
+    }
+
+    private func action(_ title: String, icon: String, prominent: Bool = false,
+                        perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            Label(title, systemImage: icon)
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .padding(.horizontal, 12)
+                .samaeActionSurface(prominent: prominent)
+                .contentShape(.rect(cornerRadius: 15))
+        }
+        .buttonStyle(.plain)
+        .disabled(busy || export != nil)
     }
 
     private func download(_ data: Data, name: String) {
-        guard !saving else { return }
-        do {
-            shareExport = try TemporaryExport(data: data, name: name)
-        } catch {
-            message = error.localizedDescription
+        guard !busy, export == nil else { return }
+        busy = true
+        message = nil
+        Task {
+            defer { busy = false }
+            do {
+                export = try await Task.detached(priority: .userInitiated) {
+                    try TemporaryExport(data: data, name: name)
+                }.value
+            } catch {
+                saved = false
+                message = error.localizedDescription
+            }
         }
     }
 
     private func save(_ data: Data) {
-        guard !saving else { return }
-        saving = true
+        guard !busy, export == nil else { return }
+        busy = true
         message = nil
+        saved = false
         Task {
-            defer { saving = false }
+            defer { busy = false }
             let authorization = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
             guard authorization == .authorized || authorization == .limited else {
                 message = L("Allow Photos access in Settings to save this image.")
@@ -262,6 +351,7 @@ struct WallpaperSnapshotView: View {
                     let request = PHAssetCreationRequest.forAsset()
                     request.addResource(with: .photo, data: data, options: nil)
                 }
+                saved = true
                 message = L("Image saved to Photos.")
             } catch {
                 message = error.localizedDescription
@@ -271,86 +361,36 @@ struct WallpaperSnapshotView: View {
 }
 
 private enum WallpaperSnapshot {
-    static func read(bundlePath: String) -> WallpaperSnapshotResult {
-        guard !bundlePath.isEmpty else { return .empty }
+    static func scan(bundlePath: String) -> WallpaperSnapshotCatalog {
+        guard !bundlePath.isEmpty else { return WallpaperSnapshotCatalog(files: [], version: nil) }
         let bundleURL = URL(fileURLWithPath: bundlePath, isDirectory: true)
         try? Hotd0g.grant(bundlePath)
-        let versionDirs = versionDirectories(in: bundleURL)
-        guard !versionDirs.isEmpty else { return .empty }
+        let versions = versionDirectories(in: bundleURL)
+        var matches: [WallpaperImageKind: [URL]] = [:]
 
-        var images: [SnapshotSide: Data] = [:]
-        var rawSnapshots: [SnapshotSide: Data] = [:]
-        var snapshotFiles: [SnapshotSide: URL] = [:]
-        var originals: [WallpaperImageFile] = []
-        var portraits: [WallpaperImageFile] = []
-        var foundSnapshots: Set<SnapshotSide> = []
-        var foundOriginal = false
-        var foundPortrait = false
-        var failed = false
-
-        // Installed lock screens can use versions/3 while gallery templates use
-        // versions/0. Read the highest numeric version first, and fall back to
-        // older versions only for a role the newer one doesn't contain.
-        for (version, folder) in versionDirs {
+        // Look in the newest version first, falling back per image kind.
+        for (_, folder) in versions {
+            guard !Task.isCancelled else { break }
             try? Hotd0g.grant(folder.path)
-            let files = files(in: folder)
-
-            for side in SnapshotSide.allCases where !foundSnapshots.contains(side) {
-                let candidates = files.filter {
-                    $0.lastPathComponent.lowercased().hasSuffix(side.suffix)
-                }.sorted { newer($0, $1) }
-                guard let file = candidates.first else { continue }
-                foundSnapshots.insert(side)
-                guard let raw = readFile(file, maxBytes: 32 * 1024 * 1024) else {
-                    failed = true
-                    continue
-                }
-                rawSnapshots[side] = raw
-                snapshotFiles[side] = file
-                do {
-                    images[side] = try SnapshotATX.png(raw)
-                } catch {
-                    failed = true
+            let candidates = files(in: folder)
+            for kind in WallpaperImageKind.allCases where matches[kind] == nil {
+                let found = candidates.filter { kind.matches($0) }
+                if kind.isSnapshot, let newest = found.sorted(by: newer).first {
+                    matches[kind] = [newest]
+                } else if !found.isEmpty {
+                    matches[kind] = found.sorted { $0.path < $1.path }
                 }
             }
-
-            if !foundOriginal {
-                let matches = files.filter {
-                    $0.lastPathComponent.lowercased() == WallpaperImageRole.original.fileName
-                }.sorted { $0.path < $1.path }
-                let loaded = loadImages(matches, version: version, role: .original,
-                                        bundlePath: bundlePath, failed: &failed)
-                if !loaded.isEmpty {
-                    originals = loaded
-                    foundOriginal = true
-                }
-            }
-            if !foundPortrait {
-                let matches = files.filter {
-                    $0.lastPathComponent.lowercased() == WallpaperImageRole.portrait.fileName
-                }.sorted { $0.path < $1.path }
-                let loaded = loadImages(matches, version: version, role: .portrait,
-                                        bundlePath: bundlePath, failed: &failed)
-                if !loaded.isEmpty {
-                    portraits = loaded
-                    foundPortrait = true
-                }
-            }
-
-            if foundSnapshots.count == SnapshotSide.allCases.count && foundOriginal && foundPortrait {
-                break
+            if matches.count == WallpaperImageKind.allCases.count { break }
+        }
+        let prefix = bundleURL.path + "/"
+        let entries = WallpaperImageKind.allCases.flatMap { kind in
+            (matches[kind] ?? []).map { file in
+                let relative = file.path.hasPrefix(prefix) ? String(file.path.dropFirst(prefix.count)) : file.path
+                return WallpaperImageFile(url: file, kind: kind, relativePath: relative)
             }
         }
-
-        return WallpaperSnapshotResult(
-            images: images,
-            rawSnapshots: rawSnapshots,
-            snapshotFiles: snapshotFiles,
-            originals: originals,
-            portraits: portraits,
-            versions: versionDirs.map { $0.0 },
-            failed: failed
-        )
+        return WallpaperSnapshotCatalog(files: entries, version: versions.first?.0)
     }
 
     private static func versionDirectories(in bundleURL: URL) -> [(Int, URL)] {
@@ -402,7 +442,7 @@ private enum WallpaperSnapshot {
         return lhs.lastPathComponent > rhs.lastPathComponent
     }
 
-    private static func readFile(_ file: URL, maxBytes: Int) -> Data? {
+    static func readFile(_ file: URL, maxBytes: Int) -> Data? {
         guard let values = try? file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey,
                                                               .isSymbolicLinkKey]),
               values.isRegularFile == true, values.isSymbolicLink == false,
@@ -411,27 +451,6 @@ private enum WallpaperSnapshot {
         return (try? Data(contentsOf: file)).flatMap { $0.count == size ? $0 : nil }
     }
 
-    private static func loadImages(_ files: [URL], version: Int, role: WallpaperImageRole,
-                                   bundlePath: String, failed: inout Bool) -> [WallpaperImageFile] {
-        var out: [WallpaperImageFile] = []
-        for file in files {
-            guard let data = readFile(file, maxBytes: 128 * 1024 * 1024) else {
-                failed = true
-                continue
-            }
-            let prefix = bundlePath.hasSuffix("/") ? bundlePath : bundlePath + "/"
-            let relative = file.path.hasPrefix(prefix) ? String(file.path.dropFirst(prefix.count)) : file.path
-            out.append(WallpaperImageFile(
-                id: "\(version)|\(file.path)",
-                url: file,
-                data: data,
-                version: version,
-                role: role,
-                relativePath: relative
-            ))
-        }
-        return out
-    }
 }
 
 // ATX container framing and tile layout are documented by atx-core.
