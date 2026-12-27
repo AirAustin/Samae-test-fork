@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0.3-blue" alt="Source version 3.0.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0.2-blue" alt="Source version 3.0.2"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,19 +24,11 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.0** rebuilds the wallpaper suite, makes access automatic on more iOS versions, and adds native search and a set of new app tools. Source version **3.0.3** keeps the 3.0.2 automatic Terminus fallback and updates the bundled Terminus core to the **35-profile device table** from [`Mikasa-san/Terminus`](https://github.com/Mikasa-san/Terminus). Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 and an automatic carrier setup on iOS 27.3+.
+Version **3.0** rebuilds the wallpaper suite, makes access automatic on more iOS versions, and adds native search and a set of new app tools. Source version **3.0.2** keeps those changes and automatically falls back from Terminus to hotd0g/Splork if Terminus cannot open on iOS 27.0–27.2.1. Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-303) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
-
-## What’s new in 3.0.3
-
-- **More Terminus targets.** Updated the bundled Terminus core to [`Mikasa-san/Terminus` at `74ba6ab`](https://github.com/Mikasa-san/Terminus/commit/74ba6ab5ba67ebc14843ee7e51b99c8c42cd2f8d). The exact-build table grows from 8 to 35 profiles, covering iPhone 11 through iPhone 18 Pro Max, iPhone Air, iPhone Duo, iPad mini (A17 Pro), and iPad Pro 12.9-inch (6th generation), where each port's status is documented.
-- **New carriers.** Added the S4, S5, S6, S9, S10, and `zero_s9_h18` hardware profiles plus the updated H16/H18 exact-write handling from the same Terminus revision.
-- **Samae helpers kept.** The KPF patchfinder fallback, process-layout support, sandbox-token issuance, automatic hotd0g fallback, and 3.0.2 access routing are still present.
-
-See [Terminus device support](docs/terminus-device-support.md) for the full device/build table and validation statuses.
+[Install](#install) · [What’s new](#whats-new-in-302) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
 
 ## What’s new in 3.0.2
 
@@ -172,7 +164,6 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 | **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
 | **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
 
-- **Terminus device support:** Terminus accepts only an exact machine/build pair and refuses unknown combinations before ANE initialization. The bundled table has 35 exact profiles; 34 fall inside the enabled iOS 27.0–27.2.1 range. See [the full device support table](docs/terminus-device-support.md), including runtime-validated, offsets-verified, and candidate statuses.
 - **Automatic fallback:** A failed Terminus run—whether initialization fails, the kernelcache cannot be used, or the unfinished-attempt limit is reached—latches hotd0g/blobswap and Splork as the process route. File and MobileGestalt code check that effective route instead of retrying Terminus on every operation. **Test Access** is the explicit retry point; if it fails again, the fallback stays active.
 - **Terminus notes:** The first run may need network access to download the exact kernelcache. Sandbox tokens are cached privately per boot; two unfinished attempts disable Terminus until `Documents/.terminus_attempts` is deleted from Files. Terminus provides sandbox file access, **not** uid 0/root, so root-owned paths can still be denied by Unix permissions.
 - **MobileGestalt and the App Group:** On the Splork path, MobileGestalt tools need `com.apple.security.application-groups` with `group.com.hitori.samae` in the signed entitlements and the provisioning profile must grant that group. The App Group-free MobileGestalt write routes tested on iOS 27.3 (legacy class-13 and class-2 container queries, direct LocalStorage `fid`, and the MobileHouseArrest code-signing identity) are patched or denied. If no safe App Group is available, MobileGestalt access stays blocked rather than risking app data. See [the iOS 27.3 App Group test notes](docs/27.3-app-group-test-notes.md).

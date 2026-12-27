@@ -2,8 +2,6 @@
 
 #import <mach/mach_time.h>
 
-extern void KRWSetKASLRROnly(BOOL enabled);
-
 static KRWContext *gContext;
 static krw_log_block_t gLogger;
 static NSString *gLastError = @"";
@@ -265,10 +263,6 @@ BOOL krw_process_layout(KRWProcessLayout *layout) {
     BOOL found = gContext && [gContext copyProcessLayout:layout];
     [lock unlock];
     return found;
-}
-
-void krw_set_kaslr_only(BOOL enabled) {
-    KRWSetKASLRROnly(enabled);
 }
 
 int krw_deinit(void) {
@@ -648,16 +642,7 @@ KRWInfo krw_info(void) {
     [lock lock];
     @try {
         KRWInfo info = {0};
-        if (!gContext.ready) {
-            /* KASLR-only returns KRWStatusSlideStaged before KRW setup.
-             * The slide/base are already resolved, so surface them without
-             * claiming any KRW capability. */
-            if (gContext.slide != 0) {
-                info.kernelSlide = gContext.slide;
-                info.kernelBase = gContext.runtimeKernelBase;
-            }
-            return info;
-        }
+        if (!gContext.ready) return info;
         info.kernelSlide = gContext.slide;
         info.kernelBase = gContext.runtimeKernelBase;
         info.capabilities = gContext.capabilities;
