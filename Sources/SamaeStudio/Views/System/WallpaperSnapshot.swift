@@ -15,12 +15,56 @@ private enum SnapshotSide: String, CaseIterable, Identifiable, Sendable {
     var suffix: String { "-\(rawValue).atx" }
 }
 
+private enum WallpaperImageRole: String, Sendable {
+    case original, portrait
+
+    var title: String {
+        self == .original ? L("Original") : L("Portrait Layer Background")
+    }
+
+    var fileName: String {
+        self == .original ? "original.heic" : "portrait-layer_background.heic"
+    }
+}
+
+private struct WallpaperImageFile: Identifiable, Sendable {
+    let id: String
+    let url: URL
+    let data: Data
+    let version: Int
+    let role: WallpaperImageRole
+    let relativePath: String
+
+    var fileName: String { url.lastPathComponent }
+}
+
+private struct WallpaperSnapshotResult: Sendable {
+    let images: [SnapshotSide: Data]
+    let rawSnapshots: [SnapshotSide: Data]
+    let snapshotFiles: [SnapshotSide: URL]
+    let originals: [WallpaperImageFile]
+    let portraits: [WallpaperImageFile]
+    let versions: [Int]
+    let failed: Bool
+
+    static let empty = WallpaperSnapshotResult(
+        images: [:], rawSnapshots: [:], snapshotFiles: [:],
+        originals: [], portraits: [], versions: [], failed: false
+    )
+}
+
 struct WallpaperSnapshotView: View {
     let poster: SystemPosterRecord
     @State private var side: SnapshotSide = .lock
     @State private var reading = false
     @State private var saving = false
     @State private var images: [SnapshotSide: Data] = [:]
+    @State private var rawSnapshots: [SnapshotSide: Data] = [:]
+    @State private var snapshotFiles: [SnapshotSide: URL] = [:]
+    @State private var originals: [WallpaperImageFile] = []
+    @State private var portraits: [WallpaperImageFile] = []
+    @State private var versions: [Int] = []
+    @State private var shareExport: TemporaryExport?
     @State private var message: String?
 
     var body: some View {
@@ -36,11 +80,14 @@ struct WallpaperSnapshotView: View {
                     UIPasteboard.general.string = poster.uuid
                     SamaeHaptics.notify(.success)
                 }
+                if let version = versions.first {
+                    LabeledContent(L("Installed version"), value: String(version))
+                }
             }
             .themedCard()
 
             Section {
-                if !images.isEmpty {
+                if !images.isEmpty || !rawSnapshots.isEmpty {
                     Picker(L("Screen"), selection: $side) {
                         ForEach(SnapshotSide.allCases) { side in Text(side.title).tag(side) }
                     }
@@ -59,6 +106,27 @@ struct WallpaperSnapshotView: View {
                             save(data)
                         }
                         .disabled(reading || saving)
+                        Button(L("Download PNG"), systemImage: "square.and.arrow.up") {
+                            let stem = snapshotFiles[side]?.deletingPathExtension().lastPathComponent
+                                ?? "RuntimeSnapshot-\(side.rawValue)"
+                            download(data, name: stem + ".png")
+                        }
+                        .disabled(reading || saving)
+                        if let raw = rawSnapshots[side] {
+                            Button(L("Download .atx"), systemImage: "square.and.arrow.up") {
+                                download(raw, name: snapshotFiles[side]?.lastPathComponent
+                                         ?? "RuntimeSnapshot-\(side.rawValue).atx")
+                            }
+                            .disabled(reading || saving)
+                        }
+                    } else if let raw = rawSnapshots[side] {
+                        Text(L("This snapshot could not be rendered, but the original .atx file can still be downloaded."))
+                            .foregroundStyle(.secondary)
+                        Button(L("Download .atx"), systemImage: "square.and.arrow.up") {
+                            download(raw, name: snapshotFiles[side]?.lastPathComponent
+                                     ?? "RuntimeSnapshot-\(side.rawValue).atx")
+                        }
+                        .disabled(reading || saving)
                     } else {
                         Text(L("No snapshot for this screen.")).foregroundStyle(.secondary)
                     }
@@ -75,7 +143,7 @@ struct WallpaperSnapshotView: View {
                 }
                 if reading || saving {
                     ProgressView(reading ? L("Preparing snapshots…") : L("Saving image…"))
-                } else if images.isEmpty && message == nil {
+                } else if images.isEmpty && rawSnapshots.isEmpty && message == nil {
                     Text(L("No snapshots found for this wallpaper."))
                         .foregroundStyle(.secondary)
                 }
@@ -85,14 +153,18 @@ struct WallpaperSnapshotView: View {
                 Button(L("Refresh"), systemImage: "arrow.clockwise") { load() }
                     .disabled(reading || saving)
             } header: {
-                Text(L("Snapshot"))
+                Text(L("Snapshots"))
             }
             .themedCard()
+
+            imageSection(WallpaperImageRole.original, files: originals)
+            imageSection(WallpaperImageRole.portrait, files: portraits)
         }
         .navigationTitle(poster.title)
         .navigationBarTitleDisplayMode(.inline)
         .samaeScreen()
         .task(id: poster.id) { load() }
+        .sheet(item: $shareExport) { ShareSheet(export: $0) }
     }
 
     private func load() {
@@ -100,6 +172,11 @@ struct WallpaperSnapshotView: View {
         reading = true
         message = nil
         images = [:]
+        rawSnapshots = [:]
+        snapshotFiles = [:]
+        originals = []
+        portraits = []
+        versions = []
         let path = poster.bundlePath
         Task {
             defer { reading = false }
@@ -107,10 +184,65 @@ struct WallpaperSnapshotView: View {
                 WallpaperSnapshot.read(bundlePath: path)
             }.value
             images = result.images
-            side = images[.lock] != nil ? .lock : .home
+            rawSnapshots = result.rawSnapshots
+            snapshotFiles = result.snapshotFiles
+            originals = result.originals
+            portraits = result.portraits
+            versions = result.versions
+            side = images[.lock] != nil || rawSnapshots[.lock] != nil ? .lock : .home
             if result.failed {
-                message = L("Some snapshots couldn’t be read or decoded.")
+                message = L("Some files or snapshots couldn’t be read or decoded.")
             }
+        }
+    }
+
+    @ViewBuilder
+    private func imageSection(_ role: WallpaperImageRole, files: [WallpaperImageFile]) -> some View {
+        if !files.isEmpty {
+            Section {
+                ForEach(files) { file in
+                    VStack(alignment: .leading, spacing: 10) {
+                        if let image = UIImage(data: file.data) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(maxWidth: 370, maxHeight: 460)
+                                .frame(maxWidth: .infinity)
+                                .clipShape(.rect(cornerRadius: 20))
+                                .padding(.vertical, 4)
+                        }
+                        Text(file.relativePath)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                        HStack(spacing: 10) {
+                            Button(L("Save to Photos"), systemImage: "square.and.arrow.down") {
+                                save(file.data)
+                            }
+                            .disabled(reading || saving)
+                            Button(L("Download"), systemImage: "square.and.arrow.up") {
+                                download(file.data, name: file.fileName)
+                            }
+                            .disabled(reading || saving)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } header: {
+                Text(role.title)
+            } footer: {
+                Text(L("Found in the newest version of this wallpaper that contains this file."))
+            }
+            .themedCard()
+        }
+    }
+
+    private func download(_ data: Data, name: String) {
+        guard !saving else { return }
+        do {
+            shareExport = try TemporaryExport(data: data, name: name)
+        } catch {
+            message = error.localizedDescription
         }
     }
 
@@ -139,43 +271,166 @@ struct WallpaperSnapshotView: View {
 }
 
 private enum WallpaperSnapshot {
-    static func read(bundlePath: String) -> (images: [SnapshotSide: Data], failed: Bool) {
-        guard !bundlePath.isEmpty else { return ([:], false) }
-        let folder = URL(fileURLWithPath: bundlePath, isDirectory: true)
-            .appendingPathComponent("versions/0", isDirectory: true)
-        let files: [URL]
-        do {
-            files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil,
-                                                               options: [.skipsHiddenFiles])
-                .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        } catch {
-            return ([:], !((error as? CocoaError)?.code == .fileReadNoSuchFile))
-        }
+    static func read(bundlePath: String) -> WallpaperSnapshotResult {
+        guard !bundlePath.isEmpty else { return .empty }
+        let bundleURL = URL(fileURLWithPath: bundlePath, isDirectory: true)
+        try? Hotd0g.grant(bundlePath)
+        let versionDirs = versionDirectories(in: bundleURL)
+        guard !versionDirs.isEmpty else { return .empty }
 
         var images: [SnapshotSide: Data] = [:]
-        var failures: Set<SnapshotSide> = []
-        for file in files {
-            guard let side = SnapshotSide.allCases.first(where: {
-                file.lastPathComponent.lowercased().hasSuffix($0.suffix)
-            }), images[side] == nil else { continue }
-            do {
-                let values = try file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
-                guard values.isRegularFile == true, values.isSymbolicLink == false,
-                      let size = values.fileSize, (1...32 * 1024 * 1024).contains(size) else {
-                    throw CocoaError(.fileReadCorruptFile)
+        var rawSnapshots: [SnapshotSide: Data] = [:]
+        var snapshotFiles: [SnapshotSide: URL] = [:]
+        var originals: [WallpaperImageFile] = []
+        var portraits: [WallpaperImageFile] = []
+        var foundSnapshots: Set<SnapshotSide> = []
+        var foundOriginal = false
+        var foundPortrait = false
+        var failed = false
+
+        // Installed lock screens can use versions/3 while gallery templates use
+        // versions/0. Read the highest numeric version first, and fall back to
+        // older versions only for a role the newer one doesn't contain.
+        for (version, folder) in versionDirs {
+            try? Hotd0g.grant(folder.path)
+            let files = files(in: folder)
+
+            for side in SnapshotSide.allCases where !foundSnapshots.contains(side) {
+                let candidates = files.filter {
+                    $0.lastPathComponent.lowercased().hasSuffix(side.suffix)
+                }.sorted { newer($0, $1) }
+                guard let file = candidates.first else { continue }
+                foundSnapshots.insert(side)
+                guard let raw = readFile(file, maxBytes: 32 * 1024 * 1024) else {
+                    failed = true
+                    continue
                 }
-                let handle = try FileHandle(forReadingFrom: file)
-                defer { try? handle.close() }
-                guard let bytes = try handle.read(upToCount: size + 1), bytes.count == size else {
-                    throw CocoaError(.fileReadCorruptFile)
+                rawSnapshots[side] = raw
+                snapshotFiles[side] = file
+                do {
+                    images[side] = try SnapshotATX.png(raw)
+                } catch {
+                    failed = true
                 }
-                images[side] = try SnapshotATX.png(bytes)
-                failures.remove(side)
-            } catch {
-                failures.insert(side)
+            }
+
+            if !foundOriginal {
+                let matches = files.filter {
+                    $0.lastPathComponent.lowercased() == WallpaperImageRole.original.fileName
+                }.sorted { $0.path < $1.path }
+                let loaded = loadImages(matches, version: version, role: .original,
+                                        bundlePath: bundlePath, failed: &failed)
+                if !loaded.isEmpty {
+                    originals = loaded
+                    foundOriginal = true
+                }
+            }
+            if !foundPortrait {
+                let matches = files.filter {
+                    $0.lastPathComponent.lowercased() == WallpaperImageRole.portrait.fileName
+                }.sorted { $0.path < $1.path }
+                let loaded = loadImages(matches, version: version, role: .portrait,
+                                        bundlePath: bundlePath, failed: &failed)
+                if !loaded.isEmpty {
+                    portraits = loaded
+                    foundPortrait = true
+                }
+            }
+
+            if foundSnapshots.count == SnapshotSide.allCases.count && foundOriginal && foundPortrait {
+                break
             }
         }
-        return (images, !failures.isEmpty)
+
+        return WallpaperSnapshotResult(
+            images: images,
+            rawSnapshots: rawSnapshots,
+            snapshotFiles: snapshotFiles,
+            originals: originals,
+            portraits: portraits,
+            versions: versionDirs.map { $0.0 },
+            failed: failed
+        )
+    }
+
+    private static func versionDirectories(in bundleURL: URL) -> [(Int, URL)] {
+        let fm = FileManager.default
+        let root = bundleURL.appendingPathComponent("versions", isDirectory: true)
+        try? Hotd0g.grant(root.path)
+        var found: [(Int, URL)] = []
+        if let names = try? fm.contentsOfDirectory(atPath: root.path) {
+            for name in names {
+                guard let version = Int(name) else { continue }
+                let folder = root.appendingPathComponent(name, isDirectory: true)
+                var isDirectory: ObjCBool = false
+                guard fm.fileExists(atPath: folder.path, isDirectory: &isDirectory),
+                      isDirectory.boolValue else { continue }
+                found.append((version, folder))
+            }
+        }
+        if found.isEmpty {
+            var isDirectory: ObjCBool = false
+            if fm.fileExists(atPath: bundleURL.path, isDirectory: &isDirectory),
+               isDirectory.boolValue {
+                found = [(0, bundleURL)]
+            }
+        }
+        return found.sorted { $0.0 > $1.0 }
+    }
+
+    private static func files(in folder: URL) -> [URL] {
+        let fm = FileManager.default
+        guard let enumerator = fm.enumerator(
+            at: folder,
+            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey,
+                                         .contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else { return [] }
+        var out: [URL] = []
+        for case let file as URL in enumerator {
+            guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+                  values.isRegularFile == true, values.isSymbolicLink == false else { continue }
+            out.append(file)
+        }
+        return out
+    }
+
+    private static func newer(_ lhs: URL, _ rhs: URL) -> Bool {
+        let l = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+        let r = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+        if l != r { return l > r }
+        return lhs.lastPathComponent > rhs.lastPathComponent
+    }
+
+    private static func readFile(_ file: URL, maxBytes: Int) -> Data? {
+        guard let values = try? file.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey,
+                                                              .isSymbolicLinkKey]),
+              values.isRegularFile == true, values.isSymbolicLink == false,
+              let size = values.fileSize, size > 0, size <= maxBytes else { return nil }
+        try? Hotd0g.grant(file.path)
+        return (try? Data(contentsOf: file)).flatMap { $0.count == size ? $0 : nil }
+    }
+
+    private static func loadImages(_ files: [URL], version: Int, role: WallpaperImageRole,
+                                   bundlePath: String, failed: inout Bool) -> [WallpaperImageFile] {
+        var out: [WallpaperImageFile] = []
+        for file in files {
+            guard let data = readFile(file, maxBytes: 128 * 1024 * 1024) else {
+                failed = true
+                continue
+            }
+            let prefix = bundlePath.hasSuffix("/") ? bundlePath : bundlePath + "/"
+            let relative = file.path.hasPrefix(prefix) ? String(file.path.dropFirst(prefix.count)) : file.path
+            out.append(WallpaperImageFile(
+                id: "\(version)|\(file.path)",
+                url: file,
+                data: data,
+                version: version,
+                role: role,
+                relativePath: relative
+            ))
+        }
+        return out
     }
 }
 

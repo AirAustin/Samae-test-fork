@@ -39,7 +39,7 @@
 
 - Studio has a new layout for Morph & Depth, Video Wallpaper, and landscape presets.
 - The wallpaper file picker accepts videos as well as local `.tendies` and ZIP files. Packs can be queued or saved to Vault. Custom feeds are available in Import, and built-in catalogues are available in Cloud.
-- The video loop setting is visible on the Import page. Installed Wallpapers uses a gallery grid. Open a wallpaper to automatically preview its Lock Screen and Home Screen snapshots and save them to Photos.
+- The video loop setting is visible on the Import page. Installed Wallpapers uses a gallery grid. Open a wallpaper to preview its Lock Screen and Home Screen snapshots plus the highest installed `versions/<N>` copy of `Original.heic` and `portrait-layer_background.HEIC`; each image can be saved to Photos, and snapshots or HEIC files can be downloaded/shared. The old hard-coded `versions/0` lookup is gone.
 - PosterBoard App Data Backup automatically scans the configured PosterBoard container and restores saved data after confirmation. Vault supports deleting selected saved packs together.
 
 ### Themes
