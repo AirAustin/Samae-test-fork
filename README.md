@@ -4,9 +4,12 @@
 
 <h1 align="center">Samae</h1>
 
+<p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
+
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0-blue" alt="Source version 3.0"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%2B-black?logo=apple" alt="Platform"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0.1-blue" alt="Source version 3.0.1"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License"></a>
 </p>
@@ -19,96 +22,184 @@
 
 <p align="center"><b>💖 Love Samae? A little donation helps keep this project up! 💖</b></p>
 
-An iOS customization toolbox: custom app icons and themes, animated wallpapers, the Lock Screen passcode theme, Home Screen presets, badges, the status bar, hidden system tweaks, and the device restriction switches — all with automatic backups. **No jailbreak** — on iOS 27.0–27.2.1 Terminus grants access automatically; on other versions pick a folder once. Requires **iOS 26.0 or later**.
+**Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-See [the changelog](CHANGELOG.md) for the latest source changes. In the app, open **Settings → What’s New** for highlights and release history.
+Version **3.0** rebuilds the wallpaper suite, makes access automatic on more iOS versions, and adds native search and a set of new app tools. Source version **3.0.1** is the current 3.0 release with extra wallpaper, App Caches, Cloud, localization, and signing fixes. Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic file access on iOS 27.0–27.2.1 and an automatic carrier setup on iOS 27.3+.
+
+See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
+
+[Install](#install) · [What’s new](#whats-new-in-30) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.0
+
+- **Automatic access on iOS 27.** On **iOS 27.0–27.2.1 (24A/24B)**, Terminus runs automatically and issues sandbox tokens for `/` and `/private/var`, covering full file access and the MobileGestalt cache with no carrier folder. On **iOS 27.3–27.4 beta 1**, hotd0g creates its FileProvider carrier from a file in Samae’s own Documents, so there is no *On My iPhone* folder to pick. iOS 26 keeps hotd0g/blobswap and Splork.
+- **A rebuilt wallpaper suite.** **Samae Studio** gets a new layout for **Morph & Depth**, **Video Wallpaper**, and **Landscape Presets**. The Cloud gallery carries **Camlo Official, CAPlayground, and Nugget** channels plus built-in landscapes. Import accepts video and custom feeds, Vault previews and shares packs, and **Installed Wallpapers** shows the device’s actual Lock Screen and Home Screen snapshots and original HEIC artwork.
+- **Native search where you need it.** The iOS navigation-bar search field now appears in **Tools, MobileGestalt, System Tweaks, UIKit, resolution presets, profile switches, and the wallpaper catalogue**, as well as the app pickers and per-app tools. It uses the system keyboard and clear control.
+- **Better app data tools.** **App Caches** resolves real app names and icons from LaunchServices, scans with inline progress, groups results by app data, shared App Groups, and extensions, and lets you inspect or clean a category. App icons also fall back through App Group and extension parents before asking the App Store.
+- **More editing tools.** **UIKit** shows readable option names and descriptions, with per-app and global editing, app search, and a custom bundle ID field. The **Wallet artwork editor** crops photos, adds multiline text, and exports a PNG. Passcode and Dialer themes share a new glass keypad editor.
+- **A more personal Samae.** The **Appearance & Themes** screen supports custom card and banner colors, opacity, a background photo, button styles, and glass tool icons. Settings has a new layout with **What’s New**, manual update checks under **App Source & Updates**, clearer backups, and a choice of reset options.
+- **13 languages.** English, العربية, 简体中文, 繁體中文, 日本語, Русский, Français, Deutsch, Español, हिन्दी, 한국어, Filipino, and Հայերեն.
+
+**3.0.1** resolves the newest installed `versions/<N>` PosterBoard snapshot, can save and share the original HEICs, shows real app names and icons in App Caches, restores the **Camlo Official** cloud channel, fully translates the new Wallpapers, Studio, Cloud, and Settings screens, and removes the Siri entitlement requirement from the hotd0g path.
 
 ## Screenshots
 
+<p align="center"><sub>Captured from Samae 3.0 in the light appearance.</sub></p>
+
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/screenshots/01-tools.png" alt="Tools" width="220"><br><b>Tools</b></td>
-    <td align="center"><img src="docs/screenshots/02-system-tweaks.png" alt="System Tweaks" width="220"><br><b>System Tweaks</b></td>
-    <td align="center"><img src="docs/screenshots/03-right-to-left.png" alt="Force right-to-left layout" width="220"><br><b>Right-to-left layout</b></td>
+    <td align="center"><img src="docs/screenshots/01-tools.jpg" alt="Samae Tools tab with native search and grouped system tools" width="220"><br><b>Tools</b></td>
+    <td align="center"><img src="docs/screenshots/02-studio.jpg" alt="Samae Studio with Morph and Depth, Video Wallpaper, and Landscape Presets" width="220"><br><b>Samae Studio</b></td>
+    <td align="center"><img src="docs/screenshots/03-wallpapers.jpg" alt="Wallpapers tab with Studio, Cloud, Import, Vault, Installed Wallpapers, CarPlay, and System" width="220"><br><b>Wallpapers</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/04-status-bar.png" alt="Status Bar" width="220"><br><b>Status Bar</b></td>
-    <td align="center"><img src="docs/screenshots/05-call-recording-tones.png" alt="Call Recording Tones" width="220"><br><b>Call Recording Tones</b></td>
-    <td align="center"><img src="docs/screenshots/06-about.png" alt="About" width="220"><br><b>About</b></td>
+    <td align="center"><img src="docs/screenshots/04-import.jpg" alt="Import wallpaper packs and videos from Files or a catalogue" width="220"><br><b>Import</b></td>
+    <td align="center"><img src="docs/screenshots/05-vault.jpg" alt="Vault for saved wallpaper packs" width="220"><br><b>Vault</b></td>
+    <td align="center"><img src="docs/screenshots/06-settings.jpg" alt="Samae 3.0 Settings with personalization, access, language, and maintenance" width="220"><br><b>Settings</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/07-appearance.jpg" alt="Appearance and Themes with color themes, light and dark modes, cards, and banners" width="220"><br><b>Appearance &amp; Themes</b></td>
+    <td align="center"><img src="docs/screenshots/08-system-tweaks.jpg" alt="System Tweaks categories in Samae 3.0" width="220"><br><b>System Tweaks</b></td>
+    <td align="center"><img src="docs/screenshots/09-uikit.jpg" alt="UIKit editor with readable option names and descriptions" width="220"><br><b>UIKit</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/10-mobilegestalt.jpg" alt="MobileGestalt capability editor with native search and automatic backups" width="220"><br><b>MobileGestalt</b></td>
+    <td align="center"><img src="docs/screenshots/11-wallet-card-face.jpg" alt="Wallet Card Face artwork controls" width="220"><br><b>Wallet Card Face</b></td>
+    <td align="center"><img src="docs/screenshots/12-wallet-artwork.jpg" alt="Wallet artwork editor with crop, text, and export controls" width="220"><br><b>Wallet Artwork</b></td>
   </tr>
 </table>
 
-## Features
+## Feature tour
 
-| Tool | What it does |
+### Wallpapers & Samae Studio
+
+| Feature | What it does |
 | --- | --- |
-| **Custom App Icons** | Set your own icon for any app, or apply full icon themes from a modern grid/list browser — online theme repos (paste your own JSON), your saved themes, or a theme folder named by bundle ID. Only themes apps you actually have installed, and you can leave Clock and Calendar untouched so their live icons keep animating. |
-| **Home Screen Presets** | Save your whole Home Screen — layout **and** the applied theme — under a name, then switch back to any saved look anytime. |
-| **Wallpapers** | Create morph, depth, or video wallpapers in Studio, browse built-in catalogues in Cloud, or import `.tendies` files and custom feeds. Save packs to Vault or queue local files to apply. |
-| **Passcode Theme** | Replace the Lock Screen passcode key artwork from a ZIP / `.passthm` set or an online passcode-theme repo. Remembers your selected theme, with automatic backup and one-tap restore. |
-| **Configuration Profiles** | Edit the device restriction and supervision switches (the `allow*` keys in `UserSettings.plist` and `CloudConfigurationDetails.plist`) with search. Originals are backed up; UserSettings changes apply after a reboot. |
-| **App Badges** | Set a custom number or text badge on any app, or clear all red badges at once. |
-| **Status Bar** | Override carrier name (dual-SIM), signal bars, clock text, battery %, Wi-Fi, and hide system icons. One-tap restore. |
-| **Camera** | Turn on hidden native Camera features (histogram, zoom PIP, shutter speed / white balance, dual video). |
-| **System Tweaks** | A big set of hidden preference toggles, grouped: **Liquid Glass** (glass dock, specular highlights, buttons, Lock Screen), **Animations** (icon fly-in), **Display** (external high refresh rate & VRR), **Safari** (unlimited tabs, auto dark mode), **Clipboard**, **Accessibility** (Music Haptics, Back Tap, AssistiveTouch), **Writing Direction** (force RTL / LTR), **AirDrop** (keep on Everyone), Dynamic Island, Lock Screen, Power, Date & Time, plus an **Experimental** group of iOS 27.3 keys you can try on any version. |
-| **Call Recording Tones** | Silence the call-recording start/stop beeps, with backup and restore. |
-| **Wallet Card Face** | Crop photos, add multiline text, and export card artwork as a PNG. Supported Wallet passes also have artwork replacement and backup history. |
-| **Shortcuts & Control Center** | Siri Shortcuts and Control Center buttons for clearing badges and refreshing SpringBoard. |
-| **Settings** | Choose a theme, customize card and banner opacity, change the app language, manage App Source, and read What’s New. |
+| **Samae Studio** | Create a **Morph & Depth** transition from two photos, turn a short clip into a moving **Video Wallpaper** for the Lock Screen, or start from a built-in **Landscape Preset**. The 3.0 layout puts creation tools and presets together. Save the result as a pack. |
+| **Cloud gallery** | Browse **Camlo Official**, **CAPlayground**, **Nugget Custom**, and **Apple Collections**, plus built-in landscapes. Search the wallpaper catalogue and download packs to Vault. |
+| **Import** | Add local `.tendies` and ZIP wallpaper packs, or videos, from Files. Queue files or save packs to Vault. The video loop setting and custom feeds live here. |
+| **Vault** | Preview and share saved packs, load landscape presets, and delete selected packs together. |
+| **Installed Wallpapers** | Browse the wallpapers installed on the device in a gallery. Open one to preview its Lock Screen and Home Screen snapshots, the newest installed `versions/<N>` copy of `Original.heic`, and `portrait-layer_background.HEIC`. Save images to Photos, or download and share the snapshots and HEIC originals. |
+| **CarPlay** | Replace the Light and Dark CarPlay wallpapers from a photo. Crop and position the image for each slot; every slot keeps a backup that can be restored. Reconnect CarPlay to see the change. |
+| **PosterBoard & System** | Check PosterBoard status and run **PosterBoard App Data Backup**, which scans the configured container and restores saved data after confirmation. |
+
+### Apps & local data
+
+| Feature | What it does |
+| --- | --- |
+| **App Badges** | Set a custom number or text badge on an app, or clear all red Home Screen badges at once. |
+| **Settings & Phone** | Open hidden option lists for the Settings and Phone apps. |
+| **App Launch Images** | Replace per-app launch artwork. Samae scans readable folders first, lists matching installed apps, and lets you scan again. |
+| **App Sound Files** | Replace bundled sounds for individual apps. Scans list the matching apps and can be run again. |
+| **App Caches** | Scan app caches with inline progress. Results are grouped into app data, shared App Groups, and extensions, with real names and icons from LaunchServices. Select a category to see its total or clean it. Samae skips its own container. |
+| **System Apps** | Open hidden system apps or add them to the Home Screen. |
+
+### System & interface
+
+| Feature | What it does |
+| --- | --- |
+| **Change Resolution** | Set a custom render resolution from searchable device and pixel-dimension presets, or enter dimensions manually. The original plist is backed up first, the write is verified, and **Restore original resolution** is available. |
+| **Status Bar** | Customize the carrier name (including dual-SIM), signal bars, clock text, battery percentage, Wi-Fi, and hidden system icons. Save and switch status bar presets, with one-tap restore. |
+| **Liquid Glass** | Dedicated switches for Liquid Glass behavior across the system, including glass dock, buttons, and Lock Screen appearance. |
+| **System Tweaks** | A large set of hidden preference toggles grouped across animations, display, Safari, clipboard, accessibility, writing direction, AirDrop, Dynamic Island, Lock Screen, power, date and time, and more. Search the full list. |
+| **Experimental** | Diagnostic profile keys and experimental toggles, including iOS 27.3 keys that can be tried on other versions. |
+| **UIKit** | Edit private UIKit keys per app or globally. Options now show readable names and descriptions; the app chooser has search, a global entry, and a custom bundle ID field. |
+| **MobileGestalt** | Enable or disable device capability flags across built-in, experimental, and saved custom entries. Search the list; an automatic backup is created before the first change, and changes require a full restart. |
+| **Shortcut Options** | Hide the Shortcuts banner by removing `ShortcutIdentifier` from app-linked web clips, and turn Shortcuts into App Clips. |
+| **Camera** | Toggle hidden native Camera features, including histogram, zoom picture-in-picture, shutter speed and white balance, and dual video. |
+| **Software Updates** | Software update and beta controls with grouped options and clearer fields. |
+| **OTA Update** | Block or restore iOS software updates. |
+| **System Actions** | Maintenance actions for Screen Time and watchOS compatibility. |
+| **Configuration Profiles** | Edit device restriction and supervision switches stored in configuration profiles and user settings. Search the switches, back up originals before the first edit, and restore them later. **UserSettings** changes apply after a reboot. |
+| **Call Recording Tones** | Silence the call-recording start and stop beeps, with backup and restore. |
+
+### Themes & personalization
+
+| Feature | What it does |
+| --- | --- |
+| **Icon Themes** | Set custom icons per app or apply full themes from a grid/list browser. Use online repositories (including your own JSON), saved themes, or a theme folder named by bundle ID. Only installed apps are themed, and Clock and Calendar can be left untouched so their live icons keep animating. Auto-hide originals, check progress, and restore icons and layout from backup. |
+| **Home Screen Presets** | Save the whole Home Screen layout together with the applied theme, then restore that look later. |
+| **Passcode Theme** | Replace the Lock Screen passcode key artwork from a ZIP/`.passthm` set or an online theme repository. The new glass keypad editor lets you tap a key, choose its image, and preview it before applying. Original artwork is backed up. |
+| **Dialer Theme** | Replace the Phone dialpad key artwork using the shared glass keypad editor and matching artwork controls. |
+| **Wallet Card Face** | Replace artwork for supported Wallet passes and card faces, with backup history so the original can be restored. |
+| **Wallet artwork editor** | Crop a photo, add multiline text, adjust its size, color, and position, then export the artwork as a PNG. |
+| **Appearance & Themes** | Choose from built-in color themes and automatic, light, or dark appearance. Override card and banner colors and opacity, set a background photo, style buttons, and switch tool icons between glass and solid styles. |
+
+### Search, settings & maintenance
+
+| Feature | What it does |
+| --- | --- |
+| **Search** | Use the native search field in the navigation bar in Tools, MobileGestalt, System Tweaks, UIKit, resolution presets, profile switches, and the custom wallpaper catalogue. Existing app pickers and per-app tools use the same field. |
+| **Backups** | Snapshot and restore settings, with a confirmation before deleting saved originals. **Transfer settings** imports or exports settings and presets. |
+| **Language** | Switch between 13 languages in **Settings → Language**. Quit and reopen Samae to apply the new language. |
+| **What’s New** | Read the current release highlights, the full release notes, and earlier releases from **Settings → What’s New**. |
+| **App Source & Updates** | Open the app source details for signing tools, and run manual update checks from **Settings → App Source & Updates**. |
+| **Access & diagnostics** | **Settings → Access** shows the connected method, **Test Access**, and **Sandbox Token**. **Diagnostics** and **Credits & Licenses** live in the same area. |
+| **Session Log** | View diagnostic logs, and run the system-log scan and cleanup controls. |
+| **Reset App Data** | Schedule a local reset when Samae next opens. Choose to keep backups or remove everything; changes already applied to iOS remain in effect. |
+| **Accessibility** | Adds Reduce Transparency and Dynamic Type support across the interface, including adaptive layouts and pickers. |
 
 ## Install
 
-1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases/latest) and sideload it (SideStore, AltStore, LiveContainer, or your own signing). No pairing file needed.
-2. Access is automatic for the version:
-   - **iOS 27.0–27.2.1 (builds 24A/24B):** Terminus runs at launch using ANE kernel read/write and issues sandbox tokens for `/` and `/private/var`. This gives full file access, including the MobileGestalt cache, without a carrier folder.
-   - **iOS 27.3–27.4 beta 1 (and iOS 26):** Samae uses the hotd0g file-access route. On 27.3+ it creates the FileProvider carrier automatically from a visible file in its own Documents folder; no folder picker is required. The Splork App Group race is used only for the MobileGestalt cache.
-3. If automatic carrier setup is unavailable on a hotd0g version, open **Tools → Access → Set Up Access** and pick any folder under **On My iPhone** (in Files). Only the folder's access token is used; its contents are never read. On iOS 27.0–27.2.1 no folder is needed.
+1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases), or build it with the [Build IPA workflow](#releases), and sideload it with SideStore, AltStore, LiveContainer, or your own signing service. No pairing file is needed.
+2. Launch Samae. It chooses the access route for your iOS version automatically. On iOS 27.0–27.2.1, Terminus starts without a folder. On iOS 27.3–27.4 beta 1, hotd0g creates the carrier automatically. If a folder is requested, pick any folder under **On My iPhone**; its contents are never read.
+3. Open **Settings → Access → Test Access** to confirm which route is active and which system locations Samae can read. Read **Settings → What’s New** for the current release highlights.
 
-> On the Splork path (iOS 27.3–27.4 beta 1 and iOS 26), the MobileGestalt helpers need `com.apple.security.application-groups` in the signed entitlements (`group.com.hitori.samae` in `Samae.entitlements`); the provisioning profile must grant that group. The hotd0g file-access path and automatic carrier work without an App Group. On 27.3 the voice-shortcuts XPC service is reachable without `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception, so `Samae.entitlements` no longer declares either. If no safe app group is available, MobileGestalt access is blocked rather than risking app data. On iOS 27.0–27.2.1 Terminus does not use the Splork token or the carrier folder.
->
-> The App Group-free MobileGestalt write routes tested on 27.3 (legacy class-13 and class-2 container queries, direct LocalStorage `fid`, and the MobileHouseArrest code-signing identity) are patched or denied; see [docs/27.3-app-group-test-notes.md](docs/27.3-app-group-test-notes.md). The App Group remains required for Samae's MobileGestalt tools.
->
-> **Terminus (iOS 27.0–27.2.1):** The first run may download the exact kernelcache, so network access is required. Sandbox tokens are cached per boot; a device that crashes twice during a run disables Terminus until `Documents/.terminus_attempts` is deleted. Terminus provides sandbox file access, not uid 0/root — Unix permissions still apply. The iOS 27.3+ Splork/hotd0g route is not used on these builds.
->
-> **LiveContainer:** On iOS 27.0–27.2.1 access comes from Terminus, not Splork. On iOS 27.3+ Splork requires an additional empty, non-active App Group; the active, non-empty, or certificate-holding LiveContainer container is refused. With a single App Group under LiveContainer, MobileGestalt access is blocked on 27.3+ by design. Add a second empty App Group to the entitlements and profile, import a MobileGestalt scope token via **Settings → Sandbox Token** (helper flow), or install Samae standalone. On iOS 26 (Splork legacy), LiveContainer's active App Group is only used for the Caches-only swap.
->
-> The old standalone MCM class-7 fallback was removed so Splork's LiveContainer and crash-recovery checks are authoritative. The Splork route covers the MobileGestalt cache; it does not replace the carrier route for raw paths such as `/private/var/mobile/Library`, which still require a signature whose `application-identifier` matches the bundle ID (or a wildcard profile).
+> When self-signing, make sure the app’s bundle ID matches your provisioning profile, or use a wildcard profile. A signed `application-identifier` for a different app can make the helper refuse the connection with error 4097.
 
-> When self-signing, make sure the app's Bundle ID matches your provisioning profile (or use a wildcard profile).
+## Access modes
+
+Samae picks its access route from the iOS version at launch. All routes are no-jailbreak, need no pairing file, and leave Unix permissions in place.
+
+| iOS version | Access route | Carrier / folder | Notes |
+| --- | --- | --- | --- |
+| **27.0–27.2.1** (24A/24B) | **Terminus** | None | Terminus runs automatically and issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache. The hotd0g/Splork route is not used. |
+| **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
+| **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
+
+- **Terminus notes:** The first run may need network access to download the exact kernelcache. Sandbox tokens are cached privately per boot; two unfinished attempts disable Terminus until `Documents/.terminus_attempts` is deleted from Files. Terminus provides sandbox file access, **not** uid 0/root, so root-owned paths can still be denied by Unix permissions.
+- **MobileGestalt and the App Group:** On the Splork path, MobileGestalt tools need `com.apple.security.application-groups` with `group.com.hitori.samae` in the signed entitlements and the provisioning profile must grant that group. The App Group-free MobileGestalt write routes tested on iOS 27.3 (legacy class-13 and class-2 container queries, direct LocalStorage `fid`, and the MobileHouseArrest code-signing identity) are patched or denied. If no safe App Group is available, MobileGestalt access stays blocked rather than risking app data. See [the iOS 27.3 App Group test notes](docs/27.3-app-group-test-notes.md).
+- **Siri is no longer required:** iOS 27.3 tests confirmed that the hotd0g connection and the App Group parent grant do not need `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception. `Samae.entitlements` declares neither. The App Group still is required for the MobileGestalt tools.
+- **Scope:** The Splork token covers the MobileGestalt cache; it does not grant arbitrary raw paths such as `/private/var/mobile/Library`. Those paths still need a signature whose `application-identifier` matches the bundle ID (or a wildcard profile), or the Terminus route. On iOS 27.3+, `Test Access` checks `/Applications` in addition to the protected data paths.
+- **LiveContainer:** On iOS 27.0–27.2.1, access comes from Terminus, not Splork. On iOS 27.3+, Splork needs an additional empty, non-active App Group; the active, non-empty, or certificate-holding LiveContainer container is refused. With only one App Group under LiveContainer, MobileGestalt access is blocked on iOS 27.3+ by design. Add a second empty App Group to the entitlements and profile, import a MobileGestalt scope token through **Settings → Sandbox Token**, or install Samae standalone. On iOS 26, LiveContainer’s active App Group is used only for the Caches-only swap.
 
 ## Releases
 
-GitHub Actions builds with Xcode 27.1 on the `xcode-27` runner.
+GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. No signing certificate is needed for the unsigned IPA.
 
 1. Open **Actions → Build IPA → Run workflow**.
 2. Pick the branch, tag, or commit to build.
 3. Enter a **Version** such as `3.1.0` (blank uses `project.yml`).
-4. Check **Create or update GitHub Release** to create the `<version>` tag/release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`. Leave it unchecked to only get the workflow artifact **Samae-<version>**.
+4. Check **Create or update GitHub Release** to create the `<version>` tag and release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`. Leave it unchecked to build only the workflow artifact **Samae-<version>**.
 
-Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically and takes the app version from the tag. No signing certificate is needed for the unsigned IPA.
+Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically and takes the app version from the tag. Manual release runs use the version number as the tag, matching existing releases such as `2.7.1`; `v`-prefixed tags are supported too.
+
+Builds are available from the repository’s [Actions tab](https://github.com/Mikasa-san/Samae/actions/workflows/build.yml), and published IPAs from [Releases](https://github.com/Mikasa-san/Samae/releases).
 
 ## Troubleshooting
 
 | Problem | Try this |
 | --- | --- |
-| A System Tweak didn't take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on then off, then **reboot** your device. |
-| "Set Up Access" / folder keeps getting rejected (non-Terminus versions) | On iOS 27.3+ Samae normally creates its carrier from Documents automatically, so no folder is needed. If it falls back to the picker, pick a folder under **On My iPhone** in the Files app — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1 Terminus replaces the folder/carrier route. |
-| Helper service refuses the connection (4097) / "Could not obtain access" | The build's signed `application-identifier` may belong to a different app than the bundle ID (`Settings → Access` shows the mismatch). Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. `com.apple.developer.siri` and the VoiceShortcuts mach-lookup exception are no longer required on iOS 27.3. |
-| MobileGestalt access fails on iOS 27.3+ | The Splork race needs a signed, usable App Group and a matching application-identifier. Check `Settings → Access`; on 27.3+ add an empty extra App Group under LiveContainer, import a MobileGestalt scope token, or install standalone. |
-| Terminus access fails on iOS 27.0–27.2.1 | Open **Settings → Test Access** to see the Terminus status and roots. The first run needs network to download the exact kernelcache. If two unfinished runs disabled it, delete `Documents/.terminus_attempts` from Files and try again. Terminus grants file access, not root; root-owned paths can still be denied by Unix permissions. |
-| A custom icon shows up next to the original (duplicate) | Keep **Auto-hide original** on, then **Refresh SpringBoard** or reboot. Icons are only applied to apps you have installed. |
-| I want my original icons back | **Custom App Icons → Restore All & Original Layout**, or **Restore icon layout from backup**. |
-| The app is stuck in the wrong language | **Settings → Language**, choose a language, then quit and reopen the app. |
-| A change didn't stick after Apply | Reboot the device — some keys are only picked up on a fresh boot. |
-| A Configuration Profiles switch didn't change anything | **UserSettings** changes only apply after a full **reboot**. If you want the original state back, use **Restore original** in that editor. |
-| A wallpaper preview won't animate / the page feels heavy | Turn off **Animate previews** from the **⋯** menu in the wallpaper browser. |
+| A System Tweak didn’t take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on and then off, and **reboot** the device. |
+| The folder picker rejects a folder, or “Set Up Access” keeps appearing | On iOS 27.3+ Samae normally creates its carrier from Documents automatically, so no folder is needed. On iOS 26 or if setup falls back to the picker, choose a folder under **On My iPhone** in Files — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1, Terminus replaces the folder route. |
+| Helper service refuses the connection (4097) / “Could not obtain access” | Check **Settings → Access**. The signed `application-identifier` may not match the bundle ID. Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. `com.apple.developer.siri` and the VoiceShortcuts mach-lookup exception are no longer required. |
+| MobileGestalt access fails on iOS 27.3+ | The Splork race needs a signed, usable App Group and a matching application-identifier. Check **Settings → Access**. Under LiveContainer, add an empty extra App Group, import a MobileGestalt scope token, or install standalone. |
+| Terminus access fails on iOS 27.0–27.2.1 | Open **Settings → Access → Test Access** to see the Terminus status and covered roots. The first run may need network access for the kernelcache. If two unfinished runs disabled Terminus, delete `Documents/.terminus_attempts` from Files and try again. Terminus grants file access, not root; Unix permissions still apply to root-owned paths. |
+| A custom icon shows up next to the original | Keep **Auto-hide original** on, then **Refresh SpringBoard** or reboot. Only installed apps are themed. |
+| I want my original icons back | Open **Themes → Icon Themes → Restore All & Original Layout**, or use **Restore icon layout from backup**. |
+| The app is stuck in the wrong language | Go to **Settings → Language**, choose a language, quit Samae, and reopen it. |
+| A change didn’t stick after Apply | Reboot the device. Some keys are only read on a fresh boot. |
+| A Configuration Profiles switch didn’t change anything | **UserSettings** changes only apply after a full reboot. Use **Restore original** in that editor to undo a change. |
+| A wallpaper preview won’t animate, or the page feels heavy | Turn off **Animate previews** from the **⋯** menu. |
+| Installed Wallpapers is empty or misses an original | Apply or install a wallpaper, then reopen **Wallpapers → Installed Wallpapers** to rescan. Samae selects the newest `versions/<N>` snapshot rather than assuming `versions/0`. |
 | Anything else | [Open an issue on GitHub](https://github.com/Mikasa-san/Samae/issues). |
 
 ## Support
 
 - **Donate:** [paypal.me/hitoris](https://www.paypal.me/hitoris) — optional and always appreciated.
-- **Report a bug / request a feature:** [GitHub Issues](https://github.com/Mikasa-san/Samae/issues)
-- **Chat & updates:** [Discord](https://discord.gg/RXvDMtuXsD)
+- **Report a bug or request a feature:** [GitHub Issues](https://github.com/Mikasa-san/Samae/issues)
+- **Chat and updates:** [Discord](https://discord.gg/RXvDMtuXsD)
+- **Source changes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Credits
 
@@ -118,7 +209,7 @@ Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically an
 - [huami1314 — GestaltX](https://github.com/huami1314/GestaltX) — unified MobileGestalt token route and capability key mappings
 - [forcequitOS/worse_query](https://github.com/forcequitOS/worse_query) — App Group container query / legacy symlink technique
 - [kolbicz — WQ Files](https://github.com/kolbicz/WQFiles) — LaunchServices container/name lookup and cache-cleaner reference
-- Terminus — 0xjohnny, ecc521 and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox tokens
+- Terminus — 0xjohnny, ecc521, and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox tokens
 - FilzaJailed27 — Terminus bridge and sandbox-escape reference
 - libgrabkernel2 — Alfie CG (MIT); partial — Dhinak G (MIT), bundled with Terminus
 - [rooootdev — blobswap](https://github.com/rooootdev/blobswap)
