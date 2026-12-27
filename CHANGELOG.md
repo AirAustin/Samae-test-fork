@@ -1,5 +1,20 @@
 # Samae changelog
 
+## 3.0.2 (2026-12-27)
+
+### Automatic Terminus fallback
+
+- On iOS 27.0–27.2.1, if Terminus fails to open, Samae now switches to hotd0g/blobswap file access and Splork's legacy MobileGestalt cache token automatically in the same process. A fresh launch tries Terminus again.
+- The effective route is used consistently by file grants, direct I/O, UIKit/CSStore, MobileGestalt, TwitterGlass, Settings, and Test Access. No relaunch or reinstall is required.
+- A failed Terminus run is latched as the fallback for that process, and Session Log records the switch. Test Access retries Terminus before probing the hotd0g carrier, XPC connection, Splork token, and representative paths.
+- If automatic carrier discovery also fails, Settings → Access falls back to the On My iPhone folder picker instead of showing Terminus-only guidance.
+
+### Builds
+
+- Added `scripts/build-ipa.sh` for local and CI builds: release compilation, ad-hoc signing of the widget and app with their entitlements, signature verification, and `Samae.ipa` packaging.
+- Rebuilds reuse a persistent DerivedData path and default to incremental Swift compilation, with the index store disabled and dSYM generation skipped. A cold build still compiles everything. Override `SWIFT_COMPILATION_MODE`, `DEBUG_INFORMATION_FORMAT`, `DERIVED_DATA_PATH`, `MARKETING_VERSION`, or `IPA_PATH` when needed.
+- GitHub Actions now restores and saves the same DerivedData cache, skips installing XcodeGen when it is already present, and uses the shared build script for the signed release IPA.
+
 ## 3.0.1 (2026-12-27)
 
 - Installed Wallpapers resolves the newest versioned PosterBoard snapshot and can save or share the HEIC originals.

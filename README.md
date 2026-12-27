@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0.1-blue" alt="Source version 3.0.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0.2-blue" alt="Source version 3.0.2"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,18 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.0** rebuilds the wallpaper suite, makes access automatic on more iOS versions, and adds native search and a set of new app tools. Source version **3.0.1** is the current 3.0 release with extra wallpaper, App Caches, Cloud, localization, and signing fixes. Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic file access on iOS 27.0–27.2.1 and an automatic carrier setup on iOS 27.3+.
+Version **3.0** rebuilds the wallpaper suite, makes access automatic on more iOS versions, and adds native search and a set of new app tools. Source version **3.0.2** keeps those changes and automatically falls back from Terminus to hotd0g/Splork if Terminus cannot open on iOS 27.0–27.2.1. Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-30) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-302) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.0.2
+
+- **Automatic Terminus fallback.** On **iOS 27.0–27.2.1 (24A/24B)**, if Terminus fails to open, Samae automatically switches to **hotd0g/blobswap file access** and **Splork’s legacy MobileGestalt cache token** in the same process. No relaunch or reinstall is needed, and a fresh launch tries Terminus again.
+- **One effective route everywhere.** File grants, direct I/O, UIKit/CSStore, MobileGestalt, TwitterGlass, Settings, and Test Access now all follow the active route. If the Terminus fallback also cannot discover a carrier, Settings → Access falls back to the **On My iPhone** folder picker instead of showing Terminus-only guidance.
+- **Better diagnostics.** A failed Terminus run is recorded in Session Log with the automatic switch to hotd0g/Splork. **Settings → Access → Test Access** retries Terminus, then probes the hotd0g carrier, XPC connection, Splork token, and representative system paths.
+- **Faster rebuilds.** The new [build-ipa.sh](scripts/build-ipa.sh) keeps a reusable DerivedData path, defaults to incremental Swift compilation, disables the index store, and skips dSYM generation. It also ad-hoc signs the widget and app with their entitlements before packaging. GitHub Actions uses the same script and caches its DerivedData between runs; the first cold build still compiles everything.
 
 ## What’s new in 3.0
 
@@ -142,7 +149,7 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 ## Install
 
 1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases), or build it with the [Build IPA workflow](#releases), and sideload it with SideStore, AltStore, LiveContainer, or your own signing service. No pairing file is needed.
-2. Launch Samae. It chooses the access route for your iOS version automatically. On iOS 27.0–27.2.1, Terminus starts without a folder. On iOS 27.3–27.4 beta 1, hotd0g creates the carrier automatically. If a folder is requested, pick any folder under **On My iPhone**; its contents are never read.
+2. Launch Samae. It chooses the access route for your iOS version automatically. On iOS 27.0–27.2.1, Terminus starts without a folder and automatically switches to hotd0g/Splork if it fails. On iOS 27.3–27.4 beta 1, hotd0g creates the carrier automatically. If a folder is requested, pick any folder under **On My iPhone**; its contents are never read.
 3. Open **Settings → Access → Test Access** to confirm which route is active and which system locations Samae can read. Read **Settings → What’s New** for the current release highlights.
 
 > When self-signing, make sure the app’s bundle ID matches your provisioning profile, or use a wildcard profile. A signed `application-identifier` for a different app can make the helper refuse the connection with error 4097.
@@ -153,10 +160,11 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 
 | iOS version | Access route | Carrier / folder | Notes |
 | --- | --- | --- | --- |
-| **27.0–27.2.1** (24A/24B) | **Terminus** | None | Terminus runs automatically and issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache. The hotd0g/Splork route is not used. |
+| **27.0–27.2.1** (24A/24B) | **Terminus, with automatic hotd0g/Splork fallback** | None while Terminus works; automatic carrier on fallback | Terminus runs automatically and issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache. If Terminus fails to open, the same process switches to hotd0g/blobswap file access and Splork’s legacy MobileGestalt cache token. A fresh launch tries Terminus again. |
 | **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
 | **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
 
+- **Automatic fallback:** A failed Terminus run—whether initialization fails, the kernelcache cannot be used, or the unfinished-attempt limit is reached—latches hotd0g/blobswap and Splork as the process route. File and MobileGestalt code check that effective route instead of retrying Terminus on every operation. **Test Access** is the explicit retry point; if it fails again, the fallback stays active.
 - **Terminus notes:** The first run may need network access to download the exact kernelcache. Sandbox tokens are cached privately per boot; two unfinished attempts disable Terminus until `Documents/.terminus_attempts` is deleted from Files. Terminus provides sandbox file access, **not** uid 0/root, so root-owned paths can still be denied by Unix permissions.
 - **MobileGestalt and the App Group:** On the Splork path, MobileGestalt tools need `com.apple.security.application-groups` with `group.com.hitori.samae` in the signed entitlements and the provisioning profile must grant that group. The App Group-free MobileGestalt write routes tested on iOS 27.3 (legacy class-13 and class-2 container queries, direct LocalStorage `fid`, and the MobileHouseArrest code-signing identity) are patched or denied. If no safe App Group is available, MobileGestalt access stays blocked rather than risking app data. See [the iOS 27.3 App Group test notes](docs/27.3-app-group-test-notes.md).
 - **Siri is no longer required:** iOS 27.3 tests confirmed that the hotd0g connection and the App Group parent grant do not need `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception. `Samae.entitlements` declares neither. The App Group still is required for the MobileGestalt tools.
@@ -165,7 +173,7 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 
 ## Releases
 
-GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. No signing certificate is needed for the unsigned IPA.
+GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It uses [build-ipa.sh](scripts/build-ipa.sh) with incremental Release compilation, caches DerivedData between runs, and ad-hoc signs the widget and app with their entitlements. No Apple Developer certificate is needed for the ad-hoc IPA; a sideloading tool still signs it with your own certificate and profile.
 
 1. Open **Actions → Build IPA → Run workflow**.
 2. Pick the branch, tag, or commit to build.
@@ -176,15 +184,42 @@ Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically an
 
 Builds are available from the repository’s [Actions tab](https://github.com/Mikasa-san/Samae/actions/workflows/build.yml), and published IPAs from [Releases](https://github.com/Mikasa-san/Samae/releases).
 
+### Local build
+
+Run the same builder from the repository root:
+
+```sh
+./scripts/build-ipa.sh
+```
+
+This produces **`Samae.ipa`** and reuses **`build/`** as DerivedData, so the first build is cold and later builds only redo what changed. The script ad-hoc signs the embedded widget and the app with their respective entitlements and verifies the result before zipping.
+
+Useful overrides:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `MARKETING_VERSION` | `project.yml` | Set the app version. |
+| `DERIVED_DATA_PATH` | `build` | Choose the reusable build cache/output path. |
+| `IPA_PATH` | `Samae.ipa` | Choose the output IPA. |
+| `SWIFT_COMPILATION_MODE` | `incremental` | Use `wholemodule` for maximum optimization, at the cost of slower rebuilds. |
+| `DEBUG_INFORMATION_FORMAT` | `dwarf` | Use `dwarf-with-dsym` if you need crash symbols. |
+
+For example, to produce a whole-module build with dSYMs at a custom path:
+
+```sh
+SWIFT_COMPILATION_MODE=wholemodule DEBUG_INFORMATION_FORMAT=dwarf-with-dsym \
+DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
+```
+
 ## Troubleshooting
 
 | Problem | Try this |
 | --- | --- |
 | A System Tweak didn’t take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on and then off, and **reboot** the device. |
-| The folder picker rejects a folder, or “Set Up Access” keeps appearing | On iOS 27.3+ Samae normally creates its carrier from Documents automatically, so no folder is needed. On iOS 26 or if setup falls back to the picker, choose a folder under **On My iPhone** in Files — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1, Terminus replaces the folder route. |
+| The folder picker rejects a folder, or “Set Up Access” keeps appearing | On iOS 27.3+ Samae normally creates its carrier from Documents automatically, so no folder is needed. On iOS 26 or if setup falls back to the picker, choose a folder under **On My iPhone** in Files — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1, Terminus normally replaces the folder route; if Terminus fails, the automatic hotd0g fallback uses the same carrier setup. |
 | Helper service refuses the connection (4097) / “Could not obtain access” | Check **Settings → Access**. The signed `application-identifier` may not match the bundle ID. Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. `com.apple.developer.siri` and the VoiceShortcuts mach-lookup exception are no longer required. |
 | MobileGestalt access fails on iOS 27.3+ | The Splork race needs a signed, usable App Group and a matching application-identifier. Check **Settings → Access**. Under LiveContainer, add an empty extra App Group, import a MobileGestalt scope token, or install standalone. |
-| Terminus access fails on iOS 27.0–27.2.1 | Open **Settings → Access → Test Access** to see the Terminus status and covered roots. The first run may need network access for the kernelcache. If two unfinished runs disabled Terminus, delete `Documents/.terminus_attempts` from Files and try again. Terminus grants file access, not root; Unix permissions still apply to root-owned paths. |
+| Terminus access fails on iOS 27.0–27.2.1 | Samae automatically switches to hotd0g/Splork when Terminus cannot open. Open **Settings → Access → Test Access** to retry Terminus and see both route results. The first run may need network access for the kernelcache. If two unfinished runs disabled Terminus, delete `Documents/.terminus_attempts` from Files to try again, or keep using the automatic fallback. If the fallback asks for a carrier, pick any folder under **On My iPhone**. Terminus grants file access, not root; Unix permissions still apply to root-owned paths. |
 | A custom icon shows up next to the original | Keep **Auto-hide original** on, then **Refresh SpringBoard** or reboot. Only installed apps are themed. |
 | I want my original icons back | Open **Themes → Icon Themes → Restore All & Original Layout**, or use **Restore icon layout from backup**. |
 | The app is stuck in the wrong language | Go to **Settings → Language**, choose a language, quit Samae, and reopen it. |

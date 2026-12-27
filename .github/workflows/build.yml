@@ -39,6 +39,8 @@ jobs:
     timeout-minutes: 30
     env:
       REF: ${{ inputs.ref || github.ref }}
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      CACHE_KEY: samae-xcode271-build-v1-${{ hashFiles('project.yml', 'scripts/build-ipa.sh', '.github/workflows/build.yml', 'Sources/**', 'Samae.entitlements', 'Sources/Widgets/SamaeWidgets.entitlements', 'Info.plist') }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -53,8 +55,20 @@ jobs:
 
       - name: Generate Xcode project
         run: |
-          brew install xcodegen
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
           xcodegen generate
+
+      - name: Restore Xcode build cache
+        id: build-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/SamaeDerivedData
+          key: ${{ env.CACHE_KEY }}
+          restore-keys: |
+            samae-xcode271-build-v1-
 
       - name: Build IPA
         id: build
@@ -99,18 +113,20 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           xcodebuild -version
 
-          xcodebuild -project Samae.xcodeproj -scheme Samae \
-            -configuration Release -sdk iphoneos ARCHS=arm64 \
-            -destination 'generic/platform=iOS' \
-            MARKETING_VERSION="$VERSION" \
-            CODE_SIGNING_ALLOWED=NO \
-            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/build" build
-
-          mkdir -p "$RUNNER_TEMP/ipa/Payload"
-          cp -R "$RUNNER_TEMP/build/Samae.app" "$RUNNER_TEMP/ipa/Payload/"
           IPA_PATH="$RUNNER_TEMP/Samae_${VERSION}.ipa"
-          (cd "$RUNNER_TEMP/ipa" && zip -qr "$IPA_PATH" Payload)
+          DERIVED_DATA_PATH="$RUNNER_TEMP/SamaeDerivedData" \
+            IPA_PATH="$IPA_PATH" \
+            MARKETING_VERSION="$VERSION" \
+            ./scripts/build-ipa.sh
           echo "ipa=$IPA_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Save Xcode build cache
+        if: success() && steps.build-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/SamaeDerivedData
+          key: ${{ env.CACHE_KEY }}
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
