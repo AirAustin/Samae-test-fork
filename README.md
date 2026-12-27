@@ -76,6 +76,17 @@ See [the changelog](CHANGELOG.md) for the latest source changes. In the app, ope
 
 > When self-signing, make sure the app's Bundle ID matches your provisioning profile (or use a wildcard profile).
 
+## Releases
+
+GitHub Actions builds with Xcode 27.1 on the `xcode-27` runner.
+
+1. Open **Actions → Build IPA → Run workflow**.
+2. Pick the branch, tag, or commit to build.
+3. Enter a **Version** such as `3.1.0` (blank uses `project.yml`).
+4. Check **Create or update GitHub Release** to create the `<version>` tag/release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`. Leave it unchecked to only get the workflow artifact **Samae-<version>**.
+
+Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically and takes the app version from the tag. No signing certificate is needed for the unsigned IPA.
+
 ## Troubleshooting
 
 | Problem | Try this |

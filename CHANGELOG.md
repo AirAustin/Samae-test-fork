@@ -52,4 +52,9 @@
 - Use the Wallet artwork editor to crop a photo, add multiline text, adjust its size, color, and position, and export the result as a PNG.
 - UIKit shows readable option names and descriptions. The app chooser has search, a global option, and a field for a custom bundle ID.
 
+### Builds and releases
+
+- GitHub Actions builds with Xcode 27.1 on the `xcode-27` runner, matching Terminus's iOS 27.1 SDK checks.
+- Manual **Build IPA** runs accept a version number and an optional **Create or update GitHub Release** toggle. The IPA, app version, artifact name, and release tag use the chosen version.
+
 [Earlier release notes](Sources/Resources/changelog.json)
