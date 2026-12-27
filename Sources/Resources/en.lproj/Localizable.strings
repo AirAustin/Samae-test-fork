@@ -3207,3 +3207,5 @@
 "Ready for 1-tap PosterBoard injection" = "Ready for 1-tap PosterBoard injection";
 "Apply Selected" = "Apply Selected";
 "Apply Failed" = "Apply Failed";
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Choose a .passthm, a ZIP, or a folder that contains the dialer key images.";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically.";
