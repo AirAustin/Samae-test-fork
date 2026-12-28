@@ -3208,3 +3208,12 @@
 "Ready for 1-tap PosterBoard injection" = "PosterBoard 한 번 누르기 주입 준비 완료";
 "Apply Selected" = "선택 항목 적용";
 "Apply Failed" = "적용 실패";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "다이얼러 키 이미지가 있는 .passthm, ZIP 또는 폴더를 선택하세요.";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = ".passthm, ZIP 또는 키 이미지 폴더를 가져옵니다. 라이트 및 다크 아트워크가 자동으로 감지됩니다.";
+"Hide Wi-Fi" = "Wi-Fi 숨기기";
+"Hide Cellular" = "셀룰러 숨기기";
+"Hide Battery" = "배터리 숨기기";
+"Hide Clock" = "시계 숨기기";
+"Hide Personal Hotspot" = "개인용 핫스팟 숨기기";

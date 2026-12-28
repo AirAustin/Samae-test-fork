@@ -3086,3 +3086,12 @@
 "Ready for 1-tap PosterBoard injection" = "एक-टैप PosterBoard इंजेक्शन के लिए तैयार";
 "Apply Selected" = "चयनित लागू करें";
 "Apply Failed" = "लागू करना विफल";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Files में एक .passthm, ZIP, या डायलर key image वाला फ़ोल्डर चुनें।";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "एक .passthm, ZIP, या key image वाला फ़ोल्डर इम्पोर्ट करें। Light और Dark दोनों आर्टवर्क अपने आप पहचाने जाते हैं।";
+"Hide Wi-Fi" = "Wi-Fi छिपाएँ";
+"Hide Cellular" = "सेल्युलर छिपाएँ";
+"Hide Battery" = "बैटरी छिपाएँ";
+"Hide Clock" = "Clock छिपाएँ";
+"Hide Personal Hotspot" = "व्यक्तिगत हॉटस्पॉट छिपाएँ";

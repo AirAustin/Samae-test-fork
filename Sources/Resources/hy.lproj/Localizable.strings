@@ -3208,3 +3208,12 @@
 "Ready for 1-tap PosterBoard injection" = "Պատրաստ է մեկ հպումով PosterBoard ներարկման համար";
 "Apply Selected" = "Կիրառել ընտրվածը";
 "Apply Failed" = "Կիրառումը ձախողվեց";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Ընտրեք .passthm, ZIP կամ թղթապանակ, որը պարունակում է համարհավաքի ստեղների պատկերները:";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "Ներմուծեք .passthm, ZIP կամ ստեղների պատկերների թղթապանակ: Ե՛վ բաց, և՛ մուգ պատկերներն ավտոմատ հայտնաբերվում են:";
+"Hide Wi-Fi" = "Թաքցնել Wi-Fi-ը";
+"Hide Cellular" = "Թաքցնել բջջային կապը";
+"Hide Battery" = "Թաքցնել մարտկոցը";
+"Hide Clock" = "Թաքցնել ժամացույցը";
+"Hide Personal Hotspot" = "Թաքցնել Անձնական թեժ կետը";

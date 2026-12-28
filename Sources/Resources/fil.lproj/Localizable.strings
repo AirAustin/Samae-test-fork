@@ -3208,3 +3208,12 @@
 "Ready for 1-tap PosterBoard injection" = "Handa na para sa 1-tap PosterBoard injection";
 "Apply Selected" = "Ilapat ang Napili";
 "Apply Failed" = "Nabigo ang Apply";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Pumili ng .passthm, ZIP, o folder na naglalaman ng mga key image ng dialer.";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "Mag-import ng .passthm, ZIP, o folder ng mga key image. Awtomatikong natutukoy ang Light at Dark na artwork.";
+"Hide Wi-Fi" = "Itago ang Wi-Fi";
+"Hide Cellular" = "Itago ang Cellular";
+"Hide Battery" = "Itago ang Baterya";
+"Hide Clock" = "Itago ang Clock";
+"Hide Personal Hotspot" = "Itago ang Personal Hotspot";

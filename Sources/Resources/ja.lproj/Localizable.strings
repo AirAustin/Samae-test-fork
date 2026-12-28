@@ -3086,3 +3086,12 @@
 "Ready for 1-tap PosterBoard injection" = "PosterBoard へのワンタップ注入の準備完了";
 "Apply Selected" = "選択した項目を適用";
 "Apply Failed" = "適用に失敗しました";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "ダイヤラーのキー画像が入った .passthm、ZIP、またはフォルダを選択してください。";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = ".passthm、ZIP、またはキー画像のフォルダをインポートします。ライトとダークのアートワークは自動的に検出されます。";
+"Hide Wi-Fi" = "Wi-Fi を非表示";
+"Hide Cellular" = "モバイル通信を非表示";
+"Hide Battery" = "バッテリーを非表示";
+"Hide Clock" = "時計を非表示";
+"Hide Personal Hotspot" = "インターネット共有を非表示";

@@ -3086,3 +3086,12 @@
 "Ready for 1-tap PosterBoard injection" = "Bereit für PosterBoard-Einfügung mit einem Tippen";
 "Apply Selected" = "Auswahl anwenden";
 "Apply Failed" = "Anwendung fehlgeschlagen";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "Wähle eine .passthm, ein ZIP oder einen Ordner mit den Wähltastatur-Tastenbildern.";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "Importiere eine .passthm, ein ZIP oder einen Ordner mit Tastenbildern. Sowohl helle als auch dunkle Grafiken werden automatisch erkannt.";
+"Hide Wi-Fi" = "Wi-Fi ausblenden";
+"Hide Cellular" = "Mobilfunk ausblenden";
+"Hide Battery" = "Batterie ausblenden";
+"Hide Clock" = "Uhr ausblenden";
+"Hide Personal Hotspot" = "Persönlichen Hotspot ausblenden";

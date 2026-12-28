@@ -3200,3 +3200,12 @@
 "Ready for 1-tap PosterBoard injection" = "已就绪，可一键注入 PosterBoard";
 "Apply Selected" = "应用所选";
 "Apply Failed" = "应用失败";
+
+/* Status bar hide toggles + dialer import */
+"Choose a .passthm, a ZIP, or a folder that contains the dialer key images." = "在“文件”中选择一个 .passthm、ZIP 或包含拨号盘按键图像的文件夹。";
+"Import a .passthm, a ZIP, or a folder of key images. Both Light and Dark artwork are detected automatically." = "导入 .passthm、ZIP 或按键图像文件夹。浅色和深色图案都会被自动检测。";
+"Hide Wi-Fi" = "隐藏 Wi-Fi";
+"Hide Cellular" = "隐藏蜂窝网络";
+"Hide Battery" = "隐藏电池";
+"Hide Clock" = "隐藏时钟";
+"Hide Personal Hotspot" = "隐藏个人热点";
