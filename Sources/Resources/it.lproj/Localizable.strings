@@ -3217,3 +3217,30 @@
 
 "Screen longevity dim interval" = "Intervallo di attenuazione per la longevità dello schermo";
 "Seconds of inactivity before the screen dims to protect the display (SBScreenLongevityDimInterval). A lower value dims sooner." = "Secondi di inattività prima che lo schermo si attenui per proteggere il display (SBScreenLongevityDimInterval). Un valore più basso attenua prima.";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "Estendi l'altezza della barra schede fluttuante";
+"Extends the floating tab bar's height in apps that use it." = "Estende l'altezza della barra schede fluttuante nelle app che la usano.";
+"Chromeless bars everywhere" = "Barre senza sfondo ovunque";
+"Removes the background chrome from navigation and tab bars in the selected app." = "Rimuove lo sfondo dalle barre di navigazione e schede nell'app selezionata.";
+"Back button context menu" = "Menu contestuale del pulsante Indietro";
+"Shows a context menu on the navigation bar's back button in the selected app." = "Mostra un menu contestuale sul pulsante Indietro della barra di navigazione nell'app selezionata.";
+"Augmented back-swipe gesture" = "Gesto di ritorno con scorrimento avanzato";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "Usa il gesto interattivo avanzato di ritorno con scorrimento (pop) nell'app selezionata.";
+"Search bar in navigation bar" = "Barra di ricerca nella barra di navigazione";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "Forza l'inserimento della barra di ricerca all'interno della barra di navigazione nell'app selezionata.";
+"Enable parallax effects" = "Attiva gli effetti di parallasse";
+"Turns on UIKit parallax effects in the selected app." = "Attiva gli effetti di parallasse UIKit nell'app selezionata.";
+"Force fluid parallax" = "Forza la parallasse fluida";
+"Forces the fluid parallax effect on in the selected app." = "Forza l'effetto di parallasse fluida nell'app selezionata.";
+"Disable control symbol animations" = "Disattiva le animazioni dei simboli dei controlli";
+"Stops the symbol animations on buttons and controls in the selected app." = "Ferma le animazioni dei simboli su pulsanti e controlli nell'app selezionata.";
+"Liquid Glass providers (AquaDuck)" = "Provider Liquid Glass (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "Attiva i provider visivi Liquid Glass (AquaDuck) di iOS 26 per l'app selezionata.";
+"Show build number in status bar" = "Mostra il numero di build nella barra di stato";
+"Shows the iOS build number in the status bar of the selected app." = "Mostra il numero di build di iOS nella barra di stato dell'app selezionata.";
+"Hide date in status bar (iPad)" = "Nascondi la data nella barra di stato (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "Nasconde la data nella barra di stato dell'iPad per l'app selezionata.";
+"Hide AM/PM in status bar (iPad)" = "Nascondi AM/PM nella barra di stato (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "Nasconde il suffisso AM/PM nella barra di stato dell'iPad per l'app selezionata.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "Scritto in com.apple.UIKit e applicato a tutto il sistema. Aggiorna SpringBoard dopo aver applicato.";

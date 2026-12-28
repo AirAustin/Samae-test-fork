@@ -3209,3 +3209,30 @@
 "Hide Battery" = "隱藏電池";
 "Hide Clock" = "隱藏時鐘";
 "Hide Personal Hotspot" = "隱藏個人熱點";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "擴展浮動標籤列高度";
+"Extends the floating tab bar's height in apps that use it." = "在使用浮動標籤列的 App 中擴展其高度。";
+"Chromeless bars everywhere" = "處處無邊框列";
+"Removes the background chrome from navigation and tab bars in the selected app." = "在所選 App 中移除導覽列與標籤列的背景邊框。";
+"Back button context menu" = "返回按鈕快捷選單";
+"Shows a context menu on the navigation bar's back button in the selected app." = "在所選 App 中，於導覽列的返回按鈕上顯示快捷選單。";
+"Augmented back-swipe gesture" = "增強的返回滑動手勢";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "在所選 App 中使用增強的互動式返回滑動（pop）手勢。";
+"Search bar in navigation bar" = "導覽列中的搜尋列";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "在所選 App 中強制將搜尋列置於導覽列內。";
+"Enable parallax effects" = "啟用視差效果";
+"Turns on UIKit parallax effects in the selected app." = "在所選 App 中啟用 UIKit 視差效果。";
+"Force fluid parallax" = "強制流體視差";
+"Forces the fluid parallax effect on in the selected app." = "在所選 App 中強制啟用流體視差效果。";
+"Disable control symbol animations" = "停用控制項符號動畫";
+"Stops the symbol animations on buttons and controls in the selected app." = "在所選 App 中停止按鈕與控制項上的符號動畫。";
+"Liquid Glass providers (AquaDuck)" = "Liquid Glass 提供者（AquaDuck）";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "為所選 App 啟用 iOS 26 的 Liquid Glass（AquaDuck）視覺提供者。";
+"Show build number in status bar" = "在狀態列中顯示版本號碼";
+"Shows the iOS build number in the status bar of the selected app." = "在所選 App 的狀態列中顯示 iOS 版本號碼。";
+"Hide date in status bar (iPad)" = "在狀態列中隱藏日期（iPad）";
+"Hides the date in the iPad status bar for the selected app." = "在所選 App 的 iPad 狀態列中隱藏日期。";
+"Hide AM/PM in status bar (iPad)" = "在狀態列中隱藏 AM/PM（iPad）";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "在所選 App 的 iPad 狀態列中隱藏 AM/PM 後綴。";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "寫入 com.apple.UIKit 並套用至整個系統。套用後請重新整理 SpringBoard。";

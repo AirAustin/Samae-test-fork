@@ -3095,3 +3095,30 @@
 "Hide Battery" = "Скрыть батарею";
 "Hide Clock" = "Скрыть часы";
 "Hide Personal Hotspot" = "Скрыть режим модема";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "Увеличить высоту плавающей панели вкладок";
+"Extends the floating tab bar's height in apps that use it." = "Увеличивает высоту плавающей панели вкладок в приложениях, которые её используют.";
+"Chromeless bars everywhere" = "Панели без фона везде";
+"Removes the background chrome from navigation and tab bars in the selected app." = "Убирает фон у панелей навигации и вкладок в выбранном приложении.";
+"Back button context menu" = "Контекстное меню кнопки «Назад»";
+"Shows a context menu on the navigation bar's back button in the selected app." = "Показывает контекстное меню на кнопке «Назад» в панели навигации выбранного приложения.";
+"Augmented back-swipe gesture" = "Улучшенный жест смахивания назад";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "Использует улучшенный интерактивный жест смахивания назад (pop) в выбранном приложении.";
+"Search bar in navigation bar" = "Строка поиска в панели навигации";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "Принудительно размещает строку поиска внутри панели навигации в выбранном приложении.";
+"Enable parallax effects" = "Включить эффекты параллакса";
+"Turns on UIKit parallax effects in the selected app." = "Включает эффекты параллакса UIKit в выбранном приложении.";
+"Force fluid parallax" = "Принудительный плавный параллакс";
+"Forces the fluid parallax effect on in the selected app." = "Принудительно включает эффект плавного параллакса в выбранном приложении.";
+"Disable control symbol animations" = "Отключить анимации символов элементов управления";
+"Stops the symbol animations on buttons and controls in the selected app." = "Останавливает анимации символов на кнопках и элементах управления в выбранном приложении.";
+"Liquid Glass providers (AquaDuck)" = "Провайдеры Liquid Glass (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "Включает визуальные провайдеры Liquid Glass (AquaDuck) из iOS 26 для выбранного приложения.";
+"Show build number in status bar" = "Показывать номер сборки в строке состояния";
+"Shows the iOS build number in the status bar of the selected app." = "Показывает номер сборки iOS в строке состояния выбранного приложения.";
+"Hide date in status bar (iPad)" = "Скрыть дату в строке состояния (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "Скрывает дату в строке состояния iPad для выбранного приложения.";
+"Hide AM/PM in status bar (iPad)" = "Скрыть AM/PM в строке состояния (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "Скрывает суффикс AM/PM в строке состояния iPad для выбранного приложения.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "Записывается в com.apple.UIKit и применяется ко всей системе. Обновите SpringBoard после применения.";

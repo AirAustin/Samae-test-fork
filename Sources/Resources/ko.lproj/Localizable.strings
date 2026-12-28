@@ -3217,3 +3217,30 @@
 "Hide Battery" = "배터리 숨기기";
 "Hide Clock" = "시계 숨기기";
 "Hide Personal Hotspot" = "개인용 핫스팟 숨기기";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "플로팅 탭 막대 높이 확장";
+"Extends the floating tab bar's height in apps that use it." = "플로팅 탭 막대를 사용하는 앱에서 그 높이를 확장합니다.";
+"Chromeless bars everywhere" = "어디서나 크롬리스 막대";
+"Removes the background chrome from navigation and tab bars in the selected app." = "선택한 앱에서 탐색 막대와 탭 막대의 배경 크롬을 제거합니다.";
+"Back button context menu" = "뒤로 버튼 컨텍스트 메뉴";
+"Shows a context menu on the navigation bar's back button in the selected app." = "선택한 앱에서 탐색 막대의 뒤로 버튼에 컨텍스트 메뉴를 표시합니다.";
+"Augmented back-swipe gesture" = "향상된 뒤로 쓸기 제스처";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "선택한 앱에서 향상된 인터랙티브 뒤로 쓸기(pop) 제스처를 사용합니다.";
+"Search bar in navigation bar" = "탐색 막대의 검색 막대";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "선택한 앱에서 검색 막대를 탐색 막대 안에 배치하도록 강제합니다.";
+"Enable parallax effects" = "패럴랙스 효과 켜기";
+"Turns on UIKit parallax effects in the selected app." = "선택한 앱에서 UIKit 패럴랙스 효과를 켭니다.";
+"Force fluid parallax" = "플루이드 패럴랙스 강제";
+"Forces the fluid parallax effect on in the selected app." = "선택한 앱에서 플루이드 패럴랙스 효과를 강제합니다.";
+"Disable control symbol animations" = "컨트롤 기호 애니메이션 끄기";
+"Stops the symbol animations on buttons and controls in the selected app." = "선택한 앱에서 버튼과 컨트롤의 기호 애니메이션을 중지합니다.";
+"Liquid Glass providers (AquaDuck)" = "Liquid Glass 제공자(AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "선택한 앱에 iOS 26 Liquid Glass(AquaDuck) 비주얼 제공자를 활성화합니다.";
+"Show build number in status bar" = "상태 표시줄에 빌드 번호 표시";
+"Shows the iOS build number in the status bar of the selected app." = "선택한 앱의 상태 표시줄에 iOS 빌드 번호를 표시합니다.";
+"Hide date in status bar (iPad)" = "상태 표시줄에서 날짜 숨기기(iPad)";
+"Hides the date in the iPad status bar for the selected app." = "선택한 앱의 iPad 상태 표시줄에서 날짜를 숨깁니다.";
+"Hide AM/PM in status bar (iPad)" = "상태 표시줄에서 AM/PM 숨기기(iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "선택한 앱의 iPad 상태 표시줄에서 AM/PM 표기를 숨깁니다.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "com.apple.UIKit에 기록되어 시스템 전체에 적용됩니다. 적용 후 SpringBoard를 새로고침하세요.";

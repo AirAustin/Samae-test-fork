@@ -3095,3 +3095,30 @@
 "Hide Battery" = "बैटरी छिपाएँ";
 "Hide Clock" = "Clock छिपाएँ";
 "Hide Personal Hotspot" = "व्यक्तिगत हॉटस्पॉट छिपाएँ";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "फ़्लोटिंग टैब बार की ऊँचाई बढ़ाएँ";
+"Extends the floating tab bar's height in apps that use it." = "इसका उपयोग करने वाले ऐप्स में फ़्लोटिंग टैब बार की ऊँचाई बढ़ाता है।";
+"Chromeless bars everywhere" = "हर जगह क्रोमलेस बार";
+"Removes the background chrome from navigation and tab bars in the selected app." = "चयनित ऐप में नेविगेशन और टैब बार से बैकग्राउंड क्रोम हटाता है।";
+"Back button context menu" = "बैक बटन कॉन्टेक्स्ट मेन्यू";
+"Shows a context menu on the navigation bar's back button in the selected app." = "चयनित ऐप में नेविगेशन बार के बैक बटन पर कॉन्टेक्स्ट मेन्यू दिखाता है।";
+"Augmented back-swipe gesture" = "ऑगमेंटेड बैक-स्वाइप जेस्चर";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "चयनित ऐप में ऑगमेंटेड इंटरैक्टिव बैक-स्वाइप (pop) जेस्चर का उपयोग करता है।";
+"Search bar in navigation bar" = "नेविगेशन बार में सर्च बार";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "चयनित ऐप में सर्च बार को नेविगेशन बार के अंदर रखने के लिए बाध्य करता है।";
+"Enable parallax effects" = "पैरलैक्स इफ़ेक्ट चालू करें";
+"Turns on UIKit parallax effects in the selected app." = "चयनित ऐप में UIKit पैरलैक्स इफ़ेक्ट चालू करता है।";
+"Force fluid parallax" = "फ़्लूइड पैरलैक्स बाध्य करें";
+"Forces the fluid parallax effect on in the selected app." = "चयनित ऐप में फ़्लूइड पैरलैक्स इफ़ेक्ट बाध्य करता है।";
+"Disable control symbol animations" = "कंट्रोल सिंबल एनिमेशन बंद करें";
+"Stops the symbol animations on buttons and controls in the selected app." = "चयनित ऐप में बटन और कंट्रोल पर सिंबल एनिमेशन रोकता है।";
+"Liquid Glass providers (AquaDuck)" = "Liquid Glass प्रोवाइडर (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "चयनित ऐप के लिए iOS 26 Liquid Glass (AquaDuck) विज़ुअल प्रोवाइडर चालू करता है।";
+"Show build number in status bar" = "स्टेटस बार में बिल्ड नंबर दिखाएँ";
+"Shows the iOS build number in the status bar of the selected app." = "चयनित ऐप के स्टेटस बार में iOS बिल्ड नंबर दिखाता है।";
+"Hide date in status bar (iPad)" = "स्टेटस बार में तारीख़ छिपाएँ (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "चयनित ऐप के लिए iPad स्टेटस बार में तारीख़ छिपाता है।";
+"Hide AM/PM in status bar (iPad)" = "स्टेटस बार में AM/PM छिपाएँ (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "चयनित ऐप के लिए iPad स्टेटस बार में AM/PM सफ़िक्स छिपाता है।";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "com.apple.UIKit में लिखा जाता है और पूरे सिस्टम पर लागू होता है। लागू करने के बाद SpringBoard रिफ़्रेश करें।";

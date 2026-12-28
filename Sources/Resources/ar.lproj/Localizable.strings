@@ -3163,3 +3163,30 @@
 "Hide Battery" = "إخفاء البطارية";
 "Hide Clock" = "إخفاء الساعة";
 "Hide Personal Hotspot" = "إخفاء نقطة الاتصال الشخصية";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "توسيع ارتفاع شريط علامات التبويب العائم";
+"Extends the floating tab bar's height in apps that use it." = "يوسّع ارتفاع شريط علامات التبويب العائم في التطبيقات التي تستخدمه.";
+"Chromeless bars everywhere" = "أشرطة بلا خلفية في كل مكان";
+"Removes the background chrome from navigation and tab bars in the selected app." = "يزيل خلفية أشرطة التنقل وعلامات التبويب في التطبيق المحدد.";
+"Back button context menu" = "قائمة سياق زر الرجوع";
+"Shows a context menu on the navigation bar's back button in the selected app." = "يعرض قائمة سياق على زر الرجوع في شريط التنقل في التطبيق المحدد.";
+"Augmented back-swipe gesture" = "إيماءة التمرير للرجوع المحسّنة";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "يستخدم إيماءة التمرير التفاعلية المحسّنة للرجوع (pop) في التطبيق المحدد.";
+"Search bar in navigation bar" = "شريط البحث في شريط التنقل";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "يفرض وضع شريط البحث داخل شريط التنقل في التطبيق المحدد.";
+"Enable parallax effects" = "تفعيل تأثيرات البارالاكس";
+"Turns on UIKit parallax effects in the selected app." = "يفعّل تأثيرات البارالاكس في UIKit في التطبيق المحدد.";
+"Force fluid parallax" = "فرض البارالاكس السلس";
+"Forces the fluid parallax effect on in the selected app." = "يفرض تأثير البارالاكس السلس في التطبيق المحدد.";
+"Disable control symbol animations" = "تعطيل حركات رموز عناصر التحكم";
+"Stops the symbol animations on buttons and controls in the selected app." = "يوقف حركات الرموز على الأزرار وعناصر التحكم في التطبيق المحدد.";
+"Liquid Glass providers (AquaDuck)" = "موفّرو Liquid Glass (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "يفعّل موفّري العناصر المرئية Liquid Glass (AquaDuck) في iOS 26 للتطبيق المحدد.";
+"Show build number in status bar" = "إظهار رقم الإصدار في شريط الحالة";
+"Shows the iOS build number in the status bar of the selected app." = "يعرض رقم إصدار iOS في شريط الحالة للتطبيق المحدد.";
+"Hide date in status bar (iPad)" = "إخفاء التاريخ في شريط الحالة (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "يخفي التاريخ في شريط حالة iPad للتطبيق المحدد.";
+"Hide AM/PM in status bar (iPad)" = "إخفاء AM/PM في شريط الحالة (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "يخفي لاحقة AM/PM في شريط حالة iPad للتطبيق المحدد.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "يُكتب في com.apple.UIKit ويُطبَّق على النظام بأكمله. حدّث SpringBoard بعد التطبيق.";

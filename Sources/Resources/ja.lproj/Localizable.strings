@@ -3095,3 +3095,30 @@
 "Hide Battery" = "バッテリーを非表示";
 "Hide Clock" = "時計を非表示";
 "Hide Personal Hotspot" = "インターネット共有を非表示";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "フローティングタブバーの高さを拡張";
+"Extends the floating tab bar's height in apps that use it." = "フローティングタブバーを使うアプリで、その高さを拡張します。";
+"Chromeless bars everywhere" = "どこでもクロームレスバー";
+"Removes the background chrome from navigation and tab bars in the selected app." = "選択したアプリで、ナビゲーションバーとタブバーの背景クロームを削除します。";
+"Back button context menu" = "戻るボタンのコンテキストメニュー";
+"Shows a context menu on the navigation bar's back button in the selected app." = "選択したアプリで、ナビゲーションバーの戻るボタンにコンテキストメニューを表示します。";
+"Augmented back-swipe gesture" = "拡張された戻るスワイプジェスチャ";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "選択したアプリで、拡張されたインタラクティブな戻るスワイプ（pop）ジェスチャを使用します。";
+"Search bar in navigation bar" = "ナビゲーションバー内の検索バー";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "選択したアプリで、検索バーをナビゲーションバー内に配置するよう強制します。";
+"Enable parallax effects" = "パララックス効果を有効にする";
+"Turns on UIKit parallax effects in the selected app." = "選択したアプリで UIKit のパララックス効果を有効にします。";
+"Force fluid parallax" = "フルイドパララックスを強制";
+"Forces the fluid parallax effect on in the selected app." = "選択したアプリでフルイドパララックス効果を強制します。";
+"Disable control symbol animations" = "コントロールのシンボルアニメーションを無効にする";
+"Stops the symbol animations on buttons and controls in the selected app." = "選択したアプリで、ボタンやコントロールのシンボルアニメーションを停止します。";
+"Liquid Glass providers (AquaDuck)" = "Liquid Glass プロバイダ（AquaDuck）";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "選択したアプリで iOS 26 の Liquid Glass（AquaDuck）ビジュアルプロバイダを有効にします。";
+"Show build number in status bar" = "ステータスバーにビルド番号を表示";
+"Shows the iOS build number in the status bar of the selected app." = "選択したアプリのステータスバーに iOS のビルド番号を表示します。";
+"Hide date in status bar (iPad)" = "ステータスバーの日付を非表示（iPad）";
+"Hides the date in the iPad status bar for the selected app." = "選択したアプリの iPad ステータスバーで日付を非表示にします。";
+"Hide AM/PM in status bar (iPad)" = "ステータスバーの AM/PM を非表示（iPad）";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "選択したアプリの iPad ステータスバーで AM/PM の表記を非表示にします。";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "com.apple.UIKit に書き込まれ、システム全体に適用されます。適用後に SpringBoard を更新してください。";

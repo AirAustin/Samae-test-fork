@@ -3217,3 +3217,30 @@
 "Hide Battery" = "Itago ang Baterya";
 "Hide Clock" = "Itago ang Clock";
 "Hide Personal Hotspot" = "Itago ang Personal Hotspot";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "Palawakin ang taas ng floating tab bar";
+"Extends the floating tab bar's height in apps that use it." = "Pinapalawak ang taas ng floating tab bar sa mga app na gumagamit nito.";
+"Chromeless bars everywhere" = "Chromeless na mga bar kahit saan";
+"Removes the background chrome from navigation and tab bars in the selected app." = "Inaalis ang background chrome sa navigation at tab bar sa napiling app.";
+"Back button context menu" = "Context menu ng back button";
+"Shows a context menu on the navigation bar's back button in the selected app." = "Nagpapakita ng context menu sa back button ng navigation bar sa napiling app.";
+"Augmented back-swipe gesture" = "Augmented na back-swipe gesture";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "Ginagamit ang augmented na interactive back-swipe (pop) gesture sa napiling app.";
+"Search bar in navigation bar" = "Search bar sa navigation bar";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "Pinipilit na nasa loob ng navigation bar ang search bar sa napiling app.";
+"Enable parallax effects" = "I-enable ang parallax effects";
+"Turns on UIKit parallax effects in the selected app." = "Ini-on ang UIKit parallax effects sa napiling app.";
+"Force fluid parallax" = "Piliting fluid parallax";
+"Forces the fluid parallax effect on in the selected app." = "Pinipilit ang fluid parallax effect sa napiling app.";
+"Disable control symbol animations" = "I-disable ang control symbol animations";
+"Stops the symbol animations on buttons and controls in the selected app." = "Hinihinto ang symbol animations sa mga button at control sa napiling app.";
+"Liquid Glass providers (AquaDuck)" = "Liquid Glass providers (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "Ino-on ang iOS 26 Liquid Glass (AquaDuck) visual providers para sa napiling app.";
+"Show build number in status bar" = "Ipakita ang build number sa status bar";
+"Shows the iOS build number in the status bar of the selected app." = "Ipinapakita ang iOS build number sa status bar ng napiling app.";
+"Hide date in status bar (iPad)" = "Itago ang petsa sa status bar (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "Itinatago ang petsa sa iPad status bar para sa napiling app.";
+"Hide AM/PM in status bar (iPad)" = "Itago ang AM/PM sa status bar (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "Itinatago ang AM/PM suffix sa iPad status bar para sa napiling app.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "Isinusulat sa com.apple.UIKit at inilalapat sa buong system. I-refresh ang SpringBoard pagkatapos mag-apply.";

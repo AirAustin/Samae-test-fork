@@ -3095,3 +3095,30 @@
 "Hide Battery" = "Masquer la batterie";
 "Hide Clock" = "Masquer l'horloge";
 "Hide Personal Hotspot" = "Masquer le partage de connexion";
+
+/* UIKit: additional preference keys */
+"Extend floating tab bar height" = "Étendre la hauteur de la barre d'onglets flottante";
+"Extends the floating tab bar's height in apps that use it." = "Étend la hauteur de la barre d'onglets flottante dans les apps qui l'utilisent.";
+"Chromeless bars everywhere" = "Barres sans habillage partout";
+"Removes the background chrome from navigation and tab bars in the selected app." = "Supprime l'habillage de fond des barres de navigation et d'onglets dans l'app sélectionnée.";
+"Back button context menu" = "Menu contextuel du bouton Retour";
+"Shows a context menu on the navigation bar's back button in the selected app." = "Affiche un menu contextuel sur le bouton Retour de la barre de navigation dans l'app sélectionnée.";
+"Augmented back-swipe gesture" = "Geste de retour par balayage amélioré";
+"Uses the augmented interactive back-swipe (pop) gesture in the selected app." = "Utilise le geste interactif amélioré de retour par balayage (pop) dans l'app sélectionnée.";
+"Search bar in navigation bar" = "Barre de recherche dans la barre de navigation";
+"Forces the search bar to be hosted inside the navigation bar in the selected app." = "Force l'intégration de la barre de recherche dans la barre de navigation de l'app sélectionnée.";
+"Enable parallax effects" = "Activer les effets de parallaxe";
+"Turns on UIKit parallax effects in the selected app." = "Active les effets de parallaxe UIKit dans l'app sélectionnée.";
+"Force fluid parallax" = "Forcer la parallaxe fluide";
+"Forces the fluid parallax effect on in the selected app." = "Force l'effet de parallaxe fluide dans l'app sélectionnée.";
+"Disable control symbol animations" = "Désactiver les animations de symboles des contrôles";
+"Stops the symbol animations on buttons and controls in the selected app." = "Arrête les animations de symboles sur les boutons et les contrôles dans l'app sélectionnée.";
+"Liquid Glass providers (AquaDuck)" = "Fournisseurs Liquid Glass (AquaDuck)";
+"Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app." = "Active les fournisseurs visuels Liquid Glass (AquaDuck) d'iOS 26 pour l'app sélectionnée.";
+"Show build number in status bar" = "Afficher le numéro de build dans la barre d'état";
+"Shows the iOS build number in the status bar of the selected app." = "Affiche le numéro de build iOS dans la barre d'état de l'app sélectionnée.";
+"Hide date in status bar (iPad)" = "Masquer la date dans la barre d'état (iPad)";
+"Hides the date in the iPad status bar for the selected app." = "Masque la date dans la barre d'état de l'iPad pour l'app sélectionnée.";
+"Hide AM/PM in status bar (iPad)" = "Masquer AM/PM dans la barre d'état (iPad)";
+"Hides the AM/PM suffix in the iPad status bar for the selected app." = "Masque le suffixe AM/PM dans la barre d'état de l'iPad pour l'app sélectionnée.";
+"Written to com.apple.UIKit and applied across the whole system. Refresh SpringBoard after applying." = "Écrit dans com.apple.UIKit et appliqué à tout le système. Actualisez SpringBoard après application.";
