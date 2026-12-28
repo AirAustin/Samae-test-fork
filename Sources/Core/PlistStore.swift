@@ -137,9 +137,10 @@ final class PlistStore {
         try bytes.write(to: url, options: .atomic)
     }
 
-    private func clearRecorded(_ domain: PlistDomain) {
+    private func clearRecorded(_ domain: PlistDomain, keys: Set<String>) {
         var map = UserDefaults.standard.dictionary(forKey: recordKey) as? [String: [String]] ?? [:]
-        map.removeValue(forKey: domain.rawValue)
+        let remaining = (map[domain.rawValue] ?? []).filter { !keys.contains($0) }
+        map[domain.rawValue] = remaining.isEmpty ? nil : remaining
         UserDefaults.standard.set(map, forKey: recordKey)
     }
 
@@ -208,8 +209,12 @@ final class PlistStore {
         return parsed
     }
 
-    func hasBackup(_ domain: PlistDomain) -> Bool {
-        !recordedKeys(domain).isEmpty || FileManager.default.fileExists(atPath: snapshotURL(domain).path)
+    func hasBackup(_ domain: PlistDomain, keys: Set<String>? = nil) -> Bool {
+        if let keys {
+            let originals = (try? originals(domain)) ?? [:]
+            return !keys.isDisjoint(with: originals.keys) || !keys.isDisjoint(with: recordedKeys(domain))
+        }
+        return !recordedKeys(domain).isEmpty || FileManager.default.fileExists(atPath: snapshotURL(domain).path)
     }
 
     // MARK: - Write
@@ -275,13 +280,13 @@ final class PlistStore {
     /// Legacy installations recorded key names only. Preserve their removal
     /// behavior and restore exact pre-edit values for newly tracked keys.
     @discardableResult
-    func restore(_ domain: PlistDomain, log: (String) -> Void) throws -> Bool {
+    func restore(_ domain: PlistDomain, keys: Set<String>? = nil, log: (String) -> Void) throws -> Bool {
         let saved = try originals(domain)
         var changes: [String: Any?] = [:]
-        for key in recordedKeys(domain) {
+        for key in recordedKeys(domain) where keys?.contains(key) ?? true {
             changes.updateValue(nil, forKey: key)
         }
-        for (key, values) in saved {
+        for (key, values) in saved where keys?.contains(key) ?? true {
             changes.updateValue(values.first, forKey: key)
         }
         guard !changes.isEmpty else {
@@ -289,9 +294,16 @@ final class PlistStore {
         }
         try writeFileFallback(domain, changes: changes, captureOriginals: false, log: log)
         if !saved.isEmpty {
-            try FileManager.default.removeItem(at: snapshotURL(domain))
+            let url = snapshotURL(domain)
+            let remaining = saved.filter { !changes.keys.contains($0.key) }
+            if remaining.isEmpty {
+                try FileManager.default.removeItem(at: url)
+            } else if remaining.count != saved.count {
+                let data = try PropertyListSerialization.data(fromPropertyList: remaining, format: .binary, options: 0)
+                try data.write(to: url, options: .atomic)
+            }
         }
-        clearRecorded(domain)
+        clearRecorded(domain, keys: Set(changes.keys))
         return true
     }
 

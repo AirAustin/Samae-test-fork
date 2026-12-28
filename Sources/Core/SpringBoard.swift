@@ -83,7 +83,7 @@ struct SBSliderSpec {
 
 enum SBCatalog {
     static let groups: [String] = [
-        "Dynamic Island", "Lock Screen", "Power", "Date & Time", "Status Bar",
+        "Dynamic Island", "Lock Screen", "Power", "Date & Time",
         "Control Center", "AirDrop", "Writing Direction", "Liquid Glass", "Animations", "Experimental", "Gestures", "Diagnostics", "Camera", "Demo Mode",
         "Display", "Safari", "Clipboard", "Accessibility", "Wi-Fi", "Spotlight", "Alerts", "Hardware Buttons", "Notifications", "Home Screen", "Developer", "Hidden Apps", "Settings", "Phone", "Photos", "Call History", "Glass Debug", "Control Center Debug",
     ] + SBProfileCatalog.groups + SUCatalog.groups
@@ -226,12 +226,6 @@ enum SBCatalog {
                 titleKey: "Show seconds in system time (HH:mm:ss)",
                 detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Refresh SpringBoard after applying.",
                 onValue: ["1": "HH:mm:ss", "2": "HH:mm:ss"]),
-        SBTweak(key: "SBShowRSSI", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Show signal RSSI",
-                detailKey: "Replaces the signal bars with the numeric RSSI (dBm) value in the status bar."),
-        SBTweak(key: "UIStatusBarShowBuildVersion", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Show build number in the status bar",
-                detailKey: "Replaces the status-bar clock area with the system build number."),
         SBTweak(key: "SBDisableClockIconSecondsHand", domain: .globalPreferences, group: "Animations",
                 titleKey: "Freeze the Clock icon second hand",
                 detailKey: "Stops the live second hand on the Home Screen Clock app icon."),
@@ -516,15 +510,9 @@ enum SBCatalog {
         SBTweak(key: "SBRequireFreshTouch", domain: .globalPreferences, group: "Experimental",
                 titleKey: "Require fresh touch",
                 detailKey: "Requires a new, fresh touch before certain gestures are recognized."),
-        SBTweak(key: "SBShouldSupportVerticalBars", domain: .globalPreferences, group: "Experimental",
-                titleKey: "Support vertical bars",
-                detailKey: "Enables the vertical status-bar layout where supported."),
         SBTweak(key: "SBShowHingeAngleHUD", domain: .globalPreferences, group: "Developer",
                 titleKey: "Show hinge angle HUD",
                 detailKey: "Shows a developer overlay with the device hinge angle (foldable hardware)."),
-        SBTweak(key: "SBStatusBarSingleTapOpensControlCenter", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Single-tap status bar opens Control Center",
-                detailKey: "Opens Control Center with a single tap on the status bar instead of a swipe."),
         SBTweak(key: "CornerPocket", domain: .globalPreferences, group: "Experimental",
                 titleKey: "Corner Pocket",
                 detailKey: "Writes the undocumented CornerPocket flag to SpringBoard as a dictionary ({ Enabled = true }). Experimental — test whether it has any effect on your build. Refresh SpringBoard after applying.",
@@ -552,12 +540,6 @@ enum SBCatalog {
         SBTweak(key: "AccessoryDeveloperEnabled", domain: .globalPreferences, group: "Developer",
                 titleKey: "Accessory developer mode",
                 detailKey: "Enables the accessory developer options."),
-        SBTweak(key: "SBShowStatusBarOverridesForRecording", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Show recording status bar override",
-                detailKey: "Shows the status bar override indicator while the screen is being recorded."),
-        SBTweak(key: "SBSuppressScreenSharingStatusBarOverridePreferenceKey", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Hide screen-sharing status bar override",
-                detailKey: "Suppresses the status bar override that appears on this device during screen sharing."),
         SBTweak(key: "SBLandscapeOverrideEnabled", domain: .globalPreferences, group: "Display",
                 titleKey: "Force landscape override",
                 detailKey: "Forces SpringBoard to allow landscape orientation on devices that normally stay portrait."),
@@ -632,7 +614,6 @@ enum SBCatalog {
                 internalOnly: true),
         // --- SpringBoardFoundation bound defaults (BSAbstractDefaultDomain
         // _bindProperty:withDefaultKey:) persisting to com.apple.springboard. ---
-        // Status Bar
         // Home Screen
         SBTweak(key: "SBUseFlatIconsEverywhere", domain: .globalPreferences, group: "Home Screen",
                 titleKey: "Use flat icons everywhere",
@@ -713,9 +694,6 @@ enum SBCatalog {
         SBTweak(key: "SBAppLibraryInDockEnabled", domain: .globalPreferences, group: "Home Screen",
                 titleKey: "App Library in dock (iPad)",
                 detailKey: "Shows the App Library button in the iPad dock."),
-        SBTweak(key: "SBShowRingerState", domain: .globalPreferences, group: "Status Bar",
-                titleKey: "Show ringer state",
-                detailKey: "Shows the silent/ringer state in the status bar."),
         SBTweak(key: "SBDisableIdleSleep", domain: .globalPreferences, group: "Power",
                 titleKey: "Never sleep",
                 detailKey: "Stops the screen from auto-locking or sleeping on idle. Can increase battery drain and burn-in risk."),
@@ -983,31 +961,13 @@ enum SBCatalog {
                 titleKey: "Keep calls interval",
                 detailKey: "How long call history is kept (interval type).",
                 textField: true, placeholderKey: "Type", numericField: true),
-        SBTweak(key: "STEnableInternalBundles", domain: .systemStatus, group: "Status Bar",
-                titleKey: "Status bar: internal bundles",
-                detailKey: "Enables internal status-bar item bundles."),
-        SBTweak(key: "STEnableUnknownBundles", domain: .systemStatus, group: "Status Bar",
-                titleKey: "Status bar: unknown bundles",
-                detailKey: "Enables unknown status-bar item bundles."),
-        SBTweak(key: "STEnableUnknownBackgroundActivities", domain: .systemStatus, group: "Status Bar",
-                titleKey: "Status bar: unknown background activities",
-                detailKey: "Shows unknown background-activity status items."),
-        SBTweak(key: "STEnableUnknownStatusItems", domain: .systemStatus, group: "Status Bar",
-                titleKey: "Status bar: unknown items",
-                detailKey: "Shows unknown status-bar items."),
-        SBTweak(key: "STUIStatusBarShowsCellularTypeWithWiFi", domain: .systemStatusUI, group: "Status Bar",
-                titleKey: "Show cellular type with Wi-Fi",
-                detailKey: "Shows the cellular type in the status bar while on Wi-Fi."),
-        SBTweak(key: "STUIStatusBarAlwaysShowRegulatoryBluetoothIndicator", domain: .systemStatusUI, group: "Status Bar",
-                titleKey: "Always show Bluetooth indicator",
-                detailKey: "Always shows the regulatory Bluetooth status indicator."),
         SBTweak(key: "enableTTR", domain: .preferences, group: "Settings",
                 titleKey: "Enable Tap to Radar",
                 detailKey: "Enables the Tap-to-Radar diagnostics shortcut."),
         SBTweak(key: "PSCoreSpolightSkipInternalManifests", domain: .preferences, group: "Settings",
                 titleKey: "Skip internal Spotlight manifests",
                 detailKey: "Skips internal manifests during Settings Spotlight indexing."),
-    ] + SBProfileCatalog.tweaks + SUCatalog.tweaks
+    ] + SBProfileCatalog.tweaks + SUCatalog.tweaks + StatusBarPreferenceCatalog.tweaks
 
     /// SpringBoard does not pick up its bound-default keys from
     /// `.GlobalPreferences.plist` on iOS 27+, so SB* glass tweaks mirror their
@@ -1084,14 +1044,20 @@ final class SpringBoardModel: ObservableObject {
     var accessMethod: String { PlistStore.shared.accessMethod }
     var hasBackup: Bool { PlistDomain.allCases.contains { PlistStore.shared.hasBackup($0) } }
 
-    func hasBackup(for domains: Set<PlistDomain>) -> Bool {
-        domains.contains { PlistStore.shared.hasBackup($0) }
+    func hasBackup(for domains: Set<PlistDomain>, keys: Set<String>? = nil) -> Bool {
+        domains.contains { PlistStore.shared.hasBackup($0, keys: keys) }
     }
 
     var dirty: Bool { state != baseline }
 
-    func isDirty(for domains: Set<PlistDomain>) -> Bool {
-        SBCatalog.availableTweaks(for: domains).contains { tweak in
+    private func editableTweaks(for domains: Set<PlistDomain>, keys: Set<String>?) -> [SBTweak] {
+        SBCatalog.availableTweaks(for: domains).filter { tweak in
+            keys?.contains(tweak.key) ?? (tweak.group != StatusBarPreferenceCatalog.group)
+        }
+    }
+
+    func isDirty(for domains: Set<PlistDomain>, keys: Set<String>? = nil) -> Bool {
+        editableTweaks(for: domains, keys: keys).contains { tweak in
             if tweak.textField {
                 return (textValues[tweak.key] ?? "") != (baselineText[tweak.key] ?? "")
             }
@@ -1107,16 +1073,20 @@ final class SpringBoardModel: ObservableObject {
 
     func load() async {
         guard !loaded else { return }
+        await loadPreferences(SBCatalog.availableTweaks, replacing: true)
+    }
+
+    private func loadPreferences(_ tweaks: [SBTweak], replacing: Bool) async {
         let store = PlistStore.shared
-        let activeDomains = Array(Set(SBCatalog.availableTweaks.map(\.domain)))
+        let byDomain = Dictionary(grouping: tweaks, by: \.domain)
         let (snapshot, sliders, texts, explicit): ([String: Bool], [String: Double], [String: String], [String: String]) = await Task.detached {
             var result: [String: Bool] = [:]
             var sliderResult: [String: Double] = [:]
             var textResult: [String: String] = [:]
             var explicitResult: [String: String] = [:]
-            for domain in activeDomains {
+            for (domain, domainTweaks) in byDomain {
                 let dict = store.dictionary(for: domain)
-                for tweak in SBCatalog.tweaks(for: domain) {
+                for tweak in domainTweaks {
                     if tweak.textField {
                         if tweak.numericField, let n = dict[tweak.effectiveKey] as? NSNumber {
                             textResult[tweak.key] = n.stringValue
@@ -1147,20 +1117,26 @@ final class SpringBoardModel: ObservableObject {
             }
             return (result, sliderResult, textResult, explicitResult)
         }.value
-        state = snapshot
-        baseline = snapshot
-        explicitState = explicit
-        baselineExplicit = explicit
-        sliderValues = sliders
-        baselineSliders = sliders
-        textValues = texts
-        baselineText = texts
+        if replacing {
+            state = snapshot
+            baseline = snapshot
+            explicitState = explicit
+            baselineExplicit = explicit
+            sliderValues = sliders
+            baselineSliders = sliders
+            textValues = texts
+            baselineText = texts
+        } else {
+            state.merge(snapshot) { _, current in current }
+            baseline.merge(snapshot) { _, current in current }
+        }
         loaded = true
         SamaeLog.shared.append("[springboard] loaded \(snapshot.count) toggles from system plists")
     }
 
-    func apply(domains: Set<PlistDomain> = Set(PlistDomain.allCases)) async {
+    func apply(domains: Set<PlistDomain> = Set(PlistDomain.allCases), keys: Set<String>? = nil) async {
         guard !busy else { return }
+        let selectedTweaks = editableTweaks(for: domains, keys: keys)
         busy = true
         busyTitle = L("Applying changes…")
         log = []
@@ -1197,7 +1173,7 @@ final class SpringBoardModel: ObservableObject {
                     perDomain[domain, default: [:]].updateValue(value, forKey: key)
                 }
                 for domain in targetDomains {
-                    for tweak in SBCatalog.tweaks(for: domain) {
+                    for tweak in selectedTweaks where tweak.domain == domain {
                         let targets = [domain] + tweak.mirrorDomains
                         if tweak.textField {
                             guard (desiredText[tweak.key] ?? "") != (baseText[tweak.key] ?? "") else { continue }
@@ -1278,13 +1254,13 @@ final class SpringBoardModel: ObservableObject {
         log = collector.snapshot
         switch result {
         case .success(let flags):
-            for tweak in SBCatalog.availableTweaks(for: domains) {
+            for tweak in selectedTweaks {
                 if tweak.textField {
-                    baselineText[tweak.key] = textValues[tweak.key] ?? ""
+                    baselineText[tweak.key] = desiredText[tweak.key] ?? ""
                     continue
                 }
                 if tweak.explicitTriState {
-                    baselineExplicit[tweak.key] = explicitState[tweak.key] ?? "unset"
+                    baselineExplicit[tweak.key] = desiredExplicit[tweak.key] ?? "unset"
                     continue
                 }
                 baseline[tweak.key] = desired[tweak.key]
@@ -1302,19 +1278,25 @@ final class SpringBoardModel: ObservableObject {
         }
     }
 
-    func restoreOriginal(domains: Set<PlistDomain> = Set(PlistDomain.allCases)) async {
+    func restoreOriginal(domains: Set<PlistDomain> = Set(PlistDomain.allCases), statusBarOnly: Bool = false) async {
         guard !busy else { return }
         busy = true
+        defer { busy = false }
         busyTitle = L("Restoring…")
         log = []
         let collector = LineCollector(tag: "springboard")
         let store = PlistStore.shared
-        let targetDomains = PlistDomain.allCases.filter { domains.contains($0) && store.hasBackup($0) }
+        let statusBarTweaks = SBCatalog.availableTweaks.filter { $0.group == StatusBarPreferenceCatalog.group }
+        let statusBarKeys = Dictionary(grouping: statusBarTweaks, by: \.domain).mapValues { Set($0.map(\.effectiveKey)) }
+        let targetDomains = PlistDomain.allCases.filter { domain in
+            domains.contains(domain) && store.hasBackup(domain, keys: statusBarOnly ? statusBarKeys[domain, default: []] : nil)
+        }
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var touchedGlobal = false
                 for domain in targetDomains {
-                    _ = try store.restore(domain, log: { collector.add($0) })
+                    let keys = statusBarOnly ? statusBarKeys[domain, default: []] : nil
+                    _ = try store.restore(domain, keys: keys, log: { collector.add($0) })
                     if domain == .globalPreferences { touchedGlobal = true }
                 }
                 return .success(touchedGlobal)
@@ -1323,12 +1305,15 @@ final class SpringBoardModel: ObservableObject {
                 return .failure(error)
             }
         }.value
-        busy = false
         log = collector.snapshot
         switch result {
         case .success:
-            loaded = false
-            await load()
+            if statusBarOnly {
+                await loadPreferences(statusBarTweaks.filter { targetDomains.contains($0.domain) }, replacing: false)
+            } else {
+                loaded = false
+                await load()
+            }
             suggestRespring = true
             alertMessage = L("Original preferences restored. Refresh SpringBoard to apply.")
         case .failure(let error):

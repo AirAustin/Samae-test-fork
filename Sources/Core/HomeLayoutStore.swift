@@ -30,6 +30,11 @@ final class HomeLayoutStore {
         let iconPath: String?
     }
 
+    struct Preview: Sendable {
+        let pages: [[SlotInfo]]
+        let dock: [SlotInfo]
+    }
+
     private let fm = FileManager.default
     private let libraryRoot = "/private/var/mobile/Library"
     private let iconStatePath = "/private/var/mobile/Library/SpringBoard/IconState.plist"
@@ -69,12 +74,11 @@ final class HomeLayoutStore {
     // MARK: - Preview
 
     /// A page-by-page preview of what `mode` would produce, from the cache.
-    func preview(mode: IconLayout.SortMode) -> [[SlotInfo]] {
+    func preview(mode: IconLayout.SortMode) -> Preview {
         lock.lock(); let base = layout; let nameMap = names; lock.unlock()
         let sorted = IconLayout.sorted(base, mode: mode, names: nameMap)
-        guard let pages = sorted["iconLists"] as? [Any] else { return [] }
-        return pages.map { page in
-            ((page as? [Any]) ?? []).map { slot in
+        func slots(_ raw: Any?) -> [SlotInfo] {
+            ((raw as? [Any]) ?? []).map { slot in
                 if IconLayout.slotIsFolder(slot), let folder = slot as? [String: Any] {
                     let inner = (folder["iconLists"] as? [Any]) ?? []
                     let count = inner.reduce(0) { $0 + (($1 as? [Any])?.count ?? 0) }
@@ -85,6 +89,8 @@ final class HomeLayoutStore {
                                 bundleID: sid, iconPath: sid.flatMap { WebClipIndex.iconPath(for: $0) })
             }
         }
+        let pages = (sorted["iconLists"] as? [Any] ?? []).map { slots($0) }
+        return Preview(pages: pages, dock: slots(sorted["buttonBar"]))
     }
 
     // MARK: - Backup / restore

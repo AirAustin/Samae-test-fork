@@ -11,6 +11,64 @@
 
 import Foundation
 
+enum StatusBarPreferenceCatalog {
+    static let group = "Status Bar"
+
+    static let appearance: [SBTweak] = [
+        SBTweak(key: "UIStatusBarShowBuildVersion", domain: .globalPreferences, group: group,
+                titleKey: "Show build number in the status bar",
+                detailKey: "Replaces the status-bar clock area with the system build number."),
+        SBTweak(key: "SBShowRSSI", domain: .globalPreferences, group: group,
+                titleKey: "Show signal RSSI",
+                detailKey: "Replaces the signal bars with the numeric RSSI (dBm) value in the status bar."),
+        SBTweak(key: "STUIStatusBarShowsCellularTypeWithWiFi", domain: .systemStatusUI, group: group,
+                titleKey: "Show cellular type with Wi-Fi",
+                detailKey: "Shows the cellular type in the status bar while on Wi-Fi."),
+        SBTweak(key: "STUIStatusBarAlwaysShowRegulatoryBluetoothIndicator", domain: .systemStatusUI, group: group,
+                titleKey: "Always show Bluetooth indicator",
+                detailKey: "Always shows the regulatory Bluetooth status indicator."),
+        SBTweak(key: "SBShowRingerState", domain: .globalPreferences, group: group,
+                titleKey: "Show ringer state",
+                detailKey: "Shows the silent/ringer state in the status bar."),
+        SBTweak(key: "SBShouldSupportVerticalBars", domain: .globalPreferences, group: group,
+                titleKey: "Support vertical bars",
+                detailKey: "Enables the vertical status-bar layout where supported."),
+    ]
+
+    static let behavior: [SBTweak] = [
+        SBTweak(key: "SBStatusBarSingleTapOpensControlCenter", domain: .globalPreferences, group: group,
+                titleKey: "Single-tap status bar opens Control Center",
+                detailKey: "Opens Control Center with a single tap on the status bar instead of a swipe."),
+        SBTweak(key: "SBShowStatusBarOverridesForRecording", domain: .globalPreferences, group: group,
+                titleKey: "Show recording status bar override",
+                detailKey: "Shows the status bar override indicator while the screen is being recorded."),
+        SBTweak(key: "SBSuppressScreenSharingStatusBarOverridePreferenceKey", domain: .globalPreferences, group: group,
+                titleKey: "Hide screen-sharing status bar override",
+                detailKey: "Suppresses the status bar override that appears on this device during screen sharing."),
+    ]
+
+    static let advanced: [SBTweak] = [
+        SBTweak(key: "STEnableInternalBundles", domain: .systemStatus, group: group,
+                titleKey: "Status bar: internal bundles",
+                detailKey: "Enables internal status-bar item bundles."),
+        SBTweak(key: "STEnableUnknownBundles", domain: .systemStatus, group: group,
+                titleKey: "Status bar: unknown bundles",
+                detailKey: "Enables unknown status-bar item bundles."),
+        SBTweak(key: "STEnableUnknownBackgroundActivities", domain: .systemStatus, group: group,
+                titleKey: "Status bar: unknown background activities",
+                detailKey: "Shows unknown background-activity status items."),
+        SBTweak(key: "STEnableUnknownStatusItems", domain: .systemStatus, group: group,
+                titleKey: "Status bar: unknown items",
+                detailKey: "Shows unknown status-bar items."),
+        SBTweak(key: "SBIconVisibility", domain: .ccPerformanceTrace, group: group,
+                titleKey: "Performance-trace status icon",
+                detailKey: "Shows the Control Center performance-trace indicator in the status bar.",
+                onValue: NSNumber(value: 1)),
+    ]
+
+    static let tweaks = appearance + behavior + advanced
+}
+
 enum StatusBarStoreError: LocalizedError {
     case lease(String)
     case io(String)
