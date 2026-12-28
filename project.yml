@@ -38,6 +38,8 @@ targets:
           - Access/terminus/resources/**
       - path: Sources/Resources/VideoCAML
         type: folder
+      - path: Sources/Access/terminus/resources
+        buildPhase: resources
     settings:
       base:
         PRODUCT_NAME: Samae
@@ -59,13 +61,6 @@ targets:
           - $(SRCROOT)/Sources/Access/terminus/third_party/partial/include
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
-          - -Wl,-sectcreate,__HWX,__read,$(SRCROOT)/Sources/Access/terminus/resources/read_template.hwx
-          - -Wl,-sectcreate,__HWX,__read_h12,$(SRCROOT)/Sources/Access/terminus/resources/read_h12_template.hwx
-          - -Wl,-sectcreate,__HWX,__write_max,$(SRCROOT)/Sources/Access/terminus/resources/write_max_template.hwx
-          - -Wl,-sectcreate,__HWX,__write_exact6,$(SRCROOT)/Sources/Access/terminus/resources/write_exact6_template.hwx
-          - -Wl,-sectcreate,__HWX,__zero,$(SRCROOT)/Sources/Access/terminus/resources/zero_template.hwx
-          - -Wl,-sectcreate,__HWX,__zero_h12,$(SRCROOT)/Sources/Access/terminus/resources/zero_h12_template.hwx
-          - -Wl,-sectcreate,__HWX,__zero_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_h18_template.hwx
           - -lcompression
           - -lz
 

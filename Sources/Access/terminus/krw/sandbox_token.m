@@ -1,4 +1,5 @@
 #import "sandbox_token.h"
+#import "samae_compat.h"
 
 #import <dirent.h>
 #import <errno.h>
@@ -221,13 +222,8 @@ NSDictionary<NSString *, NSString *> *krw_sandbox_issue_tokens(
     }
     Log(walk, @"own extension consumed for %s (handle %lld)", ownPath, handle);
 
-    // 2. Fast kernel I/O for the walk.
-    BOOL openedSession = NO;
-    if (info.bulkReadWindowSize != 0 &&
-        krw_kread_bulk_session_begin() == KRWStatusOK) {
-        openedSession = YES;
-    }
-
+    // 2. Kernel I/O for the walk. The current Terminus engine already has its
+    //    fast carrier active; no Samae-side bulk session is needed.
     uint64_t proc = 0, ro = 0, backref = 0, cred = 0, label = 0, sandbox = 0;
     uint64_t set = 0, extension = 0;
     BOOL patched = NO;
@@ -288,7 +284,6 @@ NSDictionary<NSString *, NSString *> *krw_sandbox_issue_tokens(
 
     // 4. Releasing the handle frees the (now wide-open) record, so nothing
     //    of the patch outlives this call.
-    if (openedSession) krw_kread_bulk_session_end();
     int released = sandbox_extension_release(handle);
     Log(walk, @"own extension released=%d patched=%d", released == 0, patched);
 

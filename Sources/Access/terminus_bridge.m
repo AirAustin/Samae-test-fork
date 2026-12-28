@@ -134,7 +134,6 @@ int terminus_sandbox_escape(void) {
             NSLog(@"[Terminus] %@", line);
         };
         int status = krw_init(logger);
-        if (status == KRWStatusSlideStaged) status = krw_init(logger);
         if (status != KRWStatusOK) {
             RecordStatus([NSString stringWithFormat:@"krw_init failed (%d): %@",
                 status, krw_last_error()]);
