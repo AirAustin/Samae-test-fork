@@ -217,6 +217,10 @@ enum SBCatalog {
         SBTweak(key: "SBHideLowPowerAlerts", domain: .globalPreferences, group: "Power",
                 titleKey: "Hide low power alerts",
                 detailKey: "Hides the low-battery prompts. It does not turn on Low Power Mode."),
+        SBTweak(key: "SBScreenLongevityDimInterval", domain: .globalPreferences, group: "Power",
+                titleKey: "Screen longevity dim interval",
+                detailKey: "Seconds of inactivity before the screen dims to protect the display (SBScreenLongevityDimInterval). A lower value dims sooner.",
+                textField: true, placeholderKey: "Seconds", numericField: true),
         // Date & Time
         SBTweak(key: "AppleICUTimeFormatStrings", domain: .globalPreferences, group: "Date & Time",
                 titleKey: "Show seconds in system time (HH:mm:ss)",

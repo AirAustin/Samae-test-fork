@@ -20,7 +20,7 @@ struct SpringBoardTool: View {
     @State private var expanded: Set<String> = []
     @State private var query = ""
 
-    private var softwareUpdatesLayout: Bool { domains == [.softwareUpdateServices] }
+    private var softwareUpdatesLayout: Bool { domains.contains(.softwareUpdateServices) }
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 

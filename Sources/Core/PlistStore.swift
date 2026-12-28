@@ -25,6 +25,8 @@ enum PlistDomain: String, CaseIterable {
     case wifiUI = "com.apple.wifi.ui"
     case uiKit = "com.apple.UIKit"
     case softwareUpdateServices = "com.apple.softwareupdateservicesd"
+    case softwareUpdateSettings = "com.apple.softwareupdatesettings"
+    case softwareUpdateServicesUIiOS = "com.apple.softwareupdateservices.ui.ios"
     case mobileSoftwareUpdate = "com.apple.MobileSoftwareUpdate"
     case demoSettings = "com.apple.demo-settings"
     // Diagnostic-profile managed-defaults domains (Experimental page).

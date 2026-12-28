@@ -107,6 +107,7 @@ struct SettingsView: View {
         ("fr", "Français"),
         ("de", "Deutsch"),
         ("es", "Español"),
+        ("it", "Italiano"),
         ("hi", "हिन्दी"),
         ("ko", "한국어"),
         ("fil", "Filipino"),

@@ -72,7 +72,7 @@ struct ToolsView: View {
             ToolGroup(title: "Software Updates", tools: [
                 ToolDef(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
                         title: L("Software Updates"), detail: L("Software update and beta controls"),
-                        destination: AnyView(SpringBoardTool(domains: [.softwareUpdateServices], titleKey: "Software Updates", onlyGroups: Set(SUCatalog.groups)))),
+                        destination: AnyView(SpringBoardTool(domains: [.softwareUpdateServices, .softwareUpdateSettings, .softwareUpdateServicesUIiOS], titleKey: "Software Updates", onlyGroups: Set(SUCatalog.groups)))),
                 ToolDef(icon: "arrow.down.circle.dotted", tint: .orange,
                         title: L("OTA Update"), detail: L("Block or restore iOS software updates"),
                         destination: AnyView(OTATool())),
