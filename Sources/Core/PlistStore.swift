@@ -55,6 +55,9 @@ enum PlistDomain: String, CaseIterable {
     case callHistory = "com.apple.CallHistory"
     case systemStatus = "com.apple.systemstatus"
     case systemStatusUI = "com.apple.SystemStatusUI"
+    case videoConferenceModule = "com.apple.replaykit.VideoConferenceControlCenterModule"
+    case audioConferenceModule = "com.apple.replaykit.AudioConferenceControlCenterModule"
+    case pingMyWatchModule = "com.apple.PingMyWatchControlCenterUI"
 
     var fileName: String { rawValue + ".plist" }
 

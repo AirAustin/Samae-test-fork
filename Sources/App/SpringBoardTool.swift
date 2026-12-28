@@ -17,6 +17,7 @@ struct SpringBoardTool: View {
     var onlyGroups: Set<String>? = nil
     /// When true, groups render flat (no collapsible drop-down). Used by single-group tools like Camera.
     var flatGroups: Bool = false
+    var scopeChangesToGroups = false
     @State private var expanded: Set<String> = []
     @State private var query = ""
 
@@ -24,9 +25,19 @@ struct SpringBoardTool: View {
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var results: [(group: String, tweaks: [SBTweak])] {
+    private var shownGroups: [String] {
         SBCatalog.availableGroups(for: domains)
             .filter { !hiddenGroups.contains($0) && (onlyGroups?.contains($0) ?? true) }
+    }
+
+    private var preferenceKeys: Set<String>? {
+        guard scopeChangesToGroups else { return nil }
+        let groups = Set(shownGroups)
+        return Set(SBCatalog.availableTweaks(for: domains).filter { groups.contains($0.group) }.map(\.key))
+    }
+
+    private var results: [(group: String, tweaks: [SBTweak])] {
+        shownGroups
             .compactMap { group in
                 let tweaks = SBCatalog.tweaks(in: group, domains: domains)
                 let hits = term.isEmpty || L(group).localizedCaseInsensitiveContains(term) ? tweaks : tweaks.filter {
@@ -44,6 +55,12 @@ struct SpringBoardTool: View {
                 Section {
                     SamaeTabHero(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
                                  title: L("Software Updates"), detail: L("Review options for iOS updates and installation."))
+                }
+                .samaeBannerRow()
+            } else if term.isEmpty, onlyGroups == ControlCenterPreferences.groups {
+                Section {
+                    SamaeTabHero(icon: "slider.horizontal.3", tint: .teal,
+                                 title: L(titleKey), detail: L("Adjust icons and module visibility."))
                 }
                 .samaeBannerRow()
             } else if term.isEmpty {
@@ -84,9 +101,9 @@ struct SpringBoardTool: View {
             }
 
             Section {
-                if model.hasBackup(for: domains) {
+                if model.hasBackup(for: domains, keys: preferenceKeys) {
                     Button(role: .destructive) {
-                        Task { await model.restoreOriginal(domains: domains) }
+                        Task { await model.restoreOriginal(domains: domains, keys: preferenceKeys) }
                     } label: {
                         Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
                     }
@@ -101,9 +118,9 @@ struct SpringBoardTool: View {
         .themedScreenBackground(themeID)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L("Apply")) { Task { await model.apply(domains: domains) } }
+                Button(L("Apply")) { Task { await model.apply(domains: domains, keys: preferenceKeys) } }
                     .fontWeight(.semibold)
-                    .disabled(model.busy || !model.isDirty(for: domains))
+                    .disabled(model.busy || !model.isDirty(for: domains, keys: preferenceKeys))
             }
         }
         .task { await model.load() }
@@ -168,7 +185,7 @@ struct SpringBoardTool: View {
                                                 .font(.caption).foregroundStyle(.secondary)
                                         }
                                         Spacer(minLength: 0)
-                                        if softwareUpdatesLayout {
+                                        if softwareUpdatesLayout || scopeChangesToGroups {
                                             Picker(L(tweak.titleKey), selection: Binding(
                                                 get: { model.explicitState[tweak.key] ?? "unset" },
                                                 set: { model.explicitState[tweak.key] = $0 }

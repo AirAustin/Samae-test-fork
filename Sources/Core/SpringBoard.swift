@@ -86,7 +86,7 @@ enum SBCatalog {
         "Dynamic Island", "Lock Screen", "Power", "Date & Time",
         "Control Center", "AirDrop", "Writing Direction", "Liquid Glass", "Animations", "Experimental", "Gestures", "Diagnostics", "Camera", "Demo Mode",
         "Display", "Safari", "Clipboard", "Accessibility", "Wi-Fi", "Spotlight", "Alerts", "Hardware Buttons", "Notifications", "Home Screen", "Developer", "Hidden Apps", "Settings", "Phone", "Photos", "Call History", "Glass Debug", "Control Center Debug",
-    ] + SBProfileCatalog.groups + SUCatalog.groups
+    ] + [ControlCenterPreferences.visibilityGroup] + SBProfileCatalog.groups + SUCatalog.groups
 
     static let tweaks: [SBTweak] = [
         // Settings (com.apple.Preferences) — keys the Settings app reads from its
@@ -967,7 +967,7 @@ enum SBCatalog {
         SBTweak(key: "PSCoreSpolightSkipInternalManifests", domain: .preferences, group: "Settings",
                 titleKey: "Skip internal Spotlight manifests",
                 detailKey: "Skips internal manifests during Settings Spotlight indexing."),
-    ] + SBProfileCatalog.tweaks + SUCatalog.tweaks + StatusBarPreferenceCatalog.tweaks
+    ] + SBProfileCatalog.tweaks + SUCatalog.tweaks + StatusBarPreferenceCatalog.tweaks + ControlCenterPreferences.visibilityTweaks
 
     /// SpringBoard does not pick up its bound-default keys from
     /// `.GlobalPreferences.plist` on iOS 27+, so SB* glass tweaks mirror their
@@ -1045,15 +1045,29 @@ final class SpringBoardModel: ObservableObject {
     var hasBackup: Bool { PlistDomain.allCases.contains { PlistStore.shared.hasBackup($0) } }
 
     func hasBackup(for domains: Set<PlistDomain>, keys: Set<String>? = nil) -> Bool {
-        domains.contains { PlistStore.shared.hasBackup($0, keys: keys) }
+        guard let keys else { return domains.contains { PlistStore.shared.hasBackup($0) } }
+        return backupKeys(for: editableTweaks(for: domains, keys: keys)).contains {
+            PlistStore.shared.hasBackup($0.key, keys: $0.value)
+        }
     }
 
     var dirty: Bool { state != baseline }
 
     private func editableTweaks(for domains: Set<PlistDomain>, keys: Set<String>?) -> [SBTweak] {
         SBCatalog.availableTweaks(for: domains).filter { tweak in
-            keys?.contains(tweak.key) ?? (tweak.group != StatusBarPreferenceCatalog.group)
+            keys?.contains(tweak.key)
+                ?? (tweak.group != StatusBarPreferenceCatalog.group && !ControlCenterPreferences.groups.contains(tweak.group))
         }
+    }
+
+    private func backupKeys(for tweaks: [SBTweak]) -> [PlistDomain: Set<String>] {
+        var result: [PlistDomain: Set<String>] = [:]
+        for tweak in tweaks {
+            for domain in [tweak.domain] + tweak.mirrorDomains {
+                result[domain, default: []].formUnion([tweak.effectiveKey] + tweak.companionKeys)
+            }
+        }
+        return result
     }
 
     func isDirty(for domains: Set<PlistDomain>, keys: Set<String>? = nil) -> Bool {
@@ -1129,6 +1143,14 @@ final class SpringBoardModel: ObservableObject {
         } else {
             state.merge(snapshot) { _, current in current }
             baseline.merge(snapshot) { _, current in current }
+            explicitState.merge(explicit) { _, current in current }
+            baselineExplicit.merge(explicit) { _, current in current }
+            sliderValues.merge(sliders) { _, current in current }
+            baselineSliders.merge(sliders) { _, current in current }
+            for tweak in tweaks where tweak.textField {
+                textValues[tweak.key] = texts[tweak.key]
+                baselineText[tweak.key] = texts[tweak.key]
+            }
         }
         loaded = true
         SamaeLog.shared.append("[springboard] loaded \(snapshot.count) toggles from system plists")
@@ -1278,7 +1300,7 @@ final class SpringBoardModel: ObservableObject {
         }
     }
 
-    func restoreOriginal(domains: Set<PlistDomain> = Set(PlistDomain.allCases), statusBarOnly: Bool = false) async {
+    func restoreOriginal(domains: Set<PlistDomain> = Set(PlistDomain.allCases), keys: Set<String>? = nil) async {
         guard !busy else { return }
         busy = true
         defer { busy = false }
@@ -1286,17 +1308,20 @@ final class SpringBoardModel: ObservableObject {
         log = []
         let collector = LineCollector(tag: "springboard")
         let store = PlistStore.shared
-        let statusBarTweaks = SBCatalog.availableTweaks.filter { $0.group == StatusBarPreferenceCatalog.group }
-        let statusBarKeys = Dictionary(grouping: statusBarTweaks, by: \.domain).mapValues { Set($0.map(\.effectiveKey)) }
+        let scopedTweaks = keys.map { editableTweaks(for: domains, keys: $0) }
+        let scopedKeys = scopedTweaks.map(backupKeys(for:))
         let targetDomains = PlistDomain.allCases.filter { domain in
-            domains.contains(domain) && store.hasBackup(domain, keys: statusBarOnly ? statusBarKeys[domain, default: []] : nil)
+            if let scopedKeys {
+                guard let domainKeys = scopedKeys[domain] else { return false }
+                return store.hasBackup(domain, keys: domainKeys)
+            }
+            return domains.contains(domain) && store.hasBackup(domain)
         }
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 var touchedGlobal = false
                 for domain in targetDomains {
-                    let keys = statusBarOnly ? statusBarKeys[domain, default: []] : nil
-                    _ = try store.restore(domain, keys: keys, log: { collector.add($0) })
+                    _ = try store.restore(domain, keys: scopedKeys?[domain], log: { collector.add($0) })
                     if domain == .globalPreferences { touchedGlobal = true }
                 }
                 return .success(touchedGlobal)
@@ -1308,8 +1333,8 @@ final class SpringBoardModel: ObservableObject {
         log = collector.snapshot
         switch result {
         case .success:
-            if statusBarOnly {
-                await loadPreferences(statusBarTweaks.filter { targetDomains.contains($0.domain) }, replacing: false)
+            if let scopedTweaks {
+                await loadPreferences(scopedTweaks.filter { targetDomains.contains($0.domain) }, replacing: false)
             } else {
                 loaded = false
                 await load()

@@ -45,6 +45,9 @@ struct ToolsView: View {
                 ToolDef(icon: "cellularbars", tint: .blue,
                         title: L("Status Bar"), detail: L("Carrier, battery and bars (dual-SIM)"),
                         destination: AnyView(StatusBarTool())),
+                ToolDef(icon: "switch.2", tint: .teal,
+                        title: L("Control Center"), detail: L("Arrange controls, use presets, and adjust module options"),
+                        destination: AnyView(ControlCenterTool())),
                 ToolDef(icon: "circle.hexagongrid.fill", tint: .pink,
                         title: L("Liquid Glass"), detail: L("Glass switches for the system and X"),
                         destination: AnyView(LiquidGlassTool())),
@@ -63,7 +66,7 @@ struct ToolsView: View {
             ToolGroup(title: "System Tweaks", tools: [
                 ToolDef(icon: "switch.2", tint: .indigo,
                         title: L("System Tweaks"), detail: L("Hidden preference toggles"),
-                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Status Bar", "Phone", "Home Screen"])))),
+                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Status Bar", "Phone", "Home Screen"]).union(ControlCenterPreferences.groups)))),
                 ToolDef(icon: "flask", tint: .orange,
                         title: L("Experimental"), detail: L("Diagnostic profile keys & experimental toggles"),
                         destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .mobileBluetoothDebug, .coreCaptureBT, .apsd, .persistentConnection, .assistantLogging, .voiceTrigger, .voiceServicesLogging, .commcenter, .ccPerformanceTrace, .coreAudioCAReporting, .tailspin, .powerlogd, .locationd, .gpsd, .homed], titleKey: "Experimental", onlyGroups: SBProfileCatalog.experimentalGroups))),

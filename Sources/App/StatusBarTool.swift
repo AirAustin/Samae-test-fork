@@ -144,7 +144,7 @@ struct StatusBarTool: View {
             Section {
                 if preferences.hasBackup(for: preferenceDomains, keys: preferenceKeys) {
                     Button(role: .destructive) {
-                        Task { await preferences.restoreOriginal(domains: preferenceDomains, statusBarOnly: true) }
+                        Task { await preferences.restoreOriginal(domains: preferenceDomains, keys: preferenceKeys) }
                     } label: {
                         Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
                     }
