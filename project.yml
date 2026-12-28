@@ -36,6 +36,7 @@ targets:
           - Resources/VideoCAML
           - Resources/VideoCAML/**
           - Access/terminus/resources/**
+          - "**/README.md"
       - path: Sources/Resources/VideoCAML
         type: folder
       - path: Sources/Access/terminus/resources
