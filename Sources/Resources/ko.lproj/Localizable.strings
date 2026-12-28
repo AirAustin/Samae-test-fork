@@ -3473,3 +3473,13 @@
 "May re-download or re-index" = "다시 다운로드하거나 다시 색인될 수 있음";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "이 캐시는 필요할 때 시스템이 다시 만듭니다. 강조된 항목은 정리 후 다시 다운로드하거나 다시 색인될 수 있습니다.";
 "No cleanable system caches found." = "정리할 시스템 캐시가 없습니다.";
+
+/* App size and reorganized options */
+"Small" = "작게";
+"Medium" = "보통";
+"Large" = "크게";
+"App Size" = "앱 화면 크기";
+"Adjust text, icons, and spacing in Samae." = "Samae의 글자, 아이콘, 간격을 조절합니다.";
+"UIKit Glass" = "UIKit용 Liquid Glass";
+"UIKit Apps" = "UIKit 앱";
+"You are up to date (v%@)" = "최신 버전을 사용 중입니다(v%@)";

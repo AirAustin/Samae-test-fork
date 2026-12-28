@@ -3465,3 +3465,13 @@
 "May re-download or re-index" = "可能会重新下载或重新索引";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "系统会在需要时重建这些缓存。高亮的项目在清理后可能会重新下载或重新索引。";
 "No cleanable system caches found." = "未找到可清理的系统缓存。";
+
+/* App size and reorganized options */
+"Small" = "小";
+"Medium" = "中";
+"Large" = "大";
+"App Size" = "应用界面大小";
+"Adjust text, icons, and spacing in Samae." = "调整 Samae 的文字、图标和间距。";
+"UIKit Glass" = "UIKit 液态玻璃";
+"UIKit Apps" = "UIKit 应用";
+"You are up to date (v%@)" = "你使用的是最新版本（v%@）";

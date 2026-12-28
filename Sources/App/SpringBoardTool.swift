@@ -17,7 +17,6 @@ struct SpringBoardTool: View {
     var onlyGroups: Set<String>? = nil
     /// When true, groups render flat (no collapsible drop-down). Used by single-group tools like Camera.
     var flatGroups: Bool = false
-    var scopeChangesToGroups = false
     @State private var expanded: Set<String> = []
     @State private var query = ""
 
@@ -30,8 +29,7 @@ struct SpringBoardTool: View {
             .filter { !hiddenGroups.contains($0) && (onlyGroups?.contains($0) ?? true) }
     }
 
-    private var preferenceKeys: Set<String>? {
-        guard scopeChangesToGroups else { return nil }
+    private var preferenceKeys: Set<String> {
         let groups = Set(shownGroups)
         return Set(SBCatalog.availableTweaks(for: domains).filter { groups.contains($0.group) }.map(\.key))
     }
@@ -185,7 +183,7 @@ struct SpringBoardTool: View {
                                                 .font(.caption).foregroundStyle(.secondary)
                                         }
                                         Spacer(minLength: 0)
-                                        if softwareUpdatesLayout || scopeChangesToGroups {
+                                        if softwareUpdatesLayout || onlyGroups == ControlCenterPreferences.groups {
                                             Picker(L(tweak.titleKey), selection: Binding(
                                                 get: { model.explicitState[tweak.key] ?? "unset" },
                                                 set: { model.explicitState[tweak.key] = $0 }

@@ -254,8 +254,10 @@ struct AppIconView: View {
     let bundleID: String
     let name: String
     var size: CGFloat = 36
+    var scalesWithInterface = true
 
     @State private var image: UIImage?
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
 
     private var letter: String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -269,7 +271,8 @@ struct AppIconView: View {
         return palette[Int(hash.magnitude % UInt(palette.count))]
     }
 
-    private var corner: CGFloat { size * 0.225 }
+    private var iconSize: CGFloat { scalesWithInterface ? interfaceSize.points(size) : size }
+    private var corner: CGFloat { iconSize * 0.225 }
 
     var body: some View {
         Group {
@@ -280,12 +283,12 @@ struct AppIconView: View {
                     .fill(tint.gradient)
                     .overlay(
                         Text(letter)
-                            .font(.system(size: size * 0.46, weight: .semibold, design: .rounded))
+                            .font(.system(size: iconSize * 0.46, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white)
                     )
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: iconSize, height: iconSize)
         .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: corner, style: .continuous)
@@ -300,7 +303,7 @@ struct AppIconView: View {
 }
 
 struct SamaeAppRow<Icon: View, Accessory: View>: View {
-    static var iconSize: CGFloat { 46 }
+    static var iconSize: CGFloat { 42 }
 
     let name: String
     let detail: String
@@ -308,13 +311,14 @@ struct SamaeAppRow<Icon: View, Accessory: View>: View {
     @ViewBuilder var accessory: () -> Accessory
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 12))
+            : AnyLayout(HStackLayout(spacing: interfaceSize.points(12)))
         layout {
-            HStack(spacing: 12) {
+            HStack(spacing: interfaceSize.points(12)) {
                 icon().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(name).font(.headline).foregroundStyle(.primary)
@@ -326,8 +330,8 @@ struct SamaeAppRow<Icon: View, Accessory: View>: View {
             }
             accessory()
         }
-        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, minHeight: max(44, interfaceSize.points(52)), alignment: .leading)
+        .padding(.vertical, interfaceSize.points(4))
         .contentShape(Rectangle())
     }
 }

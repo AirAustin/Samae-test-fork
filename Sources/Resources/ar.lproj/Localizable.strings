@@ -3419,3 +3419,13 @@
 "May re-download or re-index" = "قد يُعاد تنزيله أو فهرسته";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "يعيد النظام بناء هذه الذاكرات المؤقتة عند الحاجة. العناصر المميّزة قد يُعاد تنزيلها أو فهرستها بعد التنظيف.";
 "No cleanable system caches found." = "لم يُعثر على ذاكرات نظام مؤقتة قابلة للتنظيف.";
+
+/* App size and reorganized options */
+"Small" = "صغير";
+"Medium" = "متوسط";
+"Large" = "كبير";
+"App Size" = "حجم واجهة التطبيق";
+"Adjust text, icons, and spacing in Samae." = "اضبط حجم النصوص والأيقونات والتباعد في Samae.";
+"UIKit Glass" = "‏Liquid Glass في UIKit";
+"UIKit Apps" = "تطبيقات UIKit";
+"You are up to date (v%@)" = "أنت تستخدم أحدث إصدار (v%@)";

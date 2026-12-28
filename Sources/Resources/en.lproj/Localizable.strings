@@ -3470,3 +3470,13 @@
 "May re-download or re-index" = "May re-download or re-index";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning.";
 "No cleanable system caches found." = "No cleanable system caches found.";
+
+/* App size and reorganized options */
+"Small" = "Small";
+"Medium" = "Medium";
+"Large" = "Large";
+"App Size" = "App Size";
+"Adjust text, icons, and spacing in Samae." = "Adjust text, icons, and spacing in Samae.";
+"UIKit Glass" = "UIKit Glass";
+"UIKit Apps" = "UIKit Apps";
+"You are up to date (v%@)" = "You are up to date (v%@)";

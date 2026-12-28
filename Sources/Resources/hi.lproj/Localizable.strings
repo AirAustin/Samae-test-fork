@@ -3351,3 +3351,13 @@
 "May re-download or re-index" = "फिर से डाउनलोड या इंडेक्स हो सकता है";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "सिस्टम इन कैश को ज़रूरत पड़ने पर फिर से बनाता है। हाइलाइट किए गए आइटम साफ़ करने के बाद फिर से डाउनलोड या इंडेक्स हो सकते हैं।";
 "No cleanable system caches found." = "साफ़ करने योग्य कोई सिस्टम कैश नहीं मिला।";
+
+/* App size and reorganized options */
+"Small" = "छोटा";
+"Medium" = "मध्यम";
+"Large" = "बड़ा";
+"App Size" = "ऐप इंटरफ़ेस का आकार";
+"Adjust text, icons, and spacing in Samae." = "Samae में टेक्स्ट, आइकन और उनके बीच की दूरी बदलें।";
+"UIKit Glass" = "UIKit के लिए Liquid Glass";
+"UIKit Apps" = "UIKit ऐप";
+"You are up to date (v%@)" = "आप नवीनतम संस्करण पर हैं (v%@)";

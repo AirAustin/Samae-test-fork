@@ -3473,3 +3473,13 @@
 "May re-download or re-index" = "Կարող է վերաներբեռնվել կամ վերաինդեքսավորվել";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "Համակարգը վերակառուցում է այս քեշերը ըստ անհրաժեշտության: Ընդգծված տարրերը մաքրումից հետո կարող են վերաներբեռնվել կամ վերաինդեքսավորվել:";
 "No cleanable system caches found." = "Մաքրելու համակարգի քեշեր չգտնվեց:";
+
+/* App size and reorganized options */
+"Small" = "Փոքր";
+"Medium" = "Միջին";
+"Large" = "Մեծ";
+"App Size" = "Հավելվածի միջերեսի չափը";
+"Adjust text, icons, and spacing in Samae." = "Կարգավորեք Samae-ի տեքստի, պատկերակների և բացատների չափերը։";
+"UIKit Glass" = "Liquid Glass-ը UIKit-ի համար";
+"UIKit Apps" = "UIKit հավելվածներ";
+"You are up to date (v%@)" = "Դուք օգտագործում եք վերջին տարբերակը (v%@)";

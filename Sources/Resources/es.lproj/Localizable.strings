@@ -3351,3 +3351,13 @@
 "May re-download or re-index" = "Puede volver a descargarse o reindexarse";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "El sistema reconstruye estas cachés cuando las necesita. Los elementos resaltados pueden volver a descargarse o reindexarse tras la limpieza.";
 "No cleanable system caches found." = "No se encontraron cachés del sistema que limpiar.";
+
+/* App size and reorganized options */
+"Small" = "Pequeño";
+"Medium" = "Mediano";
+"Large" = "Grande";
+"App Size" = "Tamaño de la interfaz";
+"Adjust text, icons, and spacing in Samae." = "Ajusta el texto, los iconos y el espaciado en Samae.";
+"UIKit Glass" = "Liquid Glass para UIKit";
+"UIKit Apps" = "Apps de UIKit";
+"You are up to date (v%@)" = "Estás al día (v%@)";

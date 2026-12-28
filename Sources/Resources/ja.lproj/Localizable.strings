@@ -3351,3 +3351,13 @@
 "May re-download or re-index" = "再ダウンロードまたは再インデックスされる場合があります";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "これらのキャッシュは必要に応じてシステムが再構築します。ハイライトされた項目は、クリーン後に再ダウンロードまたは再インデックスされることがあります。";
 "No cleanable system caches found." = "クリーンできるシステムキャッシュはありません。";
+
+/* App size and reorganized options */
+"Small" = "小";
+"Medium" = "中";
+"Large" = "大";
+"App Size" = "アプリの表示サイズ";
+"Adjust text, icons, and spacing in Samae." = "Samae の文字、アイコン、間隔を調整します。";
+"UIKit Glass" = "UIKit の Liquid Glass";
+"UIKit Apps" = "UIKit アプリ";
+"You are up to date (v%@)" = "最新バージョンです（v%@）";

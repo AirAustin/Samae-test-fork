@@ -10,7 +10,7 @@ import UIKit
 
 struct ToolsView: View {
     @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var updates: UpdateModel
+    @ObservedObject private var appSource = AppSourceManager.shared
     @AppStorage(AppThemeStore.key) private var themeID = "default"
 
     @State private var query = ""
@@ -51,6 +51,9 @@ struct ToolsView: View {
                 ToolDef(icon: "circle.hexagongrid.fill", tint: .pink,
                         title: L("Liquid Glass"), detail: L("Glass switches for the system and X"),
                         destination: AnyView(LiquidGlassTool())),
+                ToolDef(icon: "square.on.square.dashed", tint: .blue,
+                        title: L("UIKit"), detail: L("Interface options for all apps or one app"),
+                        destination: AnyView(UIKitTool())),
             ]),
             ToolGroup(title: "Home Screen", tools: [
                 ToolDef(icon: "square.grid.3x3.fill", tint: .indigo,
@@ -66,13 +69,10 @@ struct ToolsView: View {
             ToolGroup(title: "System Tweaks", tools: [
                 ToolDef(icon: "switch.2", tint: .indigo,
                         title: L("System Tweaks"), detail: L("Hidden preference toggles"),
-                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Status Bar", "Phone", "Home Screen"]).union(ControlCenterPreferences.groups)))),
+                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Glass Debug", "Status Bar", "Phone", "Home Screen"]).union(ControlCenterPreferences.groups)))),
                 ToolDef(icon: "flask", tint: .orange,
                         title: L("Experimental"), detail: L("Diagnostic profile keys & experimental toggles"),
                         destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .mobileBluetoothDebug, .coreCaptureBT, .apsd, .persistentConnection, .assistantLogging, .voiceTrigger, .voiceServicesLogging, .commcenter, .ccPerformanceTrace, .coreAudioCAReporting, .tailspin, .powerlogd, .locationd, .gpsd, .homed], titleKey: "Experimental", onlyGroups: SBProfileCatalog.experimentalGroups))),
-                ToolDef(icon: "square.on.square.dashed", tint: .blue,
-                        title: L("UIKit"), detail: L("Private UIKit keys, per-app or global"),
-                        destination: AnyView(UIKitTool())),
                 ToolDef(icon: "cpu", tint: .mint,
                         title: L("MobileGestalt"), detail: L("Device capability flags"),
                         destination: AnyView(MobileGestaltTool())),
@@ -138,26 +138,28 @@ struct ToolsView: View {
     }
 
     @ViewBuilder private var updateBanner: some View {
-        if let update = updates.available {
+        if let version = appSource.bannerVersion {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) {
                         Image(systemName: "arrow.down.circle.fill")
                             .font(.title2).foregroundStyle(.tint)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(String(format: L("Update available: %@"), update.version)).font(.headline)
+                            Text(String(format: L("Update available: %@"), version)).font(.headline)
                             Text(String(format: L("You have %@. Tap to view the release."), Brand.version))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }
                     HStack {
-                        Link(destination: update.url) {
-                            Label(L("Get update"), systemImage: "arrow.up.right.square")
+                        NavigationLink {
+                            AppSourceView()
+                        } label: {
+                            Label(L("App Source & Updates"), systemImage: "arrow.forward")
                         }
                         .buttonStyle(SamaeActionStyle(prominent: true))
                         Spacer()
-                        Button(L("Dismiss")) { updates.dismiss() }
+                        Button(L("Dismiss")) { appSource.dismissUpdateBanner() }
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -213,9 +215,10 @@ struct ToolRow: View {
     let title: String
     let detail: String
     var asset: String? = nil
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: interfaceSize.points(12)) {
             SamaeIconBadge(icon: icon, tint: tint, asset: asset)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(.primary)
@@ -225,8 +228,8 @@ struct ToolRow: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 7)
-        .frame(minHeight: 54)
+        .padding(.vertical, interfaceSize.points(5))
+        .frame(minHeight: max(44, interfaceSize.points(50)))
         .contentShape(Rectangle())
     }
 }
@@ -234,13 +237,16 @@ struct ToolRow: View {
 struct SamaeIconBadge: View {
     let icon: String
     let tint: Color
-    var size: CGFloat = 46
+    var size: CGFloat = 42
     var asset: String? = nil
     @AppStorage(IconStyleSetting.key) private var glass = true
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
+
+    private var badgeSize: CGFloat { interfaceSize.points(size) }
 
     var body: some View {
-        let cornerRadius = size * 0.27
+        let cornerRadius = badgeSize * 0.27
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         Group {
             if glass && !reduceTransparency {
@@ -260,14 +266,14 @@ struct SamaeIconBadge: View {
         Group {
             if let asset {
                 Image(asset).renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: size * 0.43, height: size * 0.43)
+                    .frame(width: badgeSize * 0.43, height: badgeSize * 0.43)
             } else {
                 Image(systemName: icon)
-                    .font(.system(size: size * 0.43, weight: .semibold))
+                    .font(.system(size: badgeSize * 0.43, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: badgeSize, height: badgeSize)
     }
 }
 
@@ -282,18 +288,19 @@ struct SamaeTabHero: View {
     @AppStorage(ThemeStyle.bannerOpacityKey) private var opacity = ThemeStyle.defaultBannerOpacity
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
 
     var body: some View {
         let theme = AppThemeStore.theme(for: themeID)
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(spacing: 16))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: interfaceSize.points(14)))
+            : AnyLayout(HStackLayout(spacing: interfaceSize.points(14)))
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         layout {
             if showsBrandMark {
-                BrandMark(size: 60)
+                BrandMark(size: interfaceSize.points(54))
             } else {
-                SamaeIconBadge(icon: icon, tint: tint, size: 60)
+                SamaeIconBadge(icon: icon, tint: tint, size: 54)
             }
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
@@ -301,7 +308,7 @@ struct SamaeTabHero: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(18)
+        .padding(interfaceSize.points(16))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {

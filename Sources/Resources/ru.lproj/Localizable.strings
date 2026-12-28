@@ -3351,3 +3351,13 @@
 "May re-download or re-index" = "Может повторно загрузиться или переиндексироваться";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "Система перестраивает эти кэши по мере необходимости. Выделенные элементы после очистки могут повторно загрузиться или переиндексироваться.";
 "No cleanable system caches found." = "Очищаемые системные кэши не найдены.";
+
+/* App size and reorganized options */
+"Small" = "Маленький";
+"Medium" = "Средний";
+"Large" = "Большой";
+"App Size" = "Размер интерфейса";
+"Adjust text, icons, and spacing in Samae." = "Настройте размер текста и значков, а также интервалы в Samae.";
+"UIKit Glass" = "Liquid Glass для UIKit";
+"UIKit Apps" = "Приложения UIKit";
+"You are up to date (v%@)" = "У вас установлена последняя версия (v%@)";

@@ -123,6 +123,11 @@ struct StatusBarTool: View {
             }
             .themedCard()
 
+            Section(L("UIKit Apps")) {
+                preferenceRows(StatusBarPreferenceCatalog.appAppearance)
+            }
+            .themedCard()
+
             Section(L("Behavior")) {
                 preferenceRows(StatusBarPreferenceCatalog.behavior)
             }

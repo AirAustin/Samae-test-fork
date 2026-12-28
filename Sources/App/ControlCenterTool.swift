@@ -20,7 +20,7 @@ struct ControlCenterTool: View {
                 }
                 NavigationLink {
                     SpringBoardTool(domains: ControlCenterPreferences.domains, titleKey: "Control Center Options",
-                                    onlyGroups: ControlCenterPreferences.groups, scopeChangesToGroups: true)
+                                    onlyGroups: ControlCenterPreferences.groups)
                 } label: {
                     ToolRow(icon: "slider.horizontal.3", tint: .blue,
                             title: L("Control Center Options"), detail: L("Appearance, module visibility, and diagnostics"))

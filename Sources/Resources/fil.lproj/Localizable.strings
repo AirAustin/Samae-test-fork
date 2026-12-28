@@ -3473,3 +3473,13 @@
 "May re-download or re-index" = "Maaaring mag-re-download o mag-re-index";
 "These caches are rebuilt by the system as needed. Highlighted items may re-download or re-index after cleaning." = "Muling binubuo ng system ang mga cache na ito kapag kailangan. Ang mga naka-highlight ay maaaring mag-re-download o mag-re-index pagkatapos linisin.";
 "No cleanable system caches found." = "Walang nahanap na malilinis na system cache.";
+
+/* App size and reorganized options */
+"Small" = "Maliit";
+"Medium" = "Katamtaman";
+"Large" = "Malaki";
+"App Size" = "Laki ng interface ng app";
+"Adjust text, icons, and spacing in Samae." = "Ayusin ang laki ng text, mga icon, at pagitan sa Samae.";
+"UIKit Glass" = "Liquid Glass para sa UIKit";
+"UIKit Apps" = "Mga app ng UIKit";
+"You are up to date (v%@)" = "Nasa pinakabagong bersyon ka na (v%@)";

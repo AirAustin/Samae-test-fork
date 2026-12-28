@@ -66,7 +66,19 @@ enum StatusBarPreferenceCatalog {
                 onValue: NSNumber(value: 1)),
     ]
 
-    static let tweaks = appearance + behavior + advanced
+    static let appAppearance: [SBTweak] = [
+        SBTweak(key: "UIKitStatusBarShowBuildVersion", prefKey: "UIStatusBarShowBuildVersion", domain: .uiKit, group: group,
+                titleKey: "Show build number in UIKit apps",
+                detailKey: "Shows the iOS build number in the status bar of UIKit apps."),
+        SBTweak(key: "StatusBarHidesDate", domain: .uiKit, group: group,
+                titleKey: "Hide date in status bar (iPad)",
+                detailKey: "Hides the date in the iPad status bar of UIKit apps."),
+        SBTweak(key: "StatusBarHidesAMPM", domain: .uiKit, group: group,
+                titleKey: "Hide AM/PM in status bar (iPad)",
+                detailKey: "Hides the AM/PM suffix in the iPad status bar of UIKit apps."),
+    ]
+
+    static let tweaks = appearance + behavior + advanced + appAppearance
 }
 
 enum StatusBarStoreError: LocalizedError {

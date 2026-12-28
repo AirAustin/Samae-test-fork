@@ -135,7 +135,7 @@ private struct SlotTile: View {
                 if !Task.isCancelled { webClipIcon = icon }
             }
         } else {
-            AppIconView(bundleID: slot.bundleID ?? "", name: slot.name, size: size)
+            AppIconView(bundleID: slot.bundleID ?? "", name: slot.name, size: size, scalesWithInterface: false)
         }
     }
 

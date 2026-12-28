@@ -82,6 +82,7 @@ struct SettingsView: View {
     @AppStorage("Samae.language") private var language = ""   // "" = follow system
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
+    @AppStorage(AppInterfaceSize.key) private var interfaceSize = AppInterfaceSize.medium
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
     @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = ThemeStyle.defaultCardOpacity
     @AppStorage(ThemeStyle.bannerOpacityKey) private var bannerOpacity = ThemeStyle.defaultBannerOpacity
@@ -131,17 +132,20 @@ struct SettingsView: View {
             Section {
                 NavigationLink { appearancePage } label: {
                     ToolRow(icon: "paintpalette.fill", tint: AppThemeStore.theme(for: themeID).accent,
-                            title: L("Appearance & Themes"), detail: L(AppThemeStore.theme(for: themeID).name))
+                            title: L("Appearance & Themes"), detail: "\(L(AppThemeStore.theme(for: themeID).name)) · \(interfaceSize.title)")
+                }
+                Picker(selection: $language) {
+                    ForEach(languages, id: \.code) { lang in
+                        Text(lang.name).tag(lang.code)
+                    }
+                } label: {
+                    Text(L("Language"))
+                }
+                .onChange(of: language) { _, newValue in
+                    LocalizationManager.shared.setLanguage(newValue)
+                    applyLanguage(newValue)
                 }
             } header: { Text(L("Personalization")) }
-            .themedCard()
-
-            Section {
-                NavigationLink { BackupsView() } label: {
-                    ToolRow(icon: "clock.arrow.circlepath", tint: .purple, title: L("Backups"),
-                            detail: L("Snapshot and restore your settings"))
-                }
-            }
             .themedCard()
 
             if !model.isTerminusMode && Hotd0g.bundleMismatch() {
@@ -220,26 +224,6 @@ struct SettingsView: View {
             .themedCard()
 
             Section {
-                Picker(selection: $language) {
-                    ForEach(languages, id: \.code) { lang in
-                        Text(lang.name).tag(lang.code)
-                    }
-                } label: {
-                    Text(L("Language"))
-                }
-                .onChange(of: language) { _, newValue in
-                    LocalizationManager.shared.setLanguage(newValue)
-                    applyLanguage(newValue)
-                }
-            } header: {
-                Label(L("Language"), systemImage: "globe")
-            } footer: {
-                Text(L("Choose the app language. Restart the app to apply."))
-                    .font(.footnote)
-            }
-            .themedCard()
-
-            Section {
                 Link(destination: Brand.paypal) {
                     ToolRow(icon: "heart.fill", tint: .pink, title: L("Donate via PayPal"), detail: "")
                 }
@@ -279,30 +263,11 @@ struct SettingsView: View {
             }
             .themedCard()
 
-            Section {
-                LabeledContent(L("Supported OS"), value: Brand.osRange)
-                LabeledContent("iOS", value: UIDevice.current.systemVersion)
-            }
-            .themedCard()
-
-            Section {
+            Section(L("Diagnostics")) {
                 NavigationLink {
                     DiagnosticsView()
                 } label: {
                     HStack(spacing: 14) { SamaeIconBadge(icon: "stethoscope", tint: .teal); Text(L("Diagnostics")).foregroundStyle(.primary) }
-                }
-                NavigationLink {
-                    CreditsView()
-                } label: {
-                    HStack(spacing: 14) { SamaeIconBadge(icon: "text.book.closed", tint: .purple); Text(L("Credits & Licenses")).foregroundStyle(.primary) }
-                }
-            }
-            .themedCard()
-
-            Section(L("Utilities")) {
-                NavigationLink { SettingsTransfer() } label: {
-                    ToolRow(icon: "arrow.left.arrow.right", tint: .teal, title: L("Transfer settings"),
-                            detail: L("Import or export settings and presets"))
                 }
                 NavigationLink { LogView() } label: {
                     ToolRow(icon: "text.alignleft", tint: .gray, title: L("Session Log"),
@@ -311,7 +276,26 @@ struct SettingsView: View {
             }
             .themedCard()
 
+            Section(L("About")) {
+                LabeledContent(L("Supported OS"), value: Brand.osRange)
+                LabeledContent("iOS", value: UIDevice.current.systemVersion)
+                NavigationLink {
+                    CreditsView()
+                } label: {
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "text.book.closed", tint: .purple); Text(L("Credits & Licenses")).foregroundStyle(.primary) }
+                }
+            }
+            .themedCard()
+
             Section(L("App Data")) {
+                NavigationLink { BackupsView() } label: {
+                    ToolRow(icon: "clock.arrow.circlepath", tint: .purple, title: L("Backups"),
+                            detail: L("Snapshot and restore your settings"))
+                }
+                NavigationLink { SettingsTransfer() } label: {
+                    ToolRow(icon: "arrow.left.arrow.right", tint: .teal, title: L("Transfer settings"),
+                            detail: L("Import or export settings and presets"))
+                }
                 Button(role: .destructive) {
                     showResetOptions = true
                 } label: {
@@ -377,6 +361,20 @@ struct SettingsView: View {
 
     private var appearancePage: some View {
         List {
+            Section {
+                Picker(selection: $interfaceSize) {
+                    ForEach(AppInterfaceSize.allCases) { size in
+                        Text(size.title).tag(size)
+                    }
+                } label: {
+                    Label(L("App Size"), systemImage: "textformat.size")
+                }
+                .pickerStyle(.menu)
+            } footer: {
+                Text(L("Adjust text, icons, and spacing in Samae."))
+            }
+            .themedCard()
+
             Section {
                 VStack {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 85), spacing: 10)], spacing: 12) {

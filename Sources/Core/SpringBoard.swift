@@ -455,6 +455,9 @@ enum SBCatalog {
         SBTweak(key: "SupportsAquaDuck", domain: .globalPreferences, group: "Liquid Glass",
                 titleKey: "Liquid Glass visual providers (AquaDuck)",
                 detailKey: "UIKit's internal gate for the iOS 26 Liquid Glass (\u{201C}AquaDuck\u{201D}) visual providers. Turn off to force the non-glass fallback. Refresh SpringBoard after applying."),
+        SBTweak(key: "UIKitSupportsAquaDuck", prefKey: "SupportsAquaDuck", domain: .uiKit, group: "Liquid Glass",
+                titleKey: "Liquid Glass visual providers for UIKit apps",
+                detailKey: "Enables the iOS 26 Liquid Glass providers in the shared UIKit preferences."),
         // Demo Mode — Apple Store demo / display-unit flags. Dangerous: can
         // lock the Home Screen, block Control Center, delete web clips.
         SBTweak(key: "SBStoreDemoAppLock", domain: .globalPreferences, group: "Demo Mode",

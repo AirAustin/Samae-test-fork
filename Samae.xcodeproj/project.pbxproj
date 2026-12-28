@@ -160,7 +160,6 @@
 		C2B8D9D16DA5EC96CD5B6B34 /* ResolutionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BCAEAE2F4A31389213DF1B /* ResolutionStore.swift */; };
 		C3A45715A98432C1900F13BD /* AppCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCF2E695C61A5F2F42480FB6 /* AppCatalog.swift */; };
 		C52C9321CEDC4F420F237822 /* CloudGalleryManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C3E03B62EF4F3A54CEEBD8 /* CloudGalleryManager.swift */; };
-		C5C84CC5D225E89DA93B3939 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE27273F24EF1AFFE97CE704 /* UpdateChecker.swift */; };
 		C715DFCC40B937A8B2D81C3A /* sandbox_token.m in Sources */ = {isa = PBXBuildFile; fileRef = 8E39E817BCA3E5DB4DFD1BE3 /* sandbox_token.m */; };
 		C8B0BC1185183E1F78FBBA9C /* LiquidGlassTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BAE7AA1096FD704EEF9225 /* LiquidGlassTool.swift */; };
 		CB26484E2A25C861C65E7D06 /* VideoWallpaperStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E6A686629A966D9309C2F18 /* VideoWallpaperStore.swift */; };
@@ -434,7 +433,6 @@
 		AB9E07DF089B3469987E6671 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AC210267025059FA99ED05D5 /* TwitterGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TwitterGlass.swift; sourceTree = "<group>"; };
 		ADDEB108DB584DB0674ACAF8 /* LockScreenDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenDesign.swift; sourceTree = "<group>"; };
-		AE27273F24EF1AFFE97CE704 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 		B0A0443684F2D388BF94AF46 /* CAMLCompiler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CAMLCompiler.swift; sourceTree = "<group>"; };
 		B2D088A56E88A7F72380AB7F /* PlistStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlistStore.swift; sourceTree = "<group>"; };
 		B86161C2BA2DC699A3A67F00 /* utils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = utils.m; sourceTree = "<group>"; };
@@ -662,7 +660,6 @@
 				227F9C71365FC80975B23D43 /* TendiesCatalog.swift */,
 				F7E78EDDDA85B87DCDD673D1 /* TerminusAccess.swift */,
 				96D9ADEA21B6BAC8CBF178DD /* ToneStore.swift */,
-				AE27273F24EF1AFFE97CE704 /* UpdateChecker.swift */,
 				5E6A686629A966D9309C2F18 /* VideoWallpaperStore.swift */,
 				C5B494EA884A93A4B9F73562 /* WalletCard.swift */,
 				38F274101D446EB6CE52DF47 /* WebClipIndex.swift */,
@@ -1332,7 +1329,6 @@
 				6BFB30A0963EF0BEE53E2CFE /* ToolsView.swift in Sources */,
 				64922B5B0A2539CED7B9D865 /* TwitterGlass.swift in Sources */,
 				603D8517AB2CB22E265FB00E /* UIKitTool.swift in Sources */,
-				C5C84CC5D225E89DA93B3939 /* UpdateChecker.swift in Sources */,
 				585AAC19CE36BF36E4EF1191 /* VaultView.swift in Sources */,
 				05F0C99D830CB3C6F896D494 /* VideoEditorView.swift in Sources */,
 				ED18D0ADD41A84A2656DBBE1 /* VideoFrameExtractor.swift in Sources */,

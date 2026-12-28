@@ -181,18 +181,6 @@ enum UIKitCatalog {
         UIKitKey(key: "DisableControlSymbolAnimations",
                  title: "Disable control symbol animations",
                  detail: "Stops the symbol animations on buttons and controls in the selected app."),
-        UIKitKey(key: "SupportsAquaDuck",
-                 title: "Liquid Glass providers (AquaDuck)",
-                 detail: "Enables the iOS 26 Liquid Glass (AquaDuck) visual providers for the selected app."),
-        UIKitKey(key: "UIStatusBarShowBuildVersion",
-                 title: "Show build number in status bar",
-                 detail: "Shows the iOS build number in the status bar of the selected app."),
-        UIKitKey(key: "StatusBarHidesDate",
-                 title: "Hide date in status bar (iPad)",
-                 detail: "Hides the date in the iPad status bar for the selected app."),
-        UIKitKey(key: "StatusBarHidesAMPM",
-                 title: "Hide AM/PM in status bar (iPad)",
-                 detail: "Hides the AM/PM suffix in the iPad status bar for the selected app."),
     ]
 
     /// The shared UIKit preferences suite that global keys are written to.
@@ -208,8 +196,7 @@ enum UIKitCatalog {
         "BarUseDynamicType", "UIMotionEffectsEnabled",
         "NavigationBarBackButtonShowsContextMenu", "UIUseAugmentedPopGesture",
         "UIEnableParallaxEffects", "UIForceFluidParallaxEnabled",
-        "DisableControlSymbolAnimations", "SupportsAquaDuck",
-        "UIStatusBarShowBuildVersion", "StatusBarHidesDate", "StatusBarHidesAMPM",
+        "DisableControlSymbolAnimations",
         "UISolariumFloatingContentViewUnfocusedBorderOpacity",
         "UISolariumFloatingContentViewSpecularHighlightOpacity",
         "UISolariumFloatingContentViewEnableBackgroundFills",
@@ -233,6 +220,19 @@ enum UIKitCatalog {
     ]
     static var global: [UIKitKey] { keys.filter { globalKeyNames.contains($0.key) } }
     static var perApp: [UIKitKey] { keys.filter { !globalKeyNames.contains($0.key) } }
+
+    static func global(glassOnly: Bool) -> [UIKitKey] {
+        global.filter { key in
+            let isGlass = key.key.hasPrefix("UISolarium") || [
+                "UseFloatingTabBar", "IgnoreFloatingTabBarLinkCheck", "FloatingTabBarExtendBarHeight"
+            ].contains(key.key)
+            return isGlass == glassOnly
+        }
+    }
+
+    static func perApp(for bundleID: String) -> [UIKitKey] {
+        perApp.filter { bundleID != PlistDomain.preferences.rawValue || $0.key != "UseDesktopNavigationBar" }
+    }
 }
 
 /// Reads and writes a preference-domain plist for an arbitrary bundle ID via
@@ -382,7 +382,7 @@ final class UIKitDefaultsModel: ObservableObject {
         loadedDoubles = dv
     }
 
-    func apply() async {
+    func apply(glassOnly: Bool) async {
         guard !busy else { return }
         busy = true
         let bid = bundleID, en = enabled, base = loaded
@@ -425,8 +425,8 @@ final class UIKitDefaultsModel: ObservableObject {
                 return (set, remove)
             }
             do {
-                let g = buildChanges(UIKitCatalog.global)
-                let a = buildChanges(UIKitCatalog.perApp)
+                let g = buildChanges(UIKitCatalog.global(glassOnly: glassOnly))
+                let a = buildChanges(glassOnly ? [] : UIKitCatalog.perApp(for: bid))
                 var ok = true
                 if !g.set.isEmpty || !g.remove.isEmpty {
                     let r = try UIKitDefaultsStore.apply(bid: UIKitCatalog.globalDomain, set: g.set, remove: g.remove) {
@@ -459,6 +459,7 @@ final class UIKitDefaultsModel: ObservableObject {
 }
 
 struct UIKitTool: View {
+    var glassOnly = false
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = UIKitDefaultsModel()
     @State private var showPicker = false
@@ -476,10 +477,11 @@ struct UIKitTool: View {
     }
 
     var body: some View {
-        let globalHits = filtered(UIKitCatalog.global)
-        let appHits = filtered(UIKitCatalog.perApp)
+        let globalHits = filtered(UIKitCatalog.global(glassOnly: glassOnly))
+        let appHits = glassOnly ? [] : filtered(UIKitCatalog.perApp(for: model.bundleID))
+        let title = L(glassOnly ? "UIKit Glass" : "UIKit")
         List {
-            if term.isEmpty {
+            if term.isEmpty && !glassOnly {
                 Section {
                     SamaeTabHero(icon: "square.on.square.dashed", tint: .blue,
                                  title: L("UIKit"), detail: L("Customize interface options for all apps or one app."))
@@ -498,27 +500,29 @@ struct UIKitTool: View {
                 .themedCard()
             }
 
-            Section {
-                Button { showPicker = true } label: {
-                    SamaeAppRow(name: targetName, detail: L("Choose app")) {
-                        if model.bundleID.isEmpty {
-                            SamaeIconBadge(icon: "globe", tint: .blue, size: 46)
-                        } else {
-                            AppIconView(bundleID: model.bundleID, name: targetName, size: 46)
+            if !glassOnly {
+                Section {
+                    Button { showPicker = true } label: {
+                        SamaeAppRow(name: targetName, detail: L("Choose app")) {
+                            if model.bundleID.isEmpty {
+                                SamaeIconBadge(icon: "globe", tint: .blue, size: 46)
+                            } else {
+                                AppIconView(bundleID: model.bundleID, name: targetName, size: 46)
+                            }
+                        } accessory: {
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
-                    } accessory: {
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L("Choose app"))
+                } header: {
+                    Text(L("Apps"))
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint(L("Choose app"))
-            } header: {
-                Text(L("Apps"))
+                .themedCard()
+                .disabled(model.busy)
             }
-            .themedCard()
-            .disabled(model.busy)
 
             if globalHits.isEmpty && appHits.isEmpty {
                 ContentUnavailableView.search(text: term)
@@ -531,16 +535,19 @@ struct UIKitTool: View {
             }
         }
         .samaeSearch(text: $query, prompt: "Search UIKit options")
-        .navigationTitle(L("UIKit"))
+        .navigationTitle(title)
         .themedScreenBackground(themeID)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L("Apply")) { Task { await model.apply() } }
+                Button(L("Apply")) { Task { await model.apply(glassOnly: glassOnly) } }
                     .fontWeight(.semibold)
                     .disabled(model.busy)
             }
         }
-        .task { model.loadApps(); await model.reload() }
+        .task {
+            if !glassOnly { model.loadApps() }
+            await model.reload()
+        }
         .overlay { if model.busy { BusyOverlay(title: L("Applying\u{2026}"), log: []) } }
         .sheet(isPresented: $showPicker) {
             UIKitAppPicker(apps: model.apps, selectedID: model.bundleID) { bid in
@@ -549,7 +556,7 @@ struct UIKitTool: View {
                 Task { await model.reload() }
             }
         }
-        .alert(L("UIKit"), isPresented: Binding(
+        .alert(title, isPresented: Binding(
             get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }
         )) {
             Button(L("OK")) { model.alert = nil }
