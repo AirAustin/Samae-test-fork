@@ -164,16 +164,26 @@ final class AppModel: ObservableObject {
             SamaeLog.shared.append("[access] no carrier folder yet; choose one under On My iPhone")
         }
         // MobileGestalt token: latest Splork (legacy Caches symlink on <= 27.2,
-        // LiveContainer-protected App Group race on 27.3+). Tokens die with
-        // the process, so this runs on every launch and after a Terminus fallback.
-        let mcmToken = await Task.detached(priority: .userInitiated) {
-            MCMExploit.acquireAutoToken()
-        }.value
-        SamaeLog.shared.append("[access] MobileGestalt: \(MCMExploit.statusDetail)")
-        if mcmToken {
-            SamaeLog.shared.append("[access] MobileGestalt token active for \(MCMExploit.defaultTarget)")
-        }
+        // LiveContainer-protected App Group race on 27.3+). Tokens die with the
+        // process, so this runs on every launch and after a Terminus fallback.
+        // The 27.3+ race can take seconds and is not needed for launch or plain
+        // file access, so warm it after the UI is up instead of blocking startup.
+        SamaeLog.shared.append("[access] Splork token warm-up queued in the background")
+        prewarmSplorkToken()
         needsCarrier = carrierPath == nil && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
+    }
+
+    /// Starts the Splork/MobileGestalt token race after launch. MobileGestalt
+    /// reads still acquire on demand; this only makes the token ready sooner.
+    private func prewarmSplorkToken() {
+        Task.detached(priority: .background) {
+            try? await Task.sleep(nanoseconds: 750_000_000)
+            let acquired = MCMExploit.acquireAutoToken()
+            SamaeLog.shared.append("[access] MobileGestalt: \(MCMExploit.statusDetail)")
+            if acquired {
+                SamaeLog.shared.append("[access] MobileGestalt token active for \(MCMExploit.defaultTarget)")
+            }
+        }
     }
 
     private func reportSigningMismatchIfNeeded() {

@@ -59,6 +59,7 @@ targets:
           - $(SRCROOT)/Sources/Access/terminus/kpf
           - $(SRCROOT)/Sources/Access/terminus/third_party/libgrabkernel2/include
           - $(SRCROOT)/Sources/Access/terminus/third_party/partial/include
+          - $(SRCROOT)/Sources/Access/RemoteCall
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
           - -lcompression

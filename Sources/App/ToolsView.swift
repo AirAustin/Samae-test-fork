@@ -37,7 +37,7 @@ struct ToolsView: View {
     // MARK: Catalog
 
     private var groups: [ToolGroup] {
-        [
+        var all: [ToolGroup] = [
             ToolGroup(title: "Display & Interface", tools: [
                 ToolDef(icon: "rectangle.ratio.3.to.4", tint: .indigo,
                         title: L("Change Resolution"), detail: L("Set a custom render resolution"),
@@ -107,6 +107,32 @@ struct ToolsView: View {
             ]),
             ToolGroup(title: "Utilities", tools: []),
         ]
+        if model.isTerminusMode {
+            let terminusGroups = [
+                ToolGroup(title: "SpringBoard Tweaks", tools: [
+                    ToolDef(icon: "rectangle.bottomthird.inset.filled", tint: .blue,
+                            title: L("5 App Dock"), detail: L("Put five icons in the Dock"),
+                            destination: AnyView(SpringBoardTweakTool(kind: .fiveAppDock))),
+                    ToolDef(icon: "eye.slash", tint: .pink,
+                            title: L("Hide Labels"), detail: L("Hide the labels under Home Screen icons"),
+                            destination: AnyView(SpringBoardTweakTool(kind: .hideLabels))),
+                ]),
+                ToolGroup(title: "App Tweaks", tools: [
+                    ToolDef(icon: "app.badge.checkmark", tint: .green,
+                            title: L("3 App Bypass"), detail: L("Remove the free-profile 3 app limit marker"),
+                            destination: AnyView(ThreeAppBypassTool())),
+                    ToolDef(icon: "textformat", tint: .purple,
+                            title: L("Font Overwrite"), detail: L("Replace the system font with an imported font"),
+                            destination: AnyView(FontOverwriteTool())),
+                ]),
+            ]
+            if let index = all.firstIndex(where: { $0.title == "System Tweaks" }) {
+                all.insert(contentsOf: terminusGroups, at: index)
+            } else {
+                all.append(contentsOf: terminusGroups)
+            }
+        }
+        return all
     }
 
     private func matches(_ fields: String...) -> Bool {
