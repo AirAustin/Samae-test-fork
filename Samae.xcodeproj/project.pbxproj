@@ -114,6 +114,7 @@
 		7E5E68EEAFCEC00CEFBBFD85 /* LockScreenTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79958A1FEF5C44BBBC9960EE /* LockScreenTool.swift */; };
 		7E9034915207BD5E8D3699CD /* kernel_layout.c in Sources */ = {isa = PBXBuildFile; fileRef = 71CBD3CE6E47ED00D26A5093 /* kernel_layout.c */; };
 		7F4606777E50E5A18C7E2426 /* ControlCenterTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30EAA943F6294C48A9AF0354 /* ControlCenterTool.swift */; };
+		7FA18995A545C2AED600AF84 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 2D0923F75E896EE5658CE00E /* README.md */; };
 		7FD07418BFE358724092744F /* SystemActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC876EC0DE2F58385BD8E38 /* SystemActionsView.swift */; };
 		805D93BA568D37BBF906E250 /* SoftwareUpdateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD9D892D8A10318B0793B79 /* SoftwareUpdateCatalog.swift */; };
 		825BD7D0B9DFE0973B6748ED /* rc_compat.m in Sources */ = {isa = PBXBuildFile; fileRef = C9B7938614B96803323A6D92 /* rc_compat.m */; };
@@ -310,6 +311,7 @@
 		2C76A17F717D98AA1E5B70F4 /* CarPlayWallpaperStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayWallpaperStore.swift; sourceTree = "<group>"; };
 		2CAC0ACC21437505ACAADC2D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		2CD9F668B1CA41BE67AD39F1 /* AnimatedPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedPreviewView.swift; sourceTree = "<group>"; };
+		2D0923F75E896EE5658CE00E /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		2E20C07320562475727C49A3 /* kpf.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kpf.c; sourceTree = "<group>"; };
 		2E224F42FBE8611A148E3CEB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2EB4ABBD6C83A7F1335B8241 /* SubjectCutoutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectCutoutService.swift; sourceTree = "<group>"; };
@@ -592,6 +594,7 @@
 				369BC10EB9628EBFE0A9000D /* demo_target.m */,
 				AE27B9E6537E6EC011A112C4 /* rc_compat.h */,
 				C9B7938614B96803323A6D92 /* rc_compat.m */,
+				2D0923F75E896EE5658CE00E /* README.md */,
 				670EBDB0B57C61FB6369D4B4 /* remote_actions.h */,
 				820F2F78F5180BB2EDF030A7 /* remotecall.h */,
 				10176B76A6352B4654CC307F /* remotecall.m */,
@@ -1216,6 +1219,7 @@
 				2F11A43CEF2F9A0EDE58F96C /* PosterSeed.bundle in Resources */,
 				0EB586F559C79013A63E6995 /* PresetGallery.bundle in Resources */,
 				5E021C8BCB515A5A833004C4 /* README.md in Resources */,
+				7FA18995A545C2AED600AF84 /* README.md in Resources */,
 				02186FAB0A475D6B7890B8A2 /* VideoCAML in Resources */,
 				875A81E5358F6EA27B69E1B7 /* changelog.json in Resources */,
 				71E83193811026A5A34B9E5F /* read_h12_template.hwx in Resources */,
