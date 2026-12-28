@@ -16,9 +16,14 @@ enum Hotd0gError: LocalizedError {
     case xpc(String)
     case access(String)
     case io(String)
+    case storageClass(String, needsCarrier: Bool)
 
     var errorDescription: String? {
         switch self {
+        case .storageClass(let s, let needsCarrier):
+            let message = L("Could not obtain access: ") + s
+            guard needsCarrier else { return message }
+            return message + "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
         case .xpc(let s): return L("Could not reach the helper service: ") + s
         case .access(let s):
             let message = L("Could not obtain access: ") + s
@@ -318,6 +323,16 @@ enum Hotd0g {
     static func grant(_ path: String) throws {
         try ensureTerminus(for: path, writable: true)
         if isUnsandboxed { return }
+        if needsStorageClassGrant(path) {
+            do {
+                try grantStorageClassPath(path)
+            } catch {
+                // Reads still work through the broad token.
+                SamaeLog.shared.append("[access] storage-class grant failed for "
+                    + path + ": " + error.localizedDescription)
+            }
+            return
+        }
         if hasTokenCoverage(for: path) { return }
         // Paths this process can already write (its own container, the app
         // group) need no escape — skip the XPC dance for them.
@@ -330,6 +345,91 @@ enum Hotd0g {
         try withTransportLock { try check(dict(hd_grant_path(path))) }
     }
 
+
+    // MARK: - Storage-class paths (WebClips)
+
+    /// Sandbox storage-class directories. Terminus tokens cover them by
+    /// prefix but writes still fail with EPERM, so these go through the
+    /// helper service. See docs/webclips-storage-class.md.
+    private static let storageClassRoots = ["/private/var/mobile/Library/WebClips"]
+    private static var storageClassGranted: Set<String> = []
+    private static var storageClassRefused: [String: (at: Date, error: Error)] = [:]
+    private static let storageClassLock = NSLock()
+
+    /// Settings shows the folder picker on Terminus when this is set.
+    private(set) static var storageClassNeedsCarrier = false
+
+    static func isStorageClassPath(_ path: String) -> Bool {
+        let target = normalizePath(path)
+        return storageClassRoots.contains { target == $0 || target.hasPrefix($0 + "/") }
+    }
+
+    private static func needsStorageClassGrant(_ path: String) -> Bool {
+        guard isStorageClassPath(path), !isUnsandboxed else { return false }
+        #if !WIDGET_EXTENSION
+        return TerminusAccess.isActive
+        #else
+        return false
+        #endif
+    }
+
+    /// `path`, or its nearest existing ancestor inside the root.
+    private static func storageClassGrantTarget(_ path: String) -> String {
+        var target = normalizePath(path)
+        while !storageClassRoots.contains(target),
+              access(target, F_OK) != 0 {
+            let parent = (target as NSString).deletingLastPathComponent
+            if parent == target || parent.isEmpty || !isStorageClassPath(parent) { break }
+            target = parent
+        }
+        return target
+    }
+
+    /// Helper-service grant for a storage-class path, once per path.
+    /// `force` asks again after a denied syscall; a refusal is kept for 20 s.
+    @discardableResult
+    static func grantStorageClassPath(_ path: String, force: Bool = false) throws -> String {
+        if isUnsandboxed { return "unsandboxed" }
+        let target = storageClassGrantTarget(path)
+        storageClassLock.lock()
+        let known = storageClassGranted.contains(target)
+        let refused = storageClassRefused[target]
+        storageClassLock.unlock()
+        if known && !force { return "already granted" }
+        if let refused, Date().timeIntervalSince(refused.at) < 20 {
+            throw refused.error
+        }
+
+        let hasCarrier = discoverCarrierForHelperGrant()
+        let result = withTransportLock { dict(hd_grant_path(target)) }
+        if result["ok"] as? Bool != true {
+            let stage = result["stage"] as? String ?? "?"
+            let detail = result["detail"] as? String ?? "unknown"
+            let error = Hotd0gError.storageClass(stage + ": " + detail, needsCarrier: !hasCarrier)
+            storageClassLock.lock()
+            storageClassNeedsCarrier = !hasCarrier
+            storageClassRefused[target] = (Date(), error)
+            storageClassLock.unlock()
+            throw error
+        }
+        storageClassLock.lock()
+        storageClassNeedsCarrier = false
+        storageClassRefused[target] = nil
+        storageClassGranted.insert(target)
+        storageClassLock.unlock()
+        let tokenClass = result["tokenClass"] as? String ?? "?"
+        return "helper service, token " + tokenClass + (hasCarrier ? "" : ", no carrier")
+    }
+
+    private static func prepareStorageClass(for path: String) {
+        guard needsStorageClassGrant(path) else { return }
+        do {
+            try grantStorageClassPath((path as NSString).deletingLastPathComponent)
+        } catch {
+            SamaeLog.shared.append("[access] storage-class grant failed for "
+                + path + ": " + error.localizedDescription)
+        }
+    }
 
     // MARK: - Carrier (blobswap route)
 
@@ -388,6 +488,10 @@ enum Hotd0g {
                                             relativeTo: nil)
         UserDefaults.standard.set(bookmark, forKey: carrierDefaultsKey)
         hd_set_carrier(bookmark)
+        storageClassLock.lock()
+        storageClassNeedsCarrier = false
+        storageClassRefused.removeAll()
+        storageClassLock.unlock()
         guard carrierHasFpid else {
             hd_set_carrier(nil)
             UserDefaults.standard.removeObject(forKey: carrierDefaultsKey)
@@ -414,6 +518,19 @@ enum Hotd0g {
         #if !WIDGET_EXTENSION
         if TerminusAccess.shouldUseTerminus, TerminusAccess.ensureAccess() { return true }
         #endif
+        return discoverCarrierLocked()
+    }
+
+    /// Carrier discovery without the Terminus and broad-token shortcuts.
+    @discardableResult
+    static func discoverCarrierForHelperGrant() -> Bool {
+        carrierLock.lock()
+        defer { carrierLock.unlock() }
+        return discoverCarrierLocked()
+    }
+
+    /// Caller holds `carrierLock`.
+    private static func discoverCarrierLocked() -> Bool {
         if carrierHasFpid { return true }
         if restoreCarrier() != nil, carrierHasFpid { return true }
         if carrierAutoTried { return carrierHasFpid }
@@ -461,6 +578,7 @@ enum Hotd0g {
     /// covers the path, reads directly with a syscall instead of going over XPC.
     static func readOptional(_ path: String) throws -> Data? {
         try ensureTerminus(for: path)
+        prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
         if TerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, R_OK) != 0, access(path, F_OK) != 0 {
@@ -501,6 +619,7 @@ enum Hotd0g {
     /// When a consumed token covers the path, writes directly with a syscall.
     static func write(_ path: String, _ data: Data) throws {
         try ensureTerminus(for: path, writable: true)
+        prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
         if TerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, W_OK) != 0, access(path, F_OK) != 0 {
