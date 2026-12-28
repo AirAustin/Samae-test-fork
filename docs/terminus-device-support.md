@@ -1,40 +1,40 @@
 # Terminus device support
 
-Samae vendors the Terminus engine from
-[`Terminus-main-3`](https://github.com/Mikasa-san/Terminus) (the local
-`Terminus-main-3` snapshot). This version derives target addresses from the
-exact kernelcache and selects a carrier from the live ANE architecture. It does
-**not** use a static runtime device-profile table.
+Terminus has one kernel backend, in `Sources/Access/Terminus`. It uses a
+profile-driven F2/ANE kernel read/write stack and no longer includes the old
+KPF/libgrabkernel engine or a duplicate SpringBoard demo.
 
-Unknown or ambiguous kernel/ANE layouts fail before the first ANE model load.
+## Signed offset profiles
 
-## Hardware-validated device/build pairs
+- Terminus downloads an Ed25519-signed profile for the exact `hw.machine` and
+  build (`<machine>-<build>.signed.v4.json`) from the upstream profile service.
+- The profile is verified with the embedded public key and cached under
+  `Library/Caches/offsets_profiles`. Unsigned, invalid, or mismatched profiles
+  are rejected and never overwrite a valid cache.
+- There is no bundled or hardcoded offset table. A machine/build pair works
+  when the upstream service publishes a signed profile for it, so support
+  tracks the published profiles rather than a fixed list in Samae.
+- The first run for a new machine/build needs network access to fetch the
+  profile. Later runs use the verified cache.
 
-The upstream Terminus source records these pairs as having completed separate
-hardware validation:
+## What is included
 
-| Device | iOS version | Build |
-| --- | --- | --- |
-| iPad mini (A17 Pro, `iPad16,1`) | 27.2.1 | `24B156` |
-| iPhone 11 (`iPhone12,1`) | 27.2.1 | `24B156` |
-| iPhone 11 Pro (`iPhone12,3`) | 27.2.1 | `24B156` |
-| iPhone 11 Pro Max (`iPhone12,5`) | 27.2.1 | `24B156` |
-| iPhone SE (2nd generation, `iPhone12,8`) | 27.0.1 | `24A446` |
-| iPhone SE (2nd generation, `iPhone12,8`) | 27.2.1 | `24B156` |
-| iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
-| iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
-
-Runtime discovery can accept other exact layouts that satisfy its checks, but
-these are the pairs with dedicated hardware validation recorded upstream.
+- The F2 ANE kernel read/write stack, its Terminus runtime, and the
+  signed-profile loader.
+- All 30 `.hwx` templates in `Sources/Access/Terminus/Templates`.
+- A task-ROP RemoteCall layer, the SpringBoard runtime actions used by the
+  Terminus-only tools, and the APFS ownership and VM-map file-write helpers.
+- The upstream-derived kernel files are AGPL-3.0-only and are marked with
+  SPDX headers. See the credits in the repository README.
 
 ## Samae integration
 
-- Samae keeps its KPF patchfinder helper for the process/sandbox offsets used by
-  `sandbox_token.m`; target selection itself is now handled by Terminus.
-- Samae's sandbox-token issuance remains intact, using the zero-only write and
-  the active Terminus carrier.
-- The Terminus carrier templates are bundled as app resources, matching the new
-  upstream layout.
+- `TerminusAccess` fetches and verifies the profile before starting the kernel
+  session, then issues the same `/` and `/private/var` sandbox tokens Samae
+  already used. Token caching and the per-boot attempt guard are unchanged.
+- The Terminus-only tool groups are shown only while Terminus access is actually
+  active. They disappear after a Terminus failure or hotd0g/Splork fallback.
+- SpringBoard runtime actions open a short Terminus kernel + RemoteCall session
+  per action. Font Overwrite uses the current vm_map_entry layout; 3 App
+  Bypass uses the APFS fsnode ownership helper.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
-- KASLR slide recovery, kernelcache download/caching, and per-boot attempt
-  protection are still handled by Terminus and the existing bridge.

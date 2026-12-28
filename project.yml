@@ -35,11 +35,11 @@ targets:
           - Widgets/**
           - Resources/VideoCAML
           - Resources/VideoCAML/**
-          - Access/terminus/resources/**
+          - Access/Terminus/Templates/**
           - "**/README.md"
       - path: Sources/Resources/VideoCAML
         type: folder
-      - path: Sources/Access/terminus/resources
+      - path: Sources/Access/Terminus/Templates
         buildPhase: resources
     settings:
       base:
@@ -55,14 +55,12 @@ targets:
         CODE_SIGN_IDENTITY: ""
         GENERATE_INFOPLIST_FILE: NO
         HEADER_SEARCH_PATHS:
-          - $(SRCROOT)/Sources/Access/terminus/krw
-          - $(SRCROOT)/Sources/Access/terminus/kaslr
-          - $(SRCROOT)/Sources/Access/terminus/kpf
-          - $(SRCROOT)/Sources/Access/terminus/third_party/libgrabkernel2/include
-          - $(SRCROOT)/Sources/Access/terminus/third_party/partial/include
-          - $(SRCROOT)/Sources/Access/RemoteCall
+          - $(SRCROOT)/Sources/Access/Terminus
+          - $(SRCROOT)/Sources/Access/Terminus/Runtime
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
+          - -framework
+          - IOKit
           - -lcompression
           - -lz
 

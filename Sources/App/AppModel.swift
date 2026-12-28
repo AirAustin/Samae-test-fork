@@ -94,6 +94,11 @@ final class AppModel: ObservableObject {
     /// The effective route. This flips to false after Terminus fails, so the
     /// Settings screen offers the hotd0g fallback instead of another dead end.
     var isTerminusMode: Bool { TerminusAccess.shouldUseTerminus }
+    /// Terminus-only tools are shown only while Terminus access is actually
+    /// active, not merely because the device is on a Terminus-capable build.
+    var isTerminusUser: Bool {
+        isTerminusMode && (terminusActive || TerminusAccess.isActive)
+    }
     /// Whether file access actually works now — Terminus, a carrier, an
     /// imported token, or an unsandboxed build all count. A failed Terminus run
     /// uses the same hotd0g/carrier readiness checks as the other versions.

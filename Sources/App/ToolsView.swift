@@ -107,7 +107,7 @@ struct ToolsView: View {
             ]),
             ToolGroup(title: "Utilities", tools: []),
         ]
-        if model.isTerminusMode {
+        if model.isTerminusUser {
             let terminusGroups = [
                 ToolGroup(title: "SpringBoard Tweaks", tools: [
                     ToolDef(icon: "rectangle.bottomthird.inset.filled", tint: .blue,
@@ -116,6 +116,9 @@ struct ToolsView: View {
                     ToolDef(icon: "eye.slash", tint: .pink,
                             title: L("Hide Labels"), detail: L("Hide the labels under Home Screen icons"),
                             destination: AnyView(SpringBoardTweakTool(kind: .hideLabels))),
+                    ToolDef(icon: "wrench.and.screwdriver.fill", tint: .indigo,
+                            title: L("Terminus Remote Tweaks"), detail: L("Clock format, grid, rotation and HUD"),
+                            destination: AnyView(TerminusRemoteTweaksTool())),
                 ]),
                 ToolGroup(title: "App Tweaks", tools: [
                     ToolDef(icon: "app.badge.checkmark", tint: .green,
@@ -124,6 +127,9 @@ struct ToolsView: View {
                     ToolDef(icon: "textformat", tint: .purple,
                             title: L("Font Overwrite"), detail: L("Replace the system font with an imported font"),
                             destination: AnyView(FontOverwriteTool())),
+                    ToolDef(icon: "square.stack.3d.up.fill", tint: .indigo,
+                            title: L("SnowBoard Lite"), detail: L("Import SnowBoard .theme icons and options"),
+                            destination: AnyView(SnowBoardThemeTool())),
                 ]),
             ]
             if let index = all.firstIndex(where: { $0.title == "System Tweaks" }) {
