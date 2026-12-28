@@ -10,7 +10,6 @@ import Foundation
 import UIKit
 import CoreGraphics
 import ImageIO
-import UniformTypeIdentifiers
 
 // MARK: - Model
 
@@ -35,7 +34,7 @@ struct LaunchImageSlot: Identifiable, Hashable {
 }
 
 enum LaunchImagesError: LocalizedError {
-    case noImages, encodeFailed, tooLarge, notFound
+    case noImages, encodeFailed, tooLarge, notFound, unsupportedFormat, verificationFailed
 
     var errorDescription: String? {
         switch self {
@@ -43,6 +42,8 @@ enum LaunchImagesError: LocalizedError {
         case .encodeFailed: return L("This image could not be used. Choose another image.")
         case .tooLarge:     return L("The image is too large to replace this launch snapshot.")
         case .notFound:     return L("That launch snapshot no longer exists.")
+        case .unsupportedFormat: return L("This device cannot encode the original snapshot format.")
+        case .verificationFailed: return L("The replacement could not be verified. The original backup is available.")
         }
     }
 }
@@ -247,11 +248,20 @@ enum LaunchImagesStore {
     }
 
     /// Decodes only the visible row's preview, outside the main actor.
-    static func previewImage(for slot: LaunchImageSlot) -> UIImage? {
+    static func previewImage(for slot: LaunchImageSlot, maximumSize: Int = 280) -> UIImage? {
         guard !Task.isCancelled, let bytes = try? readSnapshot(slot) else { return nil }
+        if let source = CGImageSourceCreateWithData(bytes as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+           let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+               kCGImageSourceCreateThumbnailFromImageAlways: true,
+               kCGImageSourceCreateThumbnailWithTransform: true,
+               kCGImageSourceThumbnailMaxPixelSize: maximumSize,
+               kCGImageSourceShouldCacheImmediately: true
+           ] as CFDictionary) {
+            return UIImage(cgImage: thumbnail)
+        }
         if isAppleSnapshot(bytes) {
             guard let image = try? SnapshotATX.image(bytes) else { return nil }
-            let ratio = min(1, 280.0 / Double(max(image.width, image.height)))
+            let ratio = min(1, Double(maximumSize) / Double(max(image.width, image.height)))
             let width = max(1, Int(Double(image.width) * ratio))
             let height = max(1, Int(Double(image.height) * ratio))
             guard let colorSpace = image.colorSpace,
@@ -262,13 +272,7 @@ enum LaunchImagesStore {
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             return context.makeImage().map { UIImage(cgImage: $0) }
         }
-        guard let source = CGImageSourceCreateWithData(bytes as CFData, nil),
-              let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 280,
-              ] as CFDictionary) else { return nil }
-        return UIImage(cgImage: thumbnail)
+        return nil
     }
 
     private static func readSnapshot(_ slot: LaunchImageSlot) throws -> Data {
@@ -276,26 +280,34 @@ enum LaunchImagesStore {
         let url = URL(fileURLWithPath: slot.path)
         guard lstat(slot.path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG,
               info.st_size > 0, info.st_size <= maxImageBytes,
-              url.resolvingSymlinksInPath().path == (slot.path.hasPrefix("/var/") ? "/private" + slot.path : slot.path)
+              normalizedVarPath(url.resolvingSymlinksInPath().path) == normalizedVarPath(url.path)
         else { throw LaunchImagesError.notFound }
         return try Data(contentsOf: url, options: .mappedIfSafe)
     }
 
+    private static func normalizedVarPath(_ path: String) -> String {
+        // Foundation may return /var even when the scan used /private/var.
+        path == "/private/var" || path.hasPrefix("/private/var/") ? String(path.dropFirst(8)) : path
+    }
+
     // MARK: - Apply / Restore
 
-    /// Replaces `slot` with `photo`, re-encoded to the original's exact pixel
-    /// size as PNG (iOS re-decodes it in place of the AAPL/KTX original). Keeps a
-    /// one-time backup of the original under Samae's app support.
+    /// Preserves the original snapshot format and dimensions, including when a
+    /// previous build left PNG data in a snapshot with a saved AAPL original.
     static func apply(_ photo: Data, to slot: LaunchImageSlot, in app: LaunchImageApp) throws {
         SamaeLog.shared.append("[launch] store.apply \(app.bundleID) \(slot.fileName) \(slot.width)x\(slot.height)")
         let original = try readSnapshot(slot)
         let (width, height) = try dimensions(original)
         guard (width, height) == (slot.width, slot.height) else { throw LaunchImagesError.notFound }
-        let encoded = try render(photo, width: slot.width, height: slot.height)
+        let backup = backupURL(for: slot, bundleID: app.bundleID)
+        let formatSource = (try? Data(contentsOf: backup, options: .mappedIfSafe)) ?? original
+        let type = try imageType(formatSource)
+        let encoded = try render(photo, width: width, height: height, type: type)
         SamaeLog.shared.append("[launch] rendered \(encoded.count) bytes (limit \(maxImageBytes))")
         guard encoded.count <= maxImageBytes else { throw LaunchImagesError.tooLarge }
         try backupIfNeeded(original, slot: slot, bundleID: app.bundleID)
         try Hotd0g.write(slot.path, encoded)
+        guard try readSnapshot(slot) == encoded else { throw LaunchImagesError.verificationFailed }
         SamaeLog.shared.append("[launch] wrote \(encoded.count) bytes to \(slot.path)")
     }
 
@@ -378,9 +390,22 @@ enum LaunchImagesStore {
         return (width, height)
     }
 
+    private static func imageType(_ data: Data) throws -> String {
+        if isAppleSnapshot(data) { return "com.apple.atx" }
+        if data.starts(with: [0xAB, 0x4B, 0x54, 0x58, 0x20, 0x31, 0x31, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A]) {
+            return "org.khronos.ktx"
+        }
+        if data.starts(with: [0xAB, 0x4B, 0x54, 0x58, 0x20, 0x32, 0x30, 0xBB, 0x0D, 0x0A, 0x1A, 0x0A]) {
+            return "org.khronos.ktx2"
+        }
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(source) else { throw LaunchImagesError.unsupportedFormat }
+        return type as String
+    }
+
     /// Aspect-fills `photo` into `width`×`height` on a black background and
-    /// returns PNG bytes.
-    private static func render(_ photo: Data, width: Int, height: Int) throws -> Data {
+    /// encodes it in the requested snapshot format.
+    private static func render(_ photo: Data, width: Int, height: Int, type: String) throws -> Data {
         guard width > 0, height > 0, width <= 4096, height <= 4096,
               let source = CGImageSourceCreateWithData(photo as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
@@ -389,8 +414,9 @@ enum LaunchImagesStore {
                   kCGImageSourceThumbnailMaxPixelSize: max(width, height),
                   kCGImageSourceShouldCacheImmediately: true
               ] as CFDictionary),
+              let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      bytesPerRow: width * 4, space: space,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
             throw LaunchImagesError.encodeFailed
         }
@@ -402,11 +428,15 @@ enum LaunchImagesStore {
         context.draw(image, in: CGRect(x: (CGFloat(width) - w) / 2, y: (CGFloat(height) - h) / 2, width: w, height: h))
         guard let result = context.makeImage() else { throw LaunchImagesError.encodeFailed }
         let out = NSMutableData()
-        guard let dest = CGImageDestinationCreateWithData(out, UTType.png.identifier as CFString, 1, nil) else {
-            throw LaunchImagesError.encodeFailed
+        guard let dest = CGImageDestinationCreateWithData(out, type as CFString, 1, nil) else {
+            throw LaunchImagesError.unsupportedFormat
         }
         CGImageDestinationAddImage(dest, result, nil)
         guard CGImageDestinationFinalize(dest) else { throw LaunchImagesError.encodeFailed }
-        return out as Data
+        let encoded = out as Data
+        guard try imageType(encoded) == type, try dimensions(encoded) == (width, height) else {
+            throw LaunchImagesError.encodeFailed
+        }
+        return encoded
     }
 }

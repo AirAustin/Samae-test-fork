@@ -17,6 +17,7 @@ struct LaunchImagesView: View {
     @State private var checked = 0
     @State private var total = 0
     @State private var scanID = UUID()
+    @State private var coverVersion = UUID()
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -99,13 +100,21 @@ struct LaunchImagesView: View {
             Section(title) {
                 ForEach(matches) { match in
                     NavigationLink {
-                        LaunchImagesDetailView(app: match.app, slots: match.slots)
+                        LaunchImagesDetailView(app: match.app, slots: match.slots) {
+                            coverVersion = UUID()
+                        }
                     } label: {
                         SamaeAppRow(name: match.app.name, bundleID: match.app.bundleID) {
-                            Text(String(format: L("%d snapshots"), match.slots.count))
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
+                            VStack(spacing: 4) {
+                                if let slot = match.slots.first(where: \.canReplace) ?? match.slots.first {
+                                    LaunchSnapshotThumbnail(slot: slot)
+                                        .id(coverVersion)
+                                }
+                                Text(String(format: L("%d snapshots"), match.slots.count))
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
                         }
                     }
                 }
@@ -143,7 +152,9 @@ struct LaunchImagesView: View {
         }
         guard !Task.isCancelled else { return }
         switch result {
-        case .success(let value): scanResult = value
+        case .success(let value):
+            scanResult = value
+            coverVersion = UUID()
         case .failure(let error): scanError = error.localizedDescription
         }
     }
@@ -158,15 +169,16 @@ struct LaunchImagesDetailView: View {
     @State private var thumbnailVersion = UUID()
     @State private var loading = false
     @State private var loadError: String?
-    @State private var pickerItem: PhotosPickerItem?
     @State private var busySlot: String?
     @State private var toast: String?
     @State private var selectedSlot: LaunchImageSlot?
-    @State private var showPhotoPicker = false
     @State private var confirmDeleteAll = false
 
-    init(app: LaunchImageApp, slots: [LaunchImageSlot]) {
+    let onSnapshotsChanged: () -> Void
+
+    init(app: LaunchImageApp, slots: [LaunchImageSlot], onSnapshotsChanged: @escaping () -> Void) {
         self.app = app
+        self.onSnapshotsChanged = onSnapshotsChanged
         _slots = State(initialValue: slots)
     }
 
@@ -193,7 +205,7 @@ struct LaunchImagesDetailView: View {
                 } header: {
                     Text(L("Snapshots"))
                 } footer: {
-                    Text(L("Tap a snapshot to replace it with a photo. Swipe left on a snapshot to delete or restore it. The original is kept."))
+                    Text(L("Tap a snapshot to preview it or choose a replacement. Swipe left to delete or restore it."))
                 }
 
                 Section {
@@ -224,10 +236,10 @@ struct LaunchImagesDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .refreshable { await reload() }
-        .photosPicker(isPresented: $showPhotoPicker, selection: $pickerItem, matching: .images)
-        .onChange(of: pickerItem) { _, item in
-            guard let item, let slot = selectedSlot else { return }
-            Task { await apply(item: item, to: slot) }
+        .sheet(item: $selectedSlot) { slot in
+            LaunchSnapshotPreview(slot: slot) { photo in
+                try await replace(photo, in: slot)
+            }
         }
         .alert(L("Delete all snapshots"), isPresented: $confirmDeleteAll) {
             Button(L("Cancel"), role: .cancel) { }
@@ -250,7 +262,6 @@ struct LaunchImagesDetailView: View {
     @ViewBuilder private func slotRow(_ slot: LaunchImageSlot) -> some View {
         Button {
             selectedSlot = slot
-            showPhotoPicker = true
         } label: {
             HStack(spacing: 12) {
                 LaunchSnapshotThumbnail(slot: slot)
@@ -278,8 +289,8 @@ struct LaunchImagesDetailView: View {
                 Spacer(minLength: 0)
                 if busySlot == slot.id {
                     ProgressView()
-                } else if slot.canReplace {
-                    Image(systemName: "photo.on.rectangle")
+                } else {
+                    Image(systemName: "chevron.forward")
                         .foregroundStyle(.tint)
                         .accessibilityHidden(true)
                 }
@@ -288,7 +299,7 @@ struct LaunchImagesDetailView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(busySlot != nil || !slot.canReplace)
+        .disabled(busySlot != nil)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) {
                 Task { await deleteSnapshot(slot) }
@@ -318,28 +329,15 @@ struct LaunchImagesDetailView: View {
         }
     }
 
-    private func apply(item: PhotosPickerItem, to slot: LaunchImageSlot) async {
-        pickerItem = nil
-        selectedSlot = nil
-        showPhotoPicker = false
+    private func replace(_ photo: Data, in slot: LaunchImageSlot) async throws {
         busySlot = slot.id
         defer { busySlot = nil }
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                SamaeLog.shared.append("[launch] picker returned no usable image data")
-                showToast(L("Could not read that photo."))
-                return
-            }
-            SamaeLog.shared.append("[launch] picked \(data.count) bytes → \(slot.fileName) \(slot.width)x\(slot.height)")
-            try await Task.detached(priority: .userInitiated) {
-                try LaunchImagesStore.apply(data, to: slot, in: app)
-            }.value
-            showToast(L("Replaced."))
-            await reload()
-        } catch {
-            SamaeLog.shared.append("[launch] apply error: \(error.localizedDescription)")
-            showToast(error.localizedDescription)
-        }
+        let app = app
+        try await Task.detached(priority: .userInitiated) {
+            try LaunchImagesStore.apply(photo, to: slot, in: app)
+        }.value
+        await reload()
+        onSnapshotsChanged()
     }
 
     private func deleteSnapshot(_ slot: LaunchImageSlot) async {
@@ -351,6 +349,7 @@ struct LaunchImagesDetailView: View {
             }.value
             showToast(L("Deleted."))
             await reload()
+            onSnapshotsChanged()
         } catch {
             showToast(error.localizedDescription)
         }
@@ -366,6 +365,7 @@ struct LaunchImagesDetailView: View {
             }.value
             showToast(String(format: L("Deleted %d snapshots."), n))
             await reload()
+            onSnapshotsChanged()
         } catch {
             showToast(error.localizedDescription)
         }
@@ -380,6 +380,7 @@ struct LaunchImagesDetailView: View {
             }.value
             showToast(L("Restored."))
             await reload()
+            onSnapshotsChanged()
         } catch {
             showToast(error.localizedDescription)
         }
@@ -398,11 +399,115 @@ struct LaunchImagesDetailView: View {
     }
 }
 
+private struct LaunchSnapshotPreview: View {
+    let slot: LaunchImageSlot
+    let replace: (Data) async throws -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var image: UIImage?
+    @State private var loading = true
+    @State private var replacing = false
+    @State private var errorMessage: String?
+    @State private var replaced = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var revision = UUID()
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    if let image {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 520, maxHeight: 500)
+                            .clipShape(.rect(cornerRadius: 18))
+                            .accessibilityLabel(Text(L("Launch snapshot")))
+                    } else if loading {
+                        ProgressView(L("Loading…"))
+                            .frame(minHeight: 180)
+                    } else {
+                        ContentUnavailableView(L("Preview unavailable"), systemImage: "photo")
+                    }
+
+                    Text(slot.fileName)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                    if slot.canReplace {
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            Label(L("Replace"), systemImage: "photo.on.rectangle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SamaeActionStyle(prominent: true))
+                        .disabled(replacing)
+                    }
+                    if replacing {
+                        ProgressView()
+                    } else if let errorMessage {
+                        Text(errorMessage).font(.footnote).foregroundStyle(.red)
+                    } else if replaced {
+                        Label(L("Replaced."), systemImage: "checkmark.circle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.green)
+                    }
+                }
+                .padding(16)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity)
+            }
+            .samaeScreen()
+            .navigationTitle(L("Preview"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("Done")) { dismiss() }
+                        .disabled(replacing)
+                }
+            }
+            .task(id: revision) {
+                loading = true
+                let preview = await LaunchSnapshotPreviews.shared.image(for: slot, maximumSize: 1200)
+                if !Task.isCancelled {
+                    image = preview
+                    loading = false
+                }
+            }
+            .onChange(of: photoItem) { _, item in
+                guard let item, !replacing else { return }
+                replacing = true
+                Task { await importPhoto(item) }
+            }
+        }
+        .interactiveDismissDisabled(replacing)
+    }
+
+    @MainActor
+    private func importPhoto(_ item: PhotosPickerItem) async {
+        defer {
+            photoItem = nil
+            replacing = false
+        }
+        errorMessage = nil
+        replaced = false
+        do {
+            guard let photo = try await item.loadTransferable(type: Data.self) else {
+                errorMessage = L("Could not read that photo.")
+                return
+            }
+            try await replace(photo)
+            replaced = true
+            revision = UUID()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
 private actor LaunchSnapshotPreviews {
     static let shared = LaunchSnapshotPreviews()
 
-    func image(for slot: LaunchImageSlot) -> UIImage? {
-        LaunchImagesStore.previewImage(for: slot)
+    func image(for slot: LaunchImageSlot, maximumSize: Int = 280) -> UIImage? {
+        LaunchImagesStore.previewImage(for: slot, maximumSize: maximumSize)
     }
 }
 

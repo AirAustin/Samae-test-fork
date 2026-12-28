@@ -341,12 +341,14 @@ struct FontOverwriteTool: View {
             }
             .samaeBannerRow()
 
-            if !app.isTerminusUser {
+            TerminusAccessNotice(isActive: app.isTerminusUser)
+
+            if !model.lastMessage.isEmpty {
                 Section {
-                    Label(L("This tool is available only while Terminus access is active."),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                    ToolRow(icon: "text.document", tint: .purple, title: L("Last change"),
+                            detail: model.lastMessage)
                 }
+                .themedCard()
             }
 
             Section {
@@ -356,10 +358,13 @@ struct FontOverwriteTool: View {
                     }
                 }
                 .pickerStyle(.menu)
-                Text(model.target.path)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
+                DisclosureGroup(L("Details")) {
+                    Text(model.target.path)
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
             } header: {
                 Text(L("Target"))
             } footer: {
@@ -376,18 +381,10 @@ struct FontOverwriteTool: View {
                         Button {
                             Task { await model.apply(font) }
                         } label: {
-                            HStack(spacing: 12) {
-                                Text(font.name)
-                                    .foregroundStyle(.primary)
-                                Spacer(minLength: 0)
-                                Text(model.target.title)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                Image(systemName: "arrow.down.circle")
-                                    .foregroundStyle(.tint)
-                            }
+                            ToolRow(icon: "textformat", tint: .purple, title: font.name, detail: "")
                         }
-                        .disabled(model.busy)
+                        .buttonStyle(.plain)
+                        .disabled(model.busy || !app.isTerminusUser)
                     }
                 }
                 Button {
@@ -428,15 +425,10 @@ struct FontOverwriteTool: View {
                         Button {
                             Task { await model.applyLibrary(item) }
                         } label: {
-                            HStack(spacing: 12) {
-                                Text(item.name)
-                                    .foregroundStyle(.primary)
-                                Spacer(minLength: 0)
-                                Image(systemName: "arrow.down.circle")
-                                    .foregroundStyle(.tint)
-                            }
+                            ToolRow(icon: "arrow.down.circle", tint: .indigo, title: item.name, detail: "")
                         }
-                        .disabled(model.busy || model.target == .emoji)
+                        .buttonStyle(.plain)
+                        .disabled(model.busy || model.target == .emoji || !app.isTerminusUser)
                     }
                 }
             } header: {
@@ -457,7 +449,7 @@ struct FontOverwriteTool: View {
                 } label: {
                     Label(L("Restore Original Font"), systemImage: "arrow.uturn.backward")
                 }
-                .disabled(model.busy || !model.backups.contains(model.target))
+                .disabled(model.busy || !app.isTerminusUser || !model.backups.contains(model.target))
                 Text(L("The original is backed up before Samae's first overwrite, and can be restored at any time."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -479,16 +471,6 @@ struct FontOverwriteTool: View {
                 .themedCard()
             }
 
-            if !model.lastMessage.isEmpty {
-                Section {
-                    Text(model.lastMessage)
-                        .font(.footnote.monospaced())
-                        .foregroundStyle(.secondary)
-                } header: {
-                    Text(L("Last change"))
-                }
-                .themedCard()
-            }
         }
         .navigationTitle(L("Font Overwrite"))
         .navigationBarTitleDisplayMode(.inline)

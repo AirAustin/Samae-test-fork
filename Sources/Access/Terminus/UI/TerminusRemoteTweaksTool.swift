@@ -158,16 +158,18 @@ struct TerminusRemoteTweaksTool: View {
             }
             .samaeBannerRow()
 
-            if !app.isTerminusUser {
+            TerminusAccessNotice(isActive: app.isTerminusUser)
+
+            if !model.status.isEmpty {
                 Section {
-                    Label(L("This tool is available only while Terminus access is active."),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                    ToolRow(icon: "info.circle", tint: .indigo, title: L("Status"), detail: model.status)
                 }
+                .themedCard()
             }
 
             Section {
                 TextField(L("Date format"), text: $dateFormat)
+                    .font(.body.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                 Button {
@@ -230,6 +232,7 @@ struct TerminusRemoteTweaksTool: View {
                         Text(L(option.0)).tag(option.1)
                     }
                 }
+                .pickerStyle(.menu)
                 Button {
                     Task { await model.applyHUD(hudSelection) }
                 } label: {
@@ -249,13 +252,6 @@ struct TerminusRemoteTweaksTool: View {
             }
             .themedCard()
 
-            if !model.status.isEmpty {
-                Section {
-                    Label(model.status, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                }
-                .themedCard()
-            }
         }
         .navigationTitle(L("Terminus Remote Tweaks"))
         .navigationBarTitleDisplayMode(.inline)

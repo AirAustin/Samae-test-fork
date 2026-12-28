@@ -184,6 +184,7 @@ private enum SnowBoardThemeLoader {
 struct SnowBoardThemeTool: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var iconTheme: IconThemeModel
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
     @AppStorage(AppThemeStore.key) private var themeID = "default"
 
     @State private var theme: SnowBoardThemeImport?
@@ -201,17 +202,23 @@ struct SnowBoardThemeTool: View {
             }
             .samaeBannerRow()
 
+            TerminusAccessNotice(isActive: app.isTerminusUser)
+
             Section {
                 Button {
                     showZipPicker = true
                 } label: {
-                    Label(L("Choose Theme ZIP"), systemImage: "doc.zipper")
+                    ToolRow(icon: "doc.zipper", tint: .indigo, title: L("Choose Theme ZIP"), detail: "")
                 }
+                .buttonStyle(.plain)
+                .disabled(working || iconTheme.busy)
                 Button {
                     showFolderPicker = true
                 } label: {
-                    Label(L("Choose .theme Folder"), systemImage: "folder")
+                    ToolRow(icon: "folder", tint: .blue, title: L("Choose .theme Folder"), detail: "")
                 }
+                .buttonStyle(.plain)
+                .disabled(working || iconTheme.busy)
             } header: {
                 Text(L("Import Theme"))
             } footer: {
@@ -221,8 +228,10 @@ struct SnowBoardThemeTool: View {
 
             if let theme {
                 Section {
-                    LabeledContent(L("Theme"), value: theme.name)
-                    LabeledContent(L("Icons"), value: "\(theme.icons.count)")
+                    Text(theme.name)
+                        .font(.title3.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    LabeledContent(L("Icons"), value: theme.icons.count.formatted())
                     if let hide = theme.hideLabels {
                         LabeledContent(L("Hide labels"), value: hide ? L("On") : L("Off"))
                     }
@@ -231,8 +240,10 @@ struct SnowBoardThemeTool: View {
                         apply(theme)
                     } label: {
                         Label(L("Apply to Home Screen"), systemImage: "checkmark.circle")
+                            .frame(maxWidth: .infinity)
                     }
-                    .disabled(iconTheme.busy || !app.isTerminusUser)
+                    .buttonStyle(SamaeActionStyle(prominent: true))
+                    .disabled(working || iconTheme.busy || !app.isTerminusUser)
                 } header: {
                     Text(L("Selected Theme"))
                 } footer: {
@@ -297,21 +308,20 @@ struct SnowBoardThemeTool: View {
     @ViewBuilder
     private func preview(for icons: [IconImport]) -> some View {
         let sample = Array(icons.prefix(8))
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(sample) { icon in
-                    if let image = UIImage(data: icon.png) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 46, height: 46)
-                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                            .accessibilityLabel(icon.title)
-                    }
+        let size = interfaceSize.points(46)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: size), spacing: 10)], spacing: 10) {
+            ForEach(sample) { icon in
+                if let image = UIImage(data: icon.png) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: size, height: size)
+                        .clipShape(RoundedRectangle(cornerRadius: size * 0.24))
+                        .accessibilityLabel(icon.title)
                 }
             }
-            .padding(.vertical, 4)
         }
+        .padding(.vertical, 6)
     }
 
     private func importZip(_ url: URL) {

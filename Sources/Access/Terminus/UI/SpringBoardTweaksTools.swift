@@ -122,30 +122,24 @@ struct SpringBoardTweakTool: View {
             }
             .samaeBannerRow()
 
-            if !app.isTerminusUser {
-                Section {
-                    Label(L("This tool is available only while Terminus access is active."),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                }
+            TerminusAccessNotice(isActive: app.isTerminusUser)
+
+            Section(L("Preview")) {
+                SpringBoardAppearancePreview(kind: kind)
             }
+            .samaeBannerRow()
 
             Section {
                 Button {
                     Task { await model.apply() }
                 } label: {
                     Label(kind.applyTitle, systemImage: kind.icon)
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(SamaeActionStyle(prominent: true))
                 .disabled(model.busy || !app.isTerminusUser)
             } footer: {
-                Text(L("Requires Terminus access on iOS 27.0–27.2.1."))
-            }
-            .themedCard()
-
-            Section {
                 Text(kind.note)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
             .themedCard()
         }
@@ -163,6 +157,60 @@ struct SpringBoardTweakTool: View {
             Button(L("OK")) { model.alertMessage = nil }
         } message: {
             Text(model.alertMessage ?? "")
+        }
+    }
+}
+
+struct TerminusAccessNotice: View {
+    let isActive: Bool
+
+    var body: some View {
+        if !isActive {
+            Section {
+                ToolRow(icon: "exclamationmark.triangle.fill", tint: .orange,
+                        title: L("Terminus Access"),
+                        detail: L("This tool is available only while Terminus access is active."))
+            }
+            .themedCard()
+        }
+    }
+}
+
+private struct SpringBoardAppearancePreview: View {
+    let kind: SpringBoardTweakKind
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
+
+    private let symbols = ["phone.fill", "message.fill", "safari.fill", "music.note", "camera.fill"]
+    private let colors: [Color] = [.green, .mint, .blue, .pink, .indigo]
+
+    var body: some View {
+        let isDock: Bool = {
+            switch kind {
+            case .fiveAppDock: return true
+            case .hideLabels: return false
+            }
+        }()
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: interfaceSize.points(8)) {
+                icons(count: isDock ? 5 : 4)
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: interfaceSize.points(42)))], spacing: 8) {
+                icons(count: isDock ? 5 : 4)
+            }
+        }
+        .padding(14)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 22))
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .samaePanel(24)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(kind.title)
+    }
+
+    private func icons(count: Int) -> some View {
+        ForEach(0..<count, id: \.self) { index in
+            SamaeIconBadge(icon: symbols[index], tint: colors[index], size: 42)
         }
     }
 }

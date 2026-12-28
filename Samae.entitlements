@@ -14,8 +14,6 @@
 	<true/>
 	<key>com.apple.private.security.storage.AppBundles</key>
 	<true/>
-	<key>com.apple.security.network.client</key>
-	<true/>
 	<key>com.apple.security.exception.iokit-user-client-class</key>
 	<array>
 		<string>AGXDevice</string>
