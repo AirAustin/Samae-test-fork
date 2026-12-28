@@ -166,7 +166,7 @@ struct SettingsView: View {
 
             Section {
                 Button {
-                    if model.isTerminusMode {
+                    if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
                         if !TerminusAccess.isActive {
                             model.startTerminus(retry: true)
                         }
