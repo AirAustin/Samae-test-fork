@@ -27,6 +27,16 @@ KPF/libgrabkernel engine or a duplicate SpringBoard demo.
 - The upstream-derived kernel files are AGPL-3.0-only and are marked with
   SPDX headers. See the credits in the repository README.
 
+## Kernel safety behavior
+
+- The real Terminus ANE-direct/bulk runtime is only selected for verified
+  non-hybrid profiles. Unsafe profiles, 27.3 fixed-kext hybrid geometries,
+  wide-VA, and MTE targets fall back to the legacy F2 ANE path.
+- `h12` hardware selects the `h12` family with an `h17` fallback; MLIR clone
+  decoding and ANE model lookups have null guards.
+- Kernel self-tests on wide-VA/MTE targets perform read-only checks and skip
+  destructive scratch writes.
+
 ## Samae integration
 
 - `TerminusAccess` fetches and verifies the profile before starting the kernel
