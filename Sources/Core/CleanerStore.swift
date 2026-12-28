@@ -44,6 +44,14 @@ struct AppCacheItem: Identifiable {
     var id: String { container }
 }
 
+struct SystemCacheItem: Identifiable, Sendable {
+    let name: String
+    let path: String
+    let bytes: Int64
+    let safe: Bool
+    var id: String { path }
+}
+
 enum CleanerStore {
     static let logsPath = "/private/var/mobile/Library/Logs"
     private static let fm = FileManager.default
@@ -267,6 +275,57 @@ enum CleanerStore {
         try? Hotd0g.grant(logsPath)
         let before = directorySize(logsPath)
         purgeContents(logsPath)
+        return before
+    }
+
+    // MARK: - System caches
+
+    static let systemCachesRoot = "/private/var/mobile/Library/Caches"
+
+    /// Top-level cache folders that re-download or re-index after cleaning, so
+    /// they are listed but not selected by default.
+    static let systemCacheCaution: Set<String> = [
+        "CloudKit", "com.apple.Spotlight", "PassKit", "GameKit",
+        "com.apple.assetsd", "Backup",
+    ]
+
+    /// Every top-level folder under the system Caches directory with a
+    /// non-trivial size, largest first.
+    static func scanSystemCaches(progress: (Int, Int) -> Void = { _, _ in },
+                                 log: (String) -> Void = { SamaeLog.shared.append("[cleaner] " + $0) }) -> [SystemCacheItem] {
+        try? Hotd0g.grant(systemCachesRoot)
+        guard let entries = try? fm.contentsOfDirectory(atPath: systemCachesRoot) else {
+            log("could not list \(systemCachesRoot)")
+            return []
+        }
+        let names = entries.sorted()
+        let total = names.count
+        var done = 0
+        progress(done, total)
+        var items: [SystemCacheItem] = []
+        for name in names {
+            let path = systemCachesRoot + "/" + name
+            try? Hotd0g.grant(path)
+            var st = stat()
+            let isDir = lstat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFDIR
+            let bytes = isDir ? directorySize(path) : (lstat(path, &st) == 0 ? Int64(st.st_size) : 0)
+            done += 1
+            progress(done, total)
+            guard bytes >= minReported else { continue }
+            items.append(SystemCacheItem(name: name, path: path, bytes: bytes,
+                                         safe: !systemCacheCaution.contains(name)))
+        }
+        log("found \(items.count) system cache folder(s) ≥ 64 KB")
+        return items.sorted { $0.bytes > $1.bytes }
+    }
+
+    /// Empties one system cache folder's contents (keeps the folder). Returns
+    /// bytes freed.
+    @discardableResult
+    static func cleanSystemCache(_ item: SystemCacheItem) -> Int64 {
+        try? Hotd0g.grant(item.path)
+        let before = directorySize(item.path)
+        purgeContents(item.path)
         return before
     }
 

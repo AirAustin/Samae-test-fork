@@ -20,6 +20,24 @@
 
 - Added **Software Update** settings keys (Coming Soon tip, update UI state, advanced & testing) and a **Screen longevity dim interval** control under Power.
 
+### UIKit
+
+- UIKit options are now split into an **All apps (global)** section for `com.apple.UIKit` keys and a per-**app** section with its own picker, so global switches and app-specific ones no longer mix.
+- Added 12 new UIKit keys across both scopes.
+
+### SpringBoard
+
+- New **Home Screen** keys: large icons, disable Live Icons, wallpaper dimming, pinned sidebar, and App Library in the dock.
+- New **Power** keys: disable idle sleep, allow screen-longevity auto-dim, and a low-battery level slider.
+- **Status bar** can show the ringer state, and **Display** gets a main-display darkening slider.
+
+### Liquid Glass & Control Center (iOS 27.3)
+
+- **18 new Liquid Glass tuning keys** — display-angle reflections, outer refraction, tint mask, enhanced speculars, diffusion, hierarchical style, clearer and larger refraction, luma tracking, perceptual backdrop, low-memory path, sidebar accent opacity, and camera & keyboard glass styles.
+- **Control Center:** icon baseline and text-line alignment, vertical offset, and font weight, plus a subdued widget-rendering toggle.
+- **Lock Screen:** show Control Center and widget complication data even while the device is passcode-locked.
+- These are experimental iOS 27.3 DesignLibrary keys; some may have no visible effect depending on your build.
+
 ## 3.0.2 (2026-12-27)
 
 ### Automatic Terminus fallback

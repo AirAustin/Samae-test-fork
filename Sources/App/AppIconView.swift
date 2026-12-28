@@ -98,9 +98,91 @@ enum IconStore {
         return nil
     }
 
+    // MARK: - Bundle icons (broad file access only)
+
+    private static let bundleLock = NSLock()
+    private static var bundleDirs: [String: String]?
+
+    /// Whether Samae currently has broad file access — the Terminus route on
+    /// iOS 27.0–27.2.1, a broad imported token, or an unsandboxed build. Only
+    /// then are other apps' bundles under /var/containers readable.
+    private static var canReadBundles: Bool {
+        TerminusAccess.isActive || Hotd0g.hasBroadToken
+    }
+
+    private static func bundleDirMap() -> [String: String] {
+        bundleLock.lock(); defer { bundleLock.unlock() }
+        if let map = bundleDirs { return map }
+        var map: [String: String] = [:]
+        let fm = FileManager.default
+        func scan(_ appDir: String) {
+            let infoPath = appDir + "/Info.plist"
+            try? Hotd0g.grant(appDir)
+            let data = ((try? Hotd0g.readOptional(infoPath)) ?? nil) ?? (try? Data(contentsOf: URL(fileURLWithPath: infoPath)))
+            guard let data,
+                  let info = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+                  let bid = info["CFBundleIdentifier"] as? String, map[bid] == nil
+            else { return }
+            map[bid] = appDir
+        }
+        for root in ["/Applications", "/private/var/containers/Bundle/Application"] {
+            try? Hotd0g.grant(root)
+            guard let entries = try? fm.contentsOfDirectory(atPath: root) else { continue }
+            for entry in entries {
+                let base = root + "/" + entry
+                if entry.hasSuffix(".app") { scan(base); continue }
+                try? Hotd0g.grant(base)
+                if let inner = try? fm.contentsOfDirectory(atPath: base) {
+                    for i in inner where i.hasSuffix(".app") { scan(base + "/" + i) }
+                }
+            }
+        }
+        bundleDirs = map
+        return map
+    }
+
+    /// The real on-device icon PNG straight from an app's bundle. Covers
+    /// sideloaded apps that are not on the App Store. Broad access only.
+    private static func bundleIcon(for id: String) -> UIImage? {
+        guard canReadBundles, id.contains("."), let dir = bundleDirMap()[id] else { return nil }
+        let infoPath = dir + "/Info.plist"
+        try? Hotd0g.grant(dir)
+        let data = ((try? Hotd0g.readOptional(infoPath)) ?? nil) ?? (try? Data(contentsOf: URL(fileURLWithPath: infoPath)))
+        guard let data,
+              let info = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any]
+        else { return nil }
+        var bases: [String] = []
+        for key in ["CFBundleIcons", "CFBundleIcons~ipad"] {
+            if let icons = info[key] as? [String: Any],
+               let primary = icons["CFBundlePrimaryIcon"] as? [String: Any],
+               let files = primary["CFBundleIconFiles"] as? [String] { bases += files }
+        }
+        if let files = info["CFBundleIconFiles"] as? [String] { bases += files }
+        if let file = info["CFBundleIconFile"] as? String { bases.append(file) }
+        var candidates: [String] = []
+        for base in bases {
+            if base.hasSuffix(".png") { candidates.append(base) }
+            for suffix in ["@3x.png", "@2x.png", ".png", "@2x~ipad.png", "~ipad.png"] { candidates.append(base + suffix) }
+        }
+        for base in ["AppIcon60x60", "AppIcon", "Icon-60", "Icon"] {
+            for suffix in ["@3x.png", "@2x.png", ".png"] { candidates.append(base + suffix) }
+        }
+        var seen = Set<String>()
+        let fm = FileManager.default
+        for name in candidates where seen.insert(name).inserted {
+            let path = dir + "/" + name
+            let bytes = ((try? Hotd0g.readOptional(path)) ?? nil) ?? fm.contents(atPath: path)
+            if let bytes, let img = UIImage(data: bytes) { save(img, for: id); return img }
+        }
+        return nil
+    }
+
     static func icon(for id: String) async -> UIImage? {
         guard id.contains(".") else { return nil }
         if let hit = cached(id) { return hit }
+        if canReadBundles, let image = await Task.detached(priority: .utility, operation: { bundleIcon(for: id) }).value {
+            return image
+        }
         let ids = candidates(for: id)
         let preferLocal = id.hasPrefix("group.") || id.hasPrefix("systemgroup.")
             || (ids.first?.hasPrefix("com.apple.") ?? false)

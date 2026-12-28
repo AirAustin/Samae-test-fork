@@ -125,6 +125,14 @@ struct StatusBarTool: View {
                 Text(L("Reset fully deletes the status bar override file so iOS falls back to the real status bar."))
             }
             .themedCard()
+            Section {
+                NavigationLink {
+                    SpringBoardTool(domains: [.globalPreferences, .systemStatus, .systemStatusUI], titleKey: "Status Bar Options", onlyGroups: ["Status Bar"], flatGroups: true)
+                } label: {
+                    Label(L("Status Bar Options"), systemImage: "switch.2")
+                }
+            }
+            .themedCard()
         }
         .navigationTitle(L("Status Bar"))
         .navigationBarTitleDisplayMode(.inline)

@@ -22,7 +22,7 @@
         {
           "version": "3.0.4",
           "date": "2026-12-28",
-          "localizedDescription": "• Italian added — Samae is now fully localized in Italian across the app and the widget (14 languages)\n• Every language back in sync: the status-bar hide toggles and dialer-import strings are now translated in all of them\n• Status bar: new hide toggles for the Wi-Fi, Cellular, Battery, Clock and Personal Hotspot icons\n• Dialer themes now take separate Light and Dark key artwork, detected automatically on import\n• Dialer/Passcode import accepts a .passthm, a ZIP, or a folder of key images\n• Added Software Update settings keys (Coming Soon tip, update UI state, advanced & testing) and a Screen longevity dim interval control under Power",
+          "localizedDescription": "• Italian added — Samae is now fully localized in Italian across the app and the widget (14 languages)\n• Every language back in sync: the status-bar hide toggles and dialer-import strings are now translated in all of them\n• Status bar: new hide toggles for the Wi-Fi, Cellular, Battery, Clock and Personal Hotspot icons\n• Dialer themes now take separate Light and Dark key artwork, detected automatically on import\n• Dialer/Passcode import accepts a .passthm, a ZIP, or a folder of key images\n• Added Software Update settings keys (Coming Soon tip, update UI state, advanced & testing) and a Screen longevity dim interval control under Power\n• UIKit options reorganized into a global section and a per-app section, with 12 new keys\n• New SpringBoard keys: large Home Screen icons, idle-sleep & auto-dim, ringer state, display darkening, App Library in the dock, and more\n• iOS 27.3: 18 Liquid Glass tuning keys, Control Center icon alignment/offset/weight, and lock-screen widget data (experimental)",
           "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/3.0.4/Samae_3.0.4.ipa",
           "size": 17634007,
           "minOSVersion": "26.0",
@@ -94,7 +94,7 @@
       "appID": "com.hitori.samae",
       "title": "Samae 3.0.4 is out ✨",
       "identifier": "samae-3.0.4",
-      "caption": "Italian is now a fully supported language (14 total) with every locale back in sync, plus new status-bar hide toggles (Wi-Fi, Cellular, Battery, Clock, Personal Hotspot), Light/Dark dialer themes with flexible import, and new Software Update and Power keys.",
+      "caption": "Italian is now a fully supported language (14 total) with every locale back in sync, plus new status-bar hide toggles (Wi-Fi, Cellular, Battery, Clock, Personal Hotspot), Light/Dark dialer themes with flexible import, and new Software Update and Power keys. Plus reorganized UIKit options, new SpringBoard keys, and experimental iOS 27.3 Liquid Glass and Control Center tuning.",
       "date": "2026-12-28",
       "tintColor": "C9A227",
       "notify": true,
