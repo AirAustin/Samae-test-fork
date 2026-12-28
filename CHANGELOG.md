@@ -1,5 +1,25 @@
 # Samae changelog
 
+## 3.0.4 (2026-12-28)
+
+### Languages
+
+- **Italian** is now a fully supported language across the app and the widget, bringing Samae to 14 languages.
+- Every language is back in sync: the status-bar hide toggles and the dialer-import strings are now translated in all of them.
+
+### Status Bar
+
+- New hide toggles for the **Wi-Fi**, **Cellular**, **Battery**, **Clock** and **Personal Hotspot** icons, alongside the existing Bluetooth toggle.
+
+### Dialer & Passcode Themes
+
+- Dialer themes now take separate **Light and Dark** key artwork, detected automatically on import.
+- Importing accepts a **.passthm**, a **ZIP**, or a **folder** of key images; the same import fix was applied to Passcode themes.
+
+### Tweaks
+
+- Added **Software Update** settings keys (Coming Soon tip, update UI state, advanced & testing) and a **Screen longevity dim interval** control under Power.
+
 ## 3.0.2 (2026-12-27)
 
 ### Automatic Terminus fallback
