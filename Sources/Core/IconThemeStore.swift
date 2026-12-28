@@ -180,7 +180,7 @@ final class IconThemeStore {
         try ensureDirectory(webClipsDir)
         do {
             try Hotd0g.grant(webClipsDir)
-            log("granted \(webClipsDir)")
+            log("WebClips access requested")
         } catch {
             log("direct WebClips grant failed (\(error.localizedDescription)), using Library lease")
         }
@@ -191,7 +191,7 @@ final class IconThemeStore {
         let originalIcon = try StoredFile.readIfPresent(URL(fileURLWithPath: iconPath))
         let originalInfo = try StoredFile.readIfPresent(URL(fileURLWithPath: infoPath))
         do {
-            try ensureDirectory(clipDir)
+            try createWebClipDirectory(clipDir, log: log)
         } catch {
             var st = stat()
             if stat(webClipsDir, &st) == 0 {
@@ -486,15 +486,56 @@ final class IconThemeStore {
     // MARK: - Low-level File Helpers
 
     private func ensureDirectory(_ path: String) throws {
-        var isDir: ObjCBool = false
-        if fm.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue { return }
-        if mkdir(path, 0o755) != 0, errno != EEXIST {
-            throw IconThemeError.io("mkdir \(path): \(String(cString: strerror(errno)))")
+        let code = makeDirectory(path)
+        if code != 0 {
+            throw IconThemeError.io("mkdir \(path): \(String(cString: strerror(code)))")
         }
     }
 
+    /// Returns errno, or 0 when the directory was created or already exists.
+    private func makeDirectory(_ path: String) -> Int32 {
+        var isDir: ObjCBool = false
+        if fm.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue { return 0 }
+        if mkdir(path, 0o755) == 0 { return 0 }
+        let code = errno
+        if code == EEXIST, fm.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
+            return 0
+        }
+        return code
+    }
+
+    /// Creates a clip directory, renewing the WebClips grant once if the
+    /// mkdir is denied.
+    private func createWebClipDirectory(_ clipDir: String, log: (String) -> Void) throws {
+        var code = makeDirectory(clipDir)
+        if code == 0 { return }
+        guard code == EPERM || code == EACCES else {
+            throw IconThemeError.io("mkdir \(clipDir): \(String(cString: strerror(code)))")
+        }
+        log("WebClip mkdir denied (errno \(code)); requesting the WebClips storage-class grant")
+        do {
+            let route = try Hotd0g.grantStorageClassPath(webClipsDir, force: true)
+            log("WebClips storage-class grant: \(route)")
+        } catch {
+            log("WebClips storage-class grant failed: \(error.localizedDescription)")
+            throw error
+        }
+        code = makeDirectory(clipDir)
+        if code == 0 {
+            log("WebClip directory created after the storage-class grant")
+            return
+        }
+        log("WebClip mkdir still denied after the grant (errno \(code))")
+        throw IconThemeError.io("mkdir \(clipDir): \(String(cString: strerror(code)))")
+    }
+
     private func writeRawFile(_ path: String, data: Data) throws {
-        let fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
+        var fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
+        if fd < 0, errno == EPERM || errno == EACCES, Hotd0g.isStorageClassPath(path) {
+            _ = try? Hotd0g.grantStorageClassPath((path as NSString).deletingLastPathComponent,
+                                                  force: true)
+            fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
+        }
         guard fd >= 0 else {
             throw IconThemeError.io("\((path as NSString).lastPathComponent): \(String(cString: strerror(errno)))")
         }
