@@ -376,6 +376,7 @@
 		A22250123169289B04E66773 /* StatusBarArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarArchive.swift; sourceTree = "<group>"; };
 		A25A65843B75BD5699CF607C /* CAPackageHost.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CAPackageHost.m; sourceTree = "<group>"; };
 		A2E973388F602296201E30FB /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A3A59607684715AFBC47D7DE /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A69D4F1303F1314ED8E5D25F /* grabkernel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = grabkernel.m; sourceTree = "<group>"; };
 		A6BAE7AA1096FD704EEF9225 /* LiquidGlassTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassTool.swift; sourceTree = "<group>"; };
 		A9085DC5CAEB23F3049A3502 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -425,6 +426,7 @@
 		E870EEBC28274228DEC51766 /* krw_internal.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw_internal.h; sourceTree = "<group>"; };
 		EA5B1FB603A09C9E307B41D7 /* SystemAppIcons.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SystemAppIcons.m; sourceTree = "<group>"; };
 		EB9627677A582ECF07F56399 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		EBCF946A85F02DFAAF2FFDB8 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		EE4026D698D7EF3A2BB6F1B5 /* ResolutionTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolutionTool.swift; sourceTree = "<group>"; };
 		EECD58CAA52F293B174E7387 /* SamaeShims.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeShims.swift; sourceTree = "<group>"; };
 		EF47513B8424FBAEC098805E /* VideoFrameExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameExtractor.swift; sourceTree = "<group>"; };
@@ -1010,6 +1012,7 @@
 				fr,
 				hi,
 				hy,
+				it,
 				ja,
 				ko,
 				ru,
@@ -1262,6 +1265,7 @@
 				9968480FE8D68481243EDB15 /* es */,
 				836896A80F01085E23B7243C /* fr */,
 				4318187A260BD972EB33CEB0 /* hi */,
+				EBCF946A85F02DFAAF2FFDB8 /* it */,
 				67A006D12156C8915A19A5A5 /* ja */,
 				17EACD94BC97210FA6F6CBAD /* ru */,
 				EB9627677A582ECF07F56399 /* zh-Hans */,
@@ -1281,6 +1285,7 @@
 				5856BDA219A86F80FAE8FADF /* fr */,
 				74C729F4D9356BD2AE856E52 /* hi */,
 				0F2C858D31F445D5684B6329 /* hy */,
+				A3A59607684715AFBC47D7DE /* it */,
 				6182C82948A301036AAE5324 /* ja */,
 				7947AC28D180A725175D7F4D /* ko */,
 				92C8384FA6C2125E21230362 /* ru */,
