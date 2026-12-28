@@ -222,8 +222,10 @@ struct ToolRow: View {
             SamaeIconBadge(icon: icon, tint: tint, asset: asset)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !detail.isEmpty {
                     Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)

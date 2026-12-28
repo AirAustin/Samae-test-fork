@@ -122,10 +122,35 @@ enum AppInterfaceSize: String, CaseIterable, Identifiable {
         let offset = self == .small ? -1 : 1
         return sizes[min(sizes.count - 1, max(0, index + offset))]
     }
+
+    func tileColumns(minimum: CGFloat, spacing: CGFloat = 12, textSize: DynamicTypeSize) -> [GridItem] {
+        if textSize.isAccessibilitySize {
+            return [GridItem(.flexible())]
+        }
+        let textAllowance: CGFloat = textSize >= .xxLarge ? 1.2 : 1
+        return [GridItem(.adaptive(minimum: points(minimum) * textAllowance), spacing: spacing)]
+    }
 }
 
 extension EnvironmentValues {
     @Entry var samaeInterfaceSize: AppInterfaceSize = .medium
+}
+
+private struct AdaptiveSamaePicker: ViewModifier {
+    @Environment(\.samaeInterfaceSize) private var size
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    func body(content: Content) -> some View {
+        if size == .large || textSize >= .xLarge {
+            content.pickerStyle(.menu)
+        } else {
+            content.pickerStyle(.segmented)
+        }
+    }
+}
+
+extension View {
+    func samaeAdaptivePicker() -> some View { modifier(AdaptiveSamaePicker()) }
 }
 
 enum ThemeStyle {

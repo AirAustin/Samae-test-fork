@@ -158,7 +158,7 @@ struct SpringBoardTool: View {
                                             if softwareUpdatesLayout {
                                                 picker.pickerStyle(.menu)
                                             } else {
-                                                picker.pickerStyle(.segmented).labelsHidden()
+                                                picker.samaeAdaptivePicker().labelsHidden()
                                             }
                                         } else if softwareUpdatesLayout {
                                             TextField(L(tweak.placeholderKey ?? "Value"), text: textBinding(for: tweak.key))

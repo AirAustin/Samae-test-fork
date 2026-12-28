@@ -153,7 +153,7 @@ struct WallpaperSnapshotView: View {
                             Text(file.kind.isSnapshot ? file.fileName : file.relativePath)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.forward")

@@ -151,7 +151,7 @@ struct IconThemeTool: View {
                             .foregroundStyle(.secondary)
                             .frame(width: 30)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(preset.name).font(.body.weight(.medium)).lineLimit(1)
+                            Text(preset.name).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
                             Text(preset.date.formatted(date: .abbreviated, time: .shortened))
                                 .font(.caption).foregroundStyle(.secondary)
                         }

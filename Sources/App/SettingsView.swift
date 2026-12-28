@@ -77,7 +77,6 @@ private struct AccessCheckView: View {
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(IconStyleSetting.key) private var useGlassIcons = true
     @AppStorage("Samae.language") private var language = ""   // "" = follow system
     @AppStorage(AppThemeStore.key) private var themeID = "default"
@@ -415,7 +414,7 @@ struct SettingsView: View {
                 } label: {
                     Text(L("Appearance"))
                 }
-                .modifier(AdaptiveAppearancePickerStyle(useMenu: dynamicTypeSize.isAccessibilitySize))
+                .samaeAdaptivePicker()
             } header: {
                 Label(L("Theme"), systemImage: "paintpalette")
             }
@@ -485,7 +484,7 @@ struct SettingsView: View {
                     Text(L("Outline")).tag("outline")
                     Text(L("Solid")).tag("solid")
                 }
-                .modifier(AdaptiveAppearancePickerStyle(useMenu: dynamicTypeSize.isAccessibilitySize))
+                .samaeAdaptivePicker()
                 Toggle(L("Button borders"), isOn: $buttonBorder)
                 HStack {
                     Text(L("Button tint"))
@@ -583,18 +582,6 @@ private struct CarrierFolderPicker: UIViewControllerRepresentable {
             guard !completed, let url = urls.first else { return }
             completed = true
             onPick(url)
-        }
-    }
-}
-
-private struct AdaptiveAppearancePickerStyle: ViewModifier {
-    let useMenu: Bool
-
-    func body(content: Content) -> some View {
-        if useMenu {
-            content.pickerStyle(.menu)
-        } else {
-            content.pickerStyle(.segmented)
         }
     }
 }

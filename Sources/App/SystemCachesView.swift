@@ -70,7 +70,8 @@ struct SystemCachesView: View {
                                 Image(systemName: model.selected.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(model.selected.contains(item.id) ? Color.accentColor : .secondary)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name).font(.subheadline).lineLimit(1).truncationMode(.middle)
+                                    Text(item.name).font(.subheadline)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     if !item.safe {
                                         Text(L("May re-download or re-index"))
                                             .font(.caption2).foregroundStyle(.orange)

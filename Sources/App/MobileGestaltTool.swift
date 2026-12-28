@@ -483,7 +483,7 @@ struct MobileGestaltTool: View {
                         Picker(L("Value type"), selection: $model.draftKind) {
                             ForEach(MGCustomKey.Kind.allCases) { k in Text(L(k.label)).tag(k) }
                         }
-                        .pickerStyle(.segmented)
+                        .samaeAdaptivePicker()
                         if model.draftKind == .bool {
                             Toggle(L("Value"), isOn: $model.draftFlag)
                         } else {
