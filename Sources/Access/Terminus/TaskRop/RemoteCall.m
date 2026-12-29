@@ -1,12 +1,12 @@
 //
 //  remote_call.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/29/26.
 //
 //  Parts of this file adapt Terminus code, which remains under GPL-3.0.
 //  Copyright (C) 2026 Terminus contributors. Adapted since 2026-12-26.
-//  See Cyanide/terminus/NOTICE-Terminus.txt.
+//  See Engine/NOTICE-Terminus.txt.
 //
 
 #import <Foundation/Foundation.h>
@@ -26,24 +26,24 @@
 #import <fcntl.h>
 
 #import "RemoteCall.h"
-#import "../LogTextView.h"
-#import "../VPhoneDebug.h"
+#import "../SamaeTerminusLog.h"
+#import "../SamaeTerminusDebug.h"
 #import "VM.h"
 #import "Exception.h"
 #import "PAC.h"
 #import "Thread.h"
 #import "MigFilterBypassThread.h"
-#import "../kexploit/kexploit_opa334.h"
-#import "../kexploit/ksafe.h"
-#import "../kexploit/krw.h"
-#import "../kexploit/offsets.h"
-#import "../Engine/sources/krw/duo_milestone.h"
-#import "../kexploit/kutils.h"
-#import "../kexploit/terminus_backend.h"
-#import "../kexploit/terminus_a13_legacy.h"
-#import "../kexploit/persistence.h"
-#import "../kexploit/xpaci.h"
-#import "../utils/process.h"
+#import "../Kernel/kexploit_opa334.h"
+#import "../Kernel/ksafe.h"
+#import "../Kernel/krw.h"
+#import "../Kernel/offsets.h"
+#import "../Engine/Sources/KRW/duo_milestone.h"
+#import "../Kernel/kutils.h"
+#import "../Kernel/terminus_backend.h"
+#import "../Kernel/terminus_a13_legacy.h"
+#import "../Kernel/persistence.h"
+#import "../Kernel/xpaci.h"
+#import "../Utils/process.h"
 
 extern bool gIsPACSupported;
 extern kern_return_t mach_vm_deallocate(task_t task, mach_vm_address_t address, mach_vm_size_t size);
@@ -611,9 +611,9 @@ static bool rc_thread_tried_this_init(const uint64_t *tried, int triedCount,
 // likely to have been reused).
 // ---------------------------------------------------------------------------
 #define RC_TRIED_BLACKLIST_MAX 16
-static NSString * const kRCTriedBlacklistKey        = @"com.zeroxjf.cyanide.rc.neverTrapThreads.v1";
-static NSString * const kRCTriedBlacklistBootUUIDKey = @"com.zeroxjf.cyanide.rc.neverTrapThreads.bootuuid";
-static NSString * const kRCTriedBlacklistBootSecKey  = @"com.zeroxjf.cyanide.rc.neverTrapThreads.bootsec";
+static NSString * const kRCTriedBlacklistKey        = @"com.hitori.samae.terminus.rc.neverTrapThreads.v1";
+static NSString * const kRCTriedBlacklistBootUUIDKey = @"com.hitori.samae.terminus.rc.neverTrapThreads.bootuuid";
+static NSString * const kRCTriedBlacklistBootSecKey  = @"com.hitori.samae.terminus.rc.neverTrapThreads.bootsec";
 static uint64_t g_rc_tried_blacklist[RC_TRIED_BLACKLIST_MAX];
 static int g_rc_tried_blacklist_count = 0;
 static int g_rc_tried_blacklist_state = 0;   // 0 = not loaded, 1 = loaded, -1 = stale boot (ignore; first add re-stamps)
@@ -856,7 +856,7 @@ static void *rc_current_owner(void)
 // blocked in the exception RPC. Terminus's 24B156 RemoteCall example clears
 // the bit before every reply, because thread_set_state_allowed otherwise takes
 // the cross-task branch on platform tasks and emits a fatal
-// kGUARD_EXC_THREAD_SET_STATE guard. Cyanide's task_exc_guard patch makes the
+// kGUARD_EXC_THREAD_SET_STATE guard. Terminus's task_exc_guard patch makes the
 // guard non-fatal, but the state change is still refused, so clear it on every
 // armed target thread before answering.
 #define RC_TH_IN_MACH_EXCEPTION 0x8000
@@ -1768,7 +1768,7 @@ static void reap_dead_port_names_if_needed(const char *reason)
     (void)reap_dead_port_names(reason);
 }
 
-// Round 21 (panics 1+3, Cyanide<->runningboardd ABBA): the body below runs an
+// Round 21 (panics 1+3, Terminus<->runningboardd ABBA): the body below runs an
 // actual thread_set_exception_ports TRAP in this process (the suspended helper
 // thread's entry point) plus a direct clearing call on the dummy thread — all
 // own-process exception-port operations. The public wrapper routes every call
@@ -4807,7 +4807,7 @@ static void rc_restore_trapped_thread_for_abort(mach_port_t port, int trapStage,
         }
     }
     // Round 34 (panic-full-2026-10-03-215535: launchd thread 17081 parked on
-    // Cyanide pid 497 → watchdog timeout, 90 s): do NOT drain strays here.
+    // Terminus pid 497 → watchdog timeout, 90 s): do NOT drain strays here.
     // The old stray-drain loop dequeued every pending trap with wait_exception,
     // and for a sentinel PARK TRAP it then DROPPED the message — it logged
     // "left queued for the teardown drain" and continue'd, but wait_exception
@@ -4884,7 +4884,7 @@ static void rc_restore_trapped_thread_for_abort(mach_port_t port, int trapStage,
 // the device does not reboot. That trade is the entire point.
 #define RC_INIT_WATCHDOG_SECONDS 12
 // Terminus H12 writes are ANE model loads: a full RemoteCall arm is minutes
-// of work compared with the 12 s DarkSword budget. Keep the system-level
+// of work compared with the 12 s legacy budget. Keep the system-level
 // safety net, but do not abort a healthy init that is still making progress.
 #define RC_INIT_WATCHDOG_SECONDS_TERMINUS 60
 static int rc_init_watchdog_seconds(void)
@@ -4932,7 +4932,7 @@ bool remote_call_init_wedged(void) {
 // instantly, synchronously, on our own syscall stack — and the panic-full is
 // stamped with the unmistakable signature address below. Logs are flushed
 // first so the run's evidence survives the reset. Off by default.
-#define RC_CONTROLLED_PANIC_MARKER 0x4359414E49444500ULL   // "CYANIDE\0"
+#define RC_CONTROLLED_PANIC_MARKER 0x53414D4145000000ULL   // "SAMAE\0\0\0"
 
 static void rc_controlled_panic_on_wedge(void)
 {
@@ -4964,7 +4964,7 @@ static void rc_controlled_panic_on_wedge(void)
 // The init watchdog gives us a forensic window nothing else can: KRW is live,
 // the wedged thread is frozen mid-deadlock, and the log flushes before any
 // reset. Walk BOTH sides of the hijack — our own task (the wedged init worker
-// is a Cyanide thread) and the injection target — and dump per thread: ctid,
+// is a Terminus thread) and the injection target — and dump per thread: ctid,
 // kernel-stack pointer, the saved user→kernel entry pc (machine.contextData,
 // fixed arm_saved_state64 layout: pc at +0x100), and a scan of the kernel
 // stack for return addresses into kernel text. PCs are logged absolute and
@@ -5226,11 +5226,11 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
                "session. Restart the app to continue.\n", process ?: "?");
         log_user("[RUN] Injection channel unavailable: a previous injection "
                  "wedged (the device may reboot on its own — the stuck thread "
-                 "cannot be recovered). Restart Cyanide to continue.\n");
+                 "cannot be recovered). Restart Samae to continue.\n");
         remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
         return -1;
     }
-    // Every session in another app starts here. On an iOS beta Cyanide has no
+    // Every session in another app starts here. On an iOS beta Terminus has no
     // layout for them, and the older code below must not run either.
     if (terminus_backend_file_tools_only()) {
         log_user("[RC] Tweaks don't work on iOS betas yet. Nothing was changed.\n");
@@ -5238,7 +5238,7 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
         return -1;
     }
     // A13 / 39-bit Terminus sessions use upstream's Legacy engine. Route them
-    // here so every existing Cyanide caller (settings, tweak flows, the
+    // here so every existing Terminus caller (settings, tweak flows, the
     // self-test) gets the same init/destroy contract as the 42-bit Duo path.
     if (process && strcmp(process, "SpringBoard") == 0 &&
         TerminusA13LegacyDevice()) {
@@ -5371,7 +5371,7 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
     g_RC_pacKeyA = 0;
     g_RC_pacKeyB = 0;
 
-    if (cyanide_vphone_debug_build() &&
+    if (SamaeTerminusVPhoneDebugBuild() &&
         process && strcmp(process, "SpringBoard") == 0) {
         if (rc_vphone_bridge_ping()) {
             g_RC_vphoneBridge = true;
@@ -5677,7 +5677,7 @@ static int init_remote_call_internal(const char* process, bool useMigFilterBypas
     // the round-30 willResignActive early gate + pre-trap stop checks; this
     // budget bounds everything userspace CAN bound.)
     // Terminus H12 writes are ANE model loads (~250 ms each), so a single
-    // 8 s budget from the DarkSword fast path aborts a healthy init in the
+    // 8 s budget from the the legacy fast path aborts a healthy init in the
     // middle of the tro-dance/injection (the 04:46 run hit it after the
     // tro-dance but before the first real candidate was armed). Give the
     // Terminus path more room while keeping the 60 s init watchdog as the

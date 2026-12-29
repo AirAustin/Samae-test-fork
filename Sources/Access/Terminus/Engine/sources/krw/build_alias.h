@@ -13,8 +13,16 @@
 // for exactly these devices, against Apple's kernelcaches, with
 // tools/terminus/compare_kernelcaches.py (see VALIDATION.md).
 //
+// iPhone 11 (iPhone12,1) on 27.2 is 24B119 as IPSW and OTA, and 24B120 as an
+// OTA-only build for phones updating from 27.0.x that appledb lists only with
+// a prerequisite build. Both carry the same kernelcache.release.iphone12b
+// (member sha256 b3704e21..., decoded kernel 8cc8eccc...), so 24B120 reads
+// and downloads the 24B119 image (Revealer-team/Terminus #62, run on a
+// physical iPhone12,1/24B120).
+//
 // Returns the build whose profile and offsets apply: 24A446 for those pairs,
-// otherwise the build passed in. Never use it to download a kernelcache.
+// 24B119 for iPhone12,1 on 24B120, otherwise the build passed in. Except for
+// 24B120, never use it to download a kernelcache.
 static inline const char *KRWOffsetsBuild(const char *machine,
                                           const char *build) {
     static const char *const kPhones[] = {
@@ -36,6 +44,8 @@ static inline const char *KRWOffsetsBuild(const char *machine,
         "iPad13,17",
     };
     if (!machine || !build) return build;
+    if (strcmp(machine, "iPhone12,1") == 0 &&
+        strcmp(build, "24B120") == 0) return "24B119";
     const int is437 = strcmp(build, "24A437") == 0;
     if (!is437 && strcmp(build, "24A435") != 0) return build;
     for (size_t i = 0; i < sizeof(kPhones) / sizeof(kPhones[0]); ++i) {

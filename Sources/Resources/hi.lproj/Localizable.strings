@@ -3706,7 +3706,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "यह चयनित कैश फ़ोल्डर साफ़ करता है। कुछ फिर से डाउनलोड या रीइंडेक्स हो सकते हैं।";
 "Top Left" = "ऊपर बाएँ";
 "Top Right" = "ऊपर दाएँ";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Cyanide का डिफ़ॉल्ट लेआउट उपयोग करता है: घड़ी ऊपर बाएँ, बैटरी प्रतिशत ऊपर दाएँ, और मुक्त RAM नीचे बाएँ।";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Samae का डिफ़ॉल्ट लेआउट उपयोग करता है: घड़ी ऊपर बाएँ, बैटरी प्रतिशत ऊपर दाएँ, और मुक्त RAM नीचे बाएँ।";
 "iPad Dock" = "iPad डॉक";
 "iPad Dock disabled." = "iPad डॉक अक्षम किया गया।";
 "iPad Dock enabled." = "iPad डॉक सक्षम किया गया।";

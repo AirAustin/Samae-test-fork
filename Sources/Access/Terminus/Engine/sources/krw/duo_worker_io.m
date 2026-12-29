@@ -1,7 +1,7 @@
 // Part of Terminus, https://github.com/Revealer-team/Terminus
 // Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
-// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
-// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+// Modified for Terminus since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Terminus/terminus.
 
 #import "duo_worker_io.h"
 #import "duo_milestone.h"
@@ -1033,7 +1033,7 @@ static BOOL RCIOWorkerTROScript(
             goto release_mutex;
         }
     } else {
-        // Preserve Cyanide's validated 39-bit compatibility path.
+        // Preserve Terminus's validated 39-bit compatibility path.
         BOOL a13Tro =
             KRWDuoRemoteCallCurrentTarget() == KRWDuoRemoteCallTarget24B156A13;
         if (a13Tro) {
@@ -1096,7 +1096,7 @@ static BOOL RCIOWorkerTROScript(
      * Starting a new bulk-read model solely to verify this blocked stack slot
      * has repeatedly wedged after the successful store on iPhone19,4.  The
      * helper cannot consume X27 while its mutex still has our live owner; move
-     * directly to Cyanide's ownerless handoff.  If either exact store were not
+     * directly to Terminus's ownerless handoff.  If either exact store were not
      * to land, the later helper/guard proof fails closed without dispatching a
      * target PC. */
     result.phase = 6;

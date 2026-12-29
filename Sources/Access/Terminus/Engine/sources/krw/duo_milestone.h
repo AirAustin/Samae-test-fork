@@ -1,7 +1,7 @@
 // Part of Terminus, https://github.com/Revealer-team/Terminus
 // Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
-// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
-// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+// Modified for Terminus since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Terminus/terminus.
 
 #import <Foundation/Foundation.h>
 
@@ -196,7 +196,7 @@ FOUNDATION_EXPORT BOOL krw_duo_general_session_start(
 /// (threads_ro rotated). A SpringBoard/device reboot is required before the
 /// next session; the target thread cannot be safely re-armed in this boot.
 FOUNDATION_EXPORT BOOL TerminusDuoCleanupRequiresReboot(void);
-/// YES when that session ended cleanly otherwise: a new Cyanide process can
+/// YES when that session ended cleanly otherwise: a new Terminus process can
 /// open the next one, so closing and reopening the app is enough.
 FOUNDATION_EXPORT BOOL TerminusDuoCleanupReopenSuffices(void);
 FOUNDATION_EXPORT void krw_duo_general_session_stop(void);

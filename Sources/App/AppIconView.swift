@@ -107,7 +107,7 @@ enum IconStore {
     /// iOS 27.0–27.2.1, a broad imported token, or an unsandboxed build. Only
     /// then are other apps' bundles under /var/containers readable.
     private static var canReadBundles: Bool {
-        TerminusAccess.isActive || Hotd0g.hasBroadToken
+        SamaeTerminusAccess.isActive || Hotd0g.hasBroadToken
     }
 
     private static func bundleDirMap() -> [String: String] {

@@ -28,7 +28,7 @@ enum Hotd0gError: LocalizedError {
         case .access(let s):
             let message = L("Could not obtain access: ") + s
             #if !WIDGET_EXTENSION
-            if TerminusAccess.shouldUseTerminus {
+            if SamaeTerminusAccess.shouldUseTerminus {
                 return message + "\n\n" + L("Terminus hasn't opened file access. Open Settings → Test Access to retry or inspect the status.")
             }
             #endif
@@ -152,23 +152,23 @@ enum Hotd0g {
     /// through the normal hotd0g path. The widget extension keeps its existing
     /// path because Terminus runs in the app process.
     private static func ensureTerminus(for path: String, writable: Bool = false) throws {
-        guard TerminusAccess.shouldUseTerminus else { return }
+        guard SamaeTerminusAccess.shouldUseTerminus else { return }
         if hasTokenCoverage(for: path) { return }
         // Local/app-owned files and already-accessible paths never need the
         // kernel route. Missing paths likewise should not start Terminus.
         if access(path, writable ? W_OK : R_OK) == 0 { return }
         if access(path, F_OK) != 0 { return }
-        if !TerminusAccess.isActive {
-            _ = TerminusAccess.ensureAccess()
+        if !SamaeTerminusAccess.isActive {
+            _ = SamaeTerminusAccess.ensureAccess()
         }
-        guard TerminusAccess.shouldUseTerminus else {
+        guard SamaeTerminusAccess.shouldUseTerminus else {
             // The run failed and switched to hotd0g. Create/reuse the automatic
             // carrier now; the caller's XPC grant path handles the rest.
             _ = autoDiscoverCarrier()
             return
         }
         if !hasTokenCoverage(for: path) {
-            let detail = TerminusAccess.statusText
+            let detail = SamaeTerminusAccess.statusText
             throw Hotd0gError.access(detail.isEmpty ? "Terminus is not active" : detail)
         }
     }
@@ -312,8 +312,8 @@ enum Hotd0g {
     static func connect() -> Bool {
         if hasBroadToken { return true }
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus {
-            if TerminusAccess.ensureAccess() { return true }
+        if SamaeTerminusAccess.shouldUseTerminus {
+            if SamaeTerminusAccess.ensureAccess() { return true }
             _ = autoDiscoverCarrier()
         }
         #endif
@@ -338,7 +338,7 @@ enum Hotd0g {
         // group) need no escape — skip the XPC dance for them.
         if access(path, W_OK) == 0 { return }
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus, access(path, F_OK) != 0 {
+        if SamaeTerminusAccess.shouldUseTerminus, access(path, F_OK) != 0 {
             throw Hotd0gError.io("No such file or directory")
         }
         #endif
@@ -367,7 +367,7 @@ enum Hotd0g {
     private static func needsStorageClassGrant(_ path: String) -> Bool {
         guard isStorageClassPath(path), !isUnsandboxed else { return false }
         #if !WIDGET_EXTENSION
-        return TerminusAccess.isActive
+        return SamaeTerminusAccess.isActive
         #else
         return false
         #endif
@@ -516,7 +516,7 @@ enum Hotd0g {
         defer { carrierLock.unlock() }
         if isUnsandboxed || hasBroadToken { return true }
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus, TerminusAccess.ensureAccess() { return true }
+        if SamaeTerminusAccess.shouldUseTerminus, SamaeTerminusAccess.ensureAccess() { return true }
         #endif
         return discoverCarrierLocked()
     }
@@ -580,12 +580,12 @@ enum Hotd0g {
         try ensureTerminus(for: path)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
+        if SamaeTerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, R_OK) != 0, access(path, F_OK) != 0 {
             return nil
         }
         let direct = hasTokenCoverage(for: path) ||
-            (TerminusAccess.shouldUseTerminus && access(path, R_OK) == 0)
+            (SamaeTerminusAccess.shouldUseTerminus && access(path, R_OK) == 0)
         #else
         let direct = hasTokenCoverage(for: path)
         #endif
@@ -621,12 +621,12 @@ enum Hotd0g {
         try ensureTerminus(for: path, writable: true)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
+        if SamaeTerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, W_OK) != 0, access(path, F_OK) != 0 {
             throw Hotd0gError.io("No such file or directory (open)")
         }
         let direct = hasTokenCoverage(for: path) ||
-            (TerminusAccess.shouldUseTerminus && access(path, W_OK) == 0)
+            (SamaeTerminusAccess.shouldUseTerminus && access(path, W_OK) == 0)
         #else
         let direct = hasTokenCoverage(for: path)
         #endif
@@ -698,9 +698,9 @@ enum Hotd0g {
 
     static func isLocked(_ path: String) -> Bool? {
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus {
+        if SamaeTerminusAccess.shouldUseTerminus {
             do { try ensureTerminus(for: path) } catch { return nil }
-            guard TerminusAccess.shouldUseTerminus else {
+            guard SamaeTerminusAccess.shouldUseTerminus else {
                 return withTransportLock {
                     let result = dict(hd_file_flags(path))
                     guard result["ok"] as? Bool == true else { return nil }
@@ -721,9 +721,9 @@ enum Hotd0g {
 
     static func setLocked(_ path: String, _ locked: Bool) throws {
         #if !WIDGET_EXTENSION
-        if TerminusAccess.shouldUseTerminus {
+        if SamaeTerminusAccess.shouldUseTerminus {
             try ensureTerminus(for: path, writable: true)
-            guard TerminusAccess.shouldUseTerminus else {
+            guard SamaeTerminusAccess.shouldUseTerminus else {
                 try withTransportLock { try check(dict(hd_set_file_locked(path, locked))) }
                 return
             }

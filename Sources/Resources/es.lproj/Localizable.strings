@@ -3706,7 +3706,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "Esto borra las carpetas de caché seleccionadas. Algunas pueden volver a descargarse o reindexarse.";
 "Top Left" = "Arriba a la izquierda";
 "Top Right" = "Arriba a la derecha";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Usa el diseño predeterminado de Cyanide: reloj arriba a la izquierda, porcentaje de batería arriba a la derecha y RAM libre abajo a la izquierda.";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Usa el diseño predeterminado de Samae: reloj arriba a la izquierda, porcentaje de batería arriba a la derecha y RAM libre abajo a la izquierda.";
 "iPad Dock" = "Dock del iPad";
 "iPad Dock disabled." = "Dock del iPad desactivado.";
 "iPad Dock enabled." = "Dock del iPad activado.";

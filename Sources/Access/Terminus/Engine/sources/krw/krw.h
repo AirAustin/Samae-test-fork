@@ -20,7 +20,7 @@ typedef struct {
     uint64_t kernelBase;
 } KRWInfo;
 
-// Cyanide compatibility. The legacy profile metadata and the older
+// Terminus compatibility. The legacy profile metadata and the older
 // RemoteCall/duo overlay still read these bits while the dynamic KRW core is
 // being migrated; the new runtime API no longer reports a capability word.
 typedef NS_OPTIONS(uint64_t, KRWCapabilities) {

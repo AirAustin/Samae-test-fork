@@ -1,5 +1,5 @@
 #import "krw_internal.h"
-#import "cy_vm_stats.h"
+#import "SamaeTerminusVMStats.h"
 
 #import <mach/mach_host.h>
 #import <string.h>
@@ -7,9 +7,9 @@
 
 static const NSUInteger kHostVMInfo64PrimeCalls = 16;
 
-_Static_assert(sizeof(CYANIDE_VM_STATISTICS64) == 0x1a0,
+_Static_assert(sizeof(SAMAETERMINUS_VM_STATISTICS64) == 0x1a0,
                "24B156 HOST_VM_INFO64 layout changed");
-_Static_assert(CYANIDE_HOST_VM_INFO64_COUNT == 0x68,
+_Static_assert(SAMAETERMINUS_HOST_VM_INFO64_COUNT == 0x68,
                "24B156 HOST_VM_INFO64 count changed");
 
 static BOOL UsesComposedExactWrite(const KRWTarget *target) {
@@ -25,19 +25,19 @@ static NSData *HostVMInfo64Copy(NSUInteger calls,
                                 kern_return_t *lastReturn,
                                 mach_msg_type_number_t *lastCount) {
     if (calls == 0) calls = 1;
-    CYANIDE_VM_STATISTICS64 stats = {0};
+    SAMAETERMINUS_VM_STATISTICS64 stats = {0};
     kern_return_t result = KERN_FAILURE;
     mach_msg_type_number_t count = 0;
     for (NSUInteger index = 0; index < calls; ++index) {
         memset(&stats, 0, sizeof(stats));
-        count = CYANIDE_HOST_VM_INFO64_COUNT;
+        count = SAMAETERMINUS_HOST_VM_INFO64_COUNT;
         result = host_statistics64(mach_host_self(), HOST_VM_INFO64,
                                    (host_info64_t)&stats, &count);
-        if (result != KERN_SUCCESS || count != CYANIDE_HOST_VM_INFO64_COUNT) break;
+        if (result != KERN_SUCCESS || count != SAMAETERMINUS_HOST_VM_INFO64_COUNT) break;
     }
     if (lastReturn) *lastReturn = result;
     if (lastCount) *lastCount = count;
-    if (result != KERN_SUCCESS || count != CYANIDE_HOST_VM_INFO64_COUNT) return nil;
+    if (result != KERN_SUCCESS || count != SAMAETERMINUS_HOST_VM_INFO64_COUNT) return nil;
     return [NSData dataWithBytes:&stats length:sizeof(stats)];
 }
 

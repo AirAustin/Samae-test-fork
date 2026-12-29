@@ -1,6 +1,6 @@
 //
 //  PAC.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 4/4/26.
 //
@@ -8,8 +8,8 @@
 #import "RemoteCall.h"
 #import "Thread.h"
 #import "Exception.h"
-#import "../kexploit/kexploit_opa334.h"
-#import "../kexploit/kutils.h"
+#import "../Kernel/kexploit_opa334.h"
+#import "../Kernel/kutils.h"
 
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
@@ -400,7 +400,7 @@ static uint64_t pac_sign_cached(uint64_t address, uint64_t modifier,
 
     // Re-park for the next sign INSTEAD of thread_terminate.
     //
-    // Round 28 (Cyanide-2026-10-03-171344 / -173844 / -174049.ips — three
+    // Round 28 (the 2026-10-03-171344 panic log / -173844 / -174049.ips — three
     // identical EXC_BAD_ACCESS/CODESIGNING "Invalid Page" kills, pc poisoned
     // to 0xffff8001…): the round-26/27 park REPLIED to the exception with a
     // FABRICATED state (pc=thread_suspend signed by userspace pacia). States
@@ -549,7 +549,7 @@ static uint64_t remote_pac_gated(uint64_t remoteThreadAddr, uint64_t address, ui
     return remote_pac_oneshot(address, modifier, keyA, keyB);
 }
 
-// Round 21 (panics 1+3, Cyanide<->runningboardd ABBA): remote_pac creates a
+// Round 21 (panics 1+3, Terminus<->runningboardd ABBA): remote_pac creates a
 // thread and installs an exception port on it via thread_set_exception_ports
 // — an own-process exception-port trap, once per signing operation. Route the
 // whole operation through the lifecycle gate + process-wide serializer so it

@@ -1,9 +1,51 @@
 {
   "versions": [
     {
+      "version": "3.3",
+      "date": "2026-12-29",
+      "notes": "# Samae 3.3\n\nA major Terminus update with more confirmed devices, Experimental device support, and a new set of one-shot SpringBoard tweaks.\n\n## Terminus Beta 6 engine\n\n- Synced the bundled Terminus integration to upstream Beta 6 (main at `620b70d`), including **560 exact device/build profiles** and a kernel manifest. The default allowlist admits 151 pairs; 21 more can be tried through Experimental; beta builds get kernel access and file tools only.\n- **iPhone 16, 16 Plus and 16 Pro Max** on iOS 27.2.1 get the new write method and lower memory use while getting kernel access.\n- **iPhone 15 Pro and 15 Pro Max** on 27.2 and 27.2.1 can reach the Home Screen again; the engine finds the required value on the phone itself.\n- **iPhone 11 on 27.2** (build `24B120`) uses the `24B119` kernelcache and offsets. **iPhone 16 Pro Max** on 27.2 beta 2 (`24B5089g`) now has a runtime-validated RemoteCall target and supports tweaks.\n- **iPhone 13** models resolve their live process list again, iPhone 17 on 27.2.1 has its own `allproc` row, and the **A17 Pro shared-cache slide** fix covers 27.0.1.\n- The sealed model set is now **11 HWX templates**; the iPad Air 5/M1 profile is admitted on iPadOS 27.0 and 27.0.1.\n- Terminus kernel access remains limited to iOS 27.0–27.2.1. iOS 27.3 and later keep the hotd0g/Splork route.\n\n## Experimental devices\n\n- **Settings → Access** now has an **Experimental Terminus** switch when the device has a provisional manifest profile that is not on the default allowlist yet. Enabling it can make a run fail or restart the iPhone; the existing **Run Terminus** confirmation still applies.\n- Devices that the upstream project has not confirmed can now be tried without waiting for a new Samae build.\n\n## One-Shot Tweaks\n\n- New **One-Shot Tweaks** tool: Disable App Library, Disable Icon Fly-In, Hide New App Dots, Hide Dock Background, Hide Page Dots, Zero Wake Animation, Zero Backlight Fade, Double-Tap to Lock, and Drag Coefficient.\n- **Home Layout Extras** adds Home Screen and Dock padding and per-icon scaling, including smaller icons.\n- **iPad Dock** now works on iOS 27. The installed Dock and SBCustomizer include the upstream Beta 6 fixes.\n- One Apply handles all selected one-shot tweaks in a single SpringBoard session. Terminus still allows one session per launch, so reopen Samae before another Apply or Restore.\n\n## Names and cleanup\n\n- App-visible names, errors, logs, localization and release history now use **Samae** and **Terminus** instead of third-party names. Upstream source and license notices remain.\n- The Terminus tree is reorganized for clarity: TitleCase folders (`Tweaks`, `Kernel`, `Utils`, `Research`, `Engine/Sources`, `Engine/Resources`, `Engine/ThirdParty`) and `SamaeTerminus...` names for Samae-owned files and symbols. Legacy third-party internal identifiers are gone; the bundled AGPL license file is `LICENSE-AGPL-3.0.txt`.\n\n## Build\n\n- Version **3.3 (17)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "cpu",
+          "title": "Terminus Beta 6 engine",
+          "detail": "560 device profiles, 11 sealed templates, iPhone 16 and 15 Pro Max fixes, iPhone 11 24B120 and iPhone 16 Pro Max beta 2."
+        },
+        {
+          "icon": "flask.fill",
+          "title": "Experimental Terminus",
+          "detail": "Try provisional device profiles from Settings > Access. A run can fail or restart the iPhone."
+        },
+        {
+          "icon": "wand.and.stars",
+          "title": "One-Shot Tweaks",
+          "detail": "Disable App Library, icon fly-in, new-app dots, dock and page dots, wake and backlight, Double-Tap to Lock and Drag Coefficient."
+        },
+        {
+          "icon": "square.dashed.inset.filled",
+          "title": "Home Layout Extras",
+          "detail": "Add Home Screen and Dock padding and scale icons for a smaller or larger layout."
+        },
+        {
+          "icon": "dock.rectangle",
+          "title": "iPad Dock on iOS 27",
+          "detail": "The Dock now creates correctly on iOS 27, with the SBCustomizer Beta 6 fixes."
+        },
+        {
+          "icon": "network",
+          "title": "Process and cache fixes",
+          "detail": "Live process lookup for iPhone 13 and iPhone 17 on 27.2.1, plus A17 Pro shared-cache discovery."
+        },
+        {
+          "icon": "tag",
+          "title": "SamaeTerminus naming throughout",
+          "detail": "Clear SamaeTerminus file, folder and symbol names across Terminus, with no legacy vendor names in the app."
+        }
+      ]
+    },
+    {
       "version": "3.2.1",
       "date": "2026-12-29",
-      "notes": "# Samae 3.2.1\n\nFixes a regression in 3.2 where changing the resolution rebooted the device instead of applying the new size.\n\n## Change Resolution\n\n- **Resolution changes no longer reboot the device.** Samae now releases the Terminus kernel/ANE session and restores its socket carrier before starting the NeoSpring respring. iOS can no longer tear the app down with the modified socket still open, so the resolution persists and is applied after SpringBoard restarts.\n- **Custom dimensions work again.** Enter any width from 320–4096 and height from 480–4096; values above the current device's native resolution (for example, larger than an iPhone Pro Max preset) produce smaller UI elements. The existing device presets are unchanged.\n\n## Respring safety\n\n- Every respring request now stops the active Duo/A13 SpringBoard session and runs Cyanide's terminal kernel cleanup before the respring begins. A “Refreshing SpringBoard…” overlay is shown while cleanup finishes, which can take a few seconds.\n- This completes the `sbflush` lifecycle fix from 3.2. Background and termination cleanup were already covered, but a respring could end Samae before the ten-second background timer fired.\n\n## Build\n\n- Version **3.2.1 (15)**, arm64e.\n",
+      "notes": "# Samae 3.2.1\n\nFixes a regression in 3.2 where changing the resolution rebooted the device instead of applying the new size.\n\n## Change Resolution\n\n- **Resolution changes no longer reboot the device.** Samae now releases the Terminus kernel/ANE session and restores its socket carrier before starting the NeoSpring respring. iOS can no longer tear the app down with the modified socket still open, so the resolution persists and is applied after SpringBoard restarts.\n- **Custom dimensions work again.** Enter any width from 320–4096 and height from 480–4096; values above the current device's native resolution (for example, larger than an iPhone Pro Max preset) produce smaller UI elements. The existing device presets are unchanged.\n\n## Respring safety\n\n- Every respring request now stops the active Duo/A13 SpringBoard session and runs the terminal kernel cleanup before the respring begins. A “Refreshing SpringBoard…” overlay is shown while cleanup finishes, which can take a few seconds.\n- This completes the `sbflush` lifecycle fix from 3.2. Background and termination cleanup were already covered, but a respring could end Samae before the ten-second background timer fired.\n\n## Build\n\n- Version **3.2.1 (15)**, arm64e.\n",
       "items": [
         {
           "icon": "rectangle.ratio.3.to.4",
@@ -25,11 +67,11 @@
     {
       "version": "3.2",
       "date": "2026-12-29",
-      "notes": "# Samae 3.2\n\nA Terminus reliability release: Cyanide's Test 2 engine, SpringBoard tweaks that hand SpringBoard back as soon as they finish, and kernel-access cleanup before the app leaves the foreground.\n\n## Terminus engine\n\n- Synced with Cyanide **test/beta-6-test2** (commit `599427b`, including **test/beta-6-test1** at `8fc7264`): full exploit entry point, persistence, device prober, live PID-hash process lookup, RemoteCall and A13 session code, all 108 exact target rows and 13 sealed HWX templates.\n- **iPhone 16 / 16 Plus / 16e** KASLR memory holds are capped at 2560 MB, memory is released faster under pressure, and iPhone 16 on iOS 27.2.1 uses the corrected two-map zero carrier.\n- **iPhone 15 Pro on iOS 27.2.1** offsets and **iPad Air 5 / M1** Terminus and RemoteCall support, including the iPadOS 27.0 `24A437` profile.\n- iOS 27.0–27.2 **beta iPhones** get kernel access and file tools only; SpringBoard tweaks remain unavailable and say why.\n- **Run Terminus** on A18, A18 Pro and M4 always starts a fresh backend, even when cached sandbox tokens already exist. Automatic starts still never open a fresh chain on those chips.\n- **Arrange Pages** removes trailing empty Home Screen pages.\n\n## SpringBoard freeze fix\n\n- **5 App Dock**, Hide Labels and the other one-shot SpringBoard actions now release the Duo SpringBoard session as soon as the action finishes. The open session had left SpringBoard's main thread held, freezing the device a second or two after the tweak applied.\n- Terminus's Duo worker allows one session per process, so **reopen Samae before running another SpringBoard tweak**. Applied tweaks persist after the session closes.\n\n## Socket-carrier cleanup\n\n- Samae stops the active Duo or A13 SpringBoard session and releases the Terminus ANE/KRW socket carrier **synchronously on termination**, and about **10 seconds after entering the background**. This mirrors Cyanide's `2a79990` fix for the `sbflush` (`uipc_socket2.c`) kernel panic when the app exits with the socket carrier open.\n- Cached file-access tokens keep working after the kernel session is released, and **Run Terminus** starts a fresh backend when needed.\n\n## Device safety and diagnostics\n\n- **iPhone Duo (`iPhone19,4`)**: MobileGestalt's **Enable iPadOS UI** is disabled because enabling it can boot-loop this model. The switch cannot be re-enabled, and Apply removes an existing iPadOS UI override.\n- Session logs name the real model, for example **iPhone 16 (iPhone17,3)**, instead of just “iPhone”.\n\n## Build\n\n- Version **3.2 (14)**, arm64e.\n",
+      "notes": "# Samae 3.2\n\nA Terminus reliability release: the Test 2 Terminus engine, SpringBoard tweaks that hand SpringBoard back as soon as they finish, and kernel-access cleanup before the app leaves the foreground.\n\n## Terminus engine\n\n- Synced with the upstream **test/beta-6-test2** (commit `599427b`, including **test/beta-6-test1** at `8fc7264`): full exploit entry point, persistence, device prober, live PID-hash process lookup, RemoteCall and A13 session code, all 108 exact target rows and 13 sealed HWX templates.\n- **iPhone 16 / 16 Plus / 16e** KASLR memory holds are capped at 2560 MB, memory is released faster under pressure, and iPhone 16 on iOS 27.2.1 uses the corrected two-map zero carrier.\n- **iPhone 15 Pro on iOS 27.2.1** offsets and **iPad Air 5 / M1** Terminus and RemoteCall support, including the iPadOS 27.0 `24A437` profile.\n- iOS 27.0–27.2 **beta iPhones** get kernel access and file tools only; SpringBoard tweaks remain unavailable and say why.\n- **Run Terminus** on A18, A18 Pro and M4 always starts a fresh backend, even when cached sandbox tokens already exist. Automatic starts still never open a fresh chain on those chips.\n- **Arrange Pages** removes trailing empty Home Screen pages.\n\n## SpringBoard freeze fix\n\n- **5 App Dock**, Hide Labels and the other one-shot SpringBoard actions now release the Duo SpringBoard session as soon as the action finishes. The open session had left SpringBoard's main thread held, freezing the device a second or two after the tweak applied.\n- Terminus's Duo worker allows one session per process, so **reopen Samae before running another SpringBoard tweak**. Applied tweaks persist after the session closes.\n\n## Socket-carrier cleanup\n\n- Samae stops the active Duo or A13 SpringBoard session and releases the Terminus ANE/KRW socket carrier **synchronously on termination**, and about **10 seconds after entering the background**. This mirrors the upstream `2a79990` fix for the `sbflush` (`uipc_socket2.c`) kernel panic when the app exits with the socket carrier open.\n- Cached file-access tokens keep working after the kernel session is released, and **Run Terminus** starts a fresh backend when needed.\n\n## Device safety and diagnostics\n\n- **iPhone Duo (`iPhone19,4`)**: MobileGestalt's **Enable iPadOS UI** is disabled because enabling it can boot-loop this model. The switch cannot be re-enabled, and Apply removes an existing iPadOS UI override.\n- Session logs name the real model, for example **iPhone 16 (iPhone17,3)**, instead of just “iPhone”.\n\n## Build\n\n- Version **3.2 (14)**, arm64e.\n",
       "items": [
         {
           "icon": "wrench.and.screwdriver",
-          "title": "Cyanide Test 2 Terminus engine",
+          "title": "Terminus Test 2 engine",
           "detail": "iPhone 16, 16 Plus and 16e fixes, iPad Air 5/M1 support, live PID-hash process lookup, and iOS 27 beta file tools."
         },
         {

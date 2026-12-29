@@ -72,8 +72,8 @@ private func scanSideloadedApps() -> [ThreeAppBypassApp] {
 }
 
 private func bypassSideloadedApps(_ paths: [String]) -> (Int, [String]) {
-    guard TerminusAccess.ensureAccess() else {
-        let reason = TerminusAccess.statusText
+    guard SamaeTerminusAccess.ensureAccess() else {
+        let reason = SamaeTerminusAccess.statusText
         return (0, [reason.isEmpty ? "Terminus is not active." : reason])
     }
     var changed = 0
@@ -134,8 +134,8 @@ final class ThreeAppBypassModel: ObservableObject {
         busy = true
         busyTitle = L("Scanning sideloaded apps…")
         let outcome = await Task.detached(priority: .userInitiated) { () -> (apps: [ThreeAppBypassApp], error: String?) in
-            guard TerminusAccess.ensureAccess() else {
-                let detail = TerminusAccess.statusText
+            guard SamaeTerminusAccess.ensureAccess() else {
+                let detail = SamaeTerminusAccess.statusText
                 return ([], detail.isEmpty ? "Terminus is not active." : detail)
             }
             return (scanSideloadedApps(), nil)

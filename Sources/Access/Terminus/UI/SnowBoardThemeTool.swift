@@ -203,7 +203,7 @@ struct SnowBoardThemeTool: View {
             }
             .samaeBannerRow()
 
-            TerminusAccessNotice(isActive: app.isTerminusUser)
+            SamaeTerminusAccessNotice(isActive: app.isTerminusUser)
 
             Section {
                 Button {

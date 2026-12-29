@@ -94,7 +94,7 @@ final class AppModel: ObservableObject {
         guard !isRespringing, !isPreparingRespring else { return }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
         // A respring can end this process before the background cleanup runs.
-        // Release the Terminus kernel/socket carrier first, as Cyanide does
+        // Release the Terminus kernel/socket carrier first, as Terminus does
         // before its own respring; otherwise the kernel can panic in sbflush
         // and reboot the device instead of merely restarting SpringBoard.
         guard SamaeTerminusKernelSessionActive() else {
@@ -122,11 +122,11 @@ final class AppModel: ObservableObject {
     var hasCarrier: Bool { carrierPath != nil }
     /// The effective route. This flips to false after Terminus fails, so the
     /// Settings screen offers the hotd0g fallback instead of another dead end.
-    var isTerminusMode: Bool { TerminusAccess.shouldUseTerminus }
+    var isTerminusMode: Bool { SamaeTerminusAccess.shouldUseTerminus }
     /// Terminus-only tools are shown only while Terminus access is actually
     /// active, not merely because the device is on a Terminus-capable build.
     var isTerminusUser: Bool {
-        isTerminusMode && (terminusActive || TerminusAccess.isActive)
+        isTerminusMode && (terminusActive || SamaeTerminusAccess.isActive)
     }
     /// Whether file access actually works now — Terminus, a carrier, an
     /// imported token, or an unsandboxed build all count. A failed Terminus run
@@ -134,15 +134,15 @@ final class AppModel: ObservableObject {
     var accessReady: Bool {
         if Hotd0g.isUnsandboxed { return true }
         guard accessEstablished else { return false }
-        if TerminusAccess.shouldUseTerminus {
-            return terminusActive || TerminusAccess.isActive || Hotd0g.hasBroadToken
+        if SamaeTerminusAccess.shouldUseTerminus {
+            return terminusActive || SamaeTerminusAccess.isActive || Hotd0g.hasBroadToken
         }
         return carrierPath != nil || Hotd0g.hasBroadToken || Hotd0g.carrierHasFpid
     }
     var carrierDetail: String {
         if Hotd0g.isUnsandboxed { return L("Full access — no sandbox") }
-        if TerminusAccess.shouldUseTerminus {
-            if terminusActive || TerminusAccess.isActive {
+        if SamaeTerminusAccess.shouldUseTerminus {
+            if terminusActive || SamaeTerminusAccess.isActive {
                 return L("Terminus kernel access")
             }
             if Hotd0g.hasBroadToken { return L("Connected via sandbox token") }
@@ -185,12 +185,12 @@ final class AppModel: ObservableObject {
             AppModel.forceEstablishAccess()
         }.value
         // Reflect the resulting state on the main actor.
-        terminusActive = TerminusAccess.isActive
-        if TerminusAccess.shouldUseTerminus { terminusStatus = TerminusAccess.statusText }
+        terminusActive = SamaeTerminusAccess.isActive
+        if SamaeTerminusAccess.shouldUseTerminus { terminusStatus = SamaeTerminusAccess.statusText }
         if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
         if ok { accessEstablished = true }
         needsCarrier = !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
-        if TerminusAccess.isActive && !TerminusAccess.requiresManualStart {
+        if SamaeTerminusAccess.isActive && !SamaeTerminusAccess.requiresManualStart {
             // Load the ANE/kernel backend in the background so the first
             // Terminus tweak does not have to wait for it.
             Task.detached(priority: .utility) {
@@ -211,12 +211,12 @@ final class AppModel: ObservableObject {
         // Retry once even after a fallback latch. The launch path is allowed
         // only one attempt; a transient kernelcache/ANE failure should not make
         // the user press Test Access to try again.
-        if TerminusAccess.isSupported,
-           TerminusAccess.ensureAccess(retry: true, userInitiated: false) { return true }
+        if SamaeTerminusAccess.isSupported,
+           SamaeTerminusAccess.ensureAccess(retry: true, userInitiated: false) { return true }
         _ = Hotd0g.autoDiscoverCarrier()
         _ = Hotd0g.connect()
 
-        var paths = [
+        let paths = [
             "/private/var/mobile/Library",
             "/private/var/mobile/Library/FrontBoard",
             "/private/var/mobile/Library/Caches",
@@ -235,7 +235,7 @@ final class AppModel: ObservableObject {
                 SamaeLog.shared.append("[access] prepare grant failed for \(path): \(error.localizedDescription)")
             }
         }
-        return granted > 0 || TerminusAccess.isActive || Hotd0g.isUnsandboxed
+        return granted > 0 || SamaeTerminusAccess.isActive || Hotd0g.isUnsandboxed
     }
 
     func bootstrap() async {
@@ -243,7 +243,7 @@ final class AppModel: ObservableObject {
         Hotd0g.installLogger()
         SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(DeviceIdentity.displayName)")
         SamaeLog.shared.append("[app] signing: " + Hotd0g.signingSummary())
-        if TerminusAccess.shouldUseTerminus {
+        if SamaeTerminusAccess.shouldUseTerminus {
             SamaeLog.shared.append("[access] Terminus preferred (iOS 27.0–27.2.1, build 24A/24B); automatic hotd0g/Splork fallback is enabled")
             needsCarrier = false
             carrierError = nil
@@ -323,23 +323,23 @@ final class AppModel: ObservableObject {
     /// fails on iOS 27.0–27.2.1, the same process immediately switches to the
     /// automatic hotd0g carrier + Splork fallback. Explicit retries use
     /// `retry: true`; the launch path tries once per process. `userInitiated`
-    /// is required for a fresh A18/M4 chain, matching Cyanide's safety gate.
+    /// is required for a fresh A18/M4 chain, matching Terminus's safety gate.
     func startTerminus(retry: Bool = false, userInitiated: Bool = false) {
-        guard TerminusAccess.isSupported else { return }
+        guard SamaeTerminusAccess.isSupported else { return }
         if isStartingTerminus { return }
-        if retry { TerminusAccess.resetUnfinishedAttempts() }
-        if TerminusAccess.isActive && !retry {
+        if retry { SamaeTerminusAccess.resetUnfinishedAttempts() }
+        if SamaeTerminusAccess.isActive && !retry {
             terminusActive = true
-            terminusStatus = TerminusAccess.statusText
+            terminusStatus = SamaeTerminusAccess.statusText
             return
         }
         isStartingTerminus = true
         terminusStatus = L("Starting Terminus…")
         Task { [weak self] in
             let outcome = await Task.detached(priority: .userInitiated) {
-                let ok = TerminusAccess.ensureAccess(retry: retry,
+                let ok = SamaeTerminusAccess.ensureAccess(retry: retry,
                                                      userInitiated: userInitiated)
-                return (ok, TerminusAccess.statusText)
+                return (ok, SamaeTerminusAccess.statusText)
             }.value
             guard let self else { return }
             self.isStartingTerminus = false
@@ -349,7 +349,7 @@ final class AppModel: ObservableObject {
             if outcome.0 {
                 self.needsCarrier = false
                 self.accessEstablished = true
-            } else if TerminusAccess.isFallbackActive {
+            } else if SamaeTerminusAccess.isFallbackActive {
                 self.accessEstablished = false
                 self.isPreparingFallback = true
                 await self.prepareHotd0gAccess()
@@ -386,22 +386,22 @@ final class AppModel: ObservableObject {
         isTestingAccess = true
         Task.detached(priority: .userInitiated) {
             func badge(_ ok: Bool) -> String { ok ? "\u{2705}" : "\u{274C}" }
-            let terminusBuild = TerminusAccess.isSupported
+            let terminusBuild = SamaeTerminusAccess.isSupported
             var terminusOK = false
             var terminusStatus = ""
             if terminusBuild {
-                TerminusAccess.resetUnfinishedAttempts()
-                terminusOK = TerminusAccess.ensureAccess(retry: true,
+                SamaeTerminusAccess.resetUnfinishedAttempts()
+                terminusOK = SamaeTerminusAccess.ensureAccess(retry: true,
                                                          userInitiated: true)
-                terminusStatus = TerminusAccess.statusText
+                terminusStatus = SamaeTerminusAccess.statusText
             }
             // If that failed on 27.0–27.2.1, prepare the same automatic
             // hotd0g/Splork fallback used by the launch path before probing it.
-            if TerminusAccess.isFallbackActive {
+            if SamaeTerminusAccess.isFallbackActive {
                 _ = Hotd0g.autoDiscoverCarrier()
                 _ = MCMExploit.acquireAutoToken()
             }
-            let terminusMode = TerminusAccess.shouldUseTerminus
+            let terminusMode = SamaeTerminusAccess.shouldUseTerminus
             var sections: [String] = []
             var checks: [AccessCheckReport.Check] = []
             func check(_ title: String, _ status: AccessCheckReport.Status, _ detail: String = "") {
@@ -420,7 +420,7 @@ final class AppModel: ObservableObject {
                 sections.append("\u{1F9E0} " + L("Terminus (iOS 27.0–27.2.1)"))
                 sections.append("   " + badge(terminusOK) + " " + L("Kernel read/write and sandbox tokens"))
                 if !terminusStatus.isEmpty { sections.append("   " + terminusStatus) }
-                let roots = TerminusAccess.consumedRoots
+                let roots = SamaeTerminusAccess.consumedRoots
                 if !roots.isEmpty {
                     sections.append("   " + L("Covered roots: ") + roots.joined(separator: ", "))
                 }

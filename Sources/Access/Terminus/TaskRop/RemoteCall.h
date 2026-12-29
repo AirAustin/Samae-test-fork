@@ -1,6 +1,6 @@
 //
 //  RemoteCall.h
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/29/26.
 //
@@ -162,7 +162,7 @@ const char *remote_call_init_failure_description(RemoteCallInitFailure failure);
 int  remote_call_inflight_count(void);
 // Round 41: tro-dance helpers that never returned from the kernel (wedged).
 // This is NOT included in remote_call_inflight_count() (that counts guard
-// begin/end ops). >0 means a Cyanide thread is parked in-kernel: the
+// begin/end ops). >0 means a Terminus thread is parked in-kernel: the
 // process must not exit (un-reaped corpse → black screen on reopen), and
 // arming is already fail-closed process-wide once this is nonzero. The
 // round-40 suspend/exit drains poll this too.
@@ -186,7 +186,7 @@ void remote_call_retry_pending_cleanup(void);
 
 // Posted (main queue) when the init watchdog fires, so the UI can offer a
 // guided restart instead of leaving the user with a silently dead channel.
-#define kRemoteCallInitWedgedNotification @"CyanideRemoteCallInitWedged"
+#define kRemoteCallInitWedgedNotification @"SamaeTerminusRemoteCallInitWedged"
 
 // NSUserDefaults key (Launch Option, default NO): when the init watchdog
 // latches a wedge, deliberately panic the kernel via KRW instead of waiting

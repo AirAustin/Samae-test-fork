@@ -27,7 +27,7 @@ def _cache_path(path):
     key = "%s:%d:%d:%d" % (os.path.abspath(path), st.st_size,
                            int(st.st_mtime), CACHE_VERSION)
     digest = hashlib.sha1(key.encode()).hexdigest()[:16]
-    root = os.path.join(os.path.expanduser("~"), ".cache", "cyanide-rcfinder")
+    root = os.path.join(os.path.expanduser("~"), ".cache", "samae-terminus-rcfinder")
     os.makedirs(root, exist_ok=True)
     return os.path.join(root, digest + ".pickle")
 

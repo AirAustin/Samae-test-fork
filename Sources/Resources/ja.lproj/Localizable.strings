@@ -3706,7 +3706,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "選択したキャッシュフォルダを消去します。一部は再ダウンロードまたは再インデックスされる場合があります。";
 "Top Left" = "左上";
 "Top Right" = "右上";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Cyanide の既定のレイアウトを使用します：時計は左上、バッテリー残量は右上、空き RAM は左下。";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Samae の既定のレイアウトを使用します：時計は左上、バッテリー残量は右上、空き RAM は左下。";
 "iPad Dock" = "iPad の Dock";
 "iPad Dock disabled." = "iPad の Dock を無効にしました。";
 "iPad Dock enabled." = "iPad の Dock を有効にしました。";

@@ -2,7 +2,10 @@
 
 #import "kaslr_slide.h"
 #import "grabkernel.h"
-#import "cy_vm_stats.h"
+#import "SamaeTerminusVMStats.h"
+#import "build_alias.h"
+#import "../../../Kernel/os_version_gate.h"
+#import "kernel_manifest.h"
 
 #import <CommonCrypto/CommonDigest.h>
 #import <errno.h>
@@ -23,19 +26,19 @@ static NSData *S9HostVMInfo64Copy(NSUInteger calls,
                                   kern_return_t *lastReturn,
                                   mach_msg_type_number_t *lastCount) {
     if (calls == 0) calls = 1;
-    CYANIDE_VM_STATISTICS64 stats = {0};
+    SAMAETERMINUS_VM_STATISTICS64 stats = {0};
     kern_return_t result = KERN_FAILURE;
     mach_msg_type_number_t count = 0;
     for (NSUInteger index = 0; index < calls; ++index) {
         memset(&stats, 0, sizeof(stats));
-        count = CYANIDE_HOST_VM_INFO64_COUNT;
+        count = SAMAETERMINUS_HOST_VM_INFO64_COUNT;
         result = host_statistics64(mach_host_self(), HOST_VM_INFO64,
                                    (host_info64_t)&stats, &count);
-        if (result != KERN_SUCCESS || count != CYANIDE_HOST_VM_INFO64_COUNT) break;
+        if (result != KERN_SUCCESS || count != SAMAETERMINUS_HOST_VM_INFO64_COUNT) break;
     }
     if (lastReturn) *lastReturn = result;
     if (lastCount) *lastCount = count;
-    if (result != KERN_SUCCESS || count != CYANIDE_HOST_VM_INFO64_COUNT) return nil;
+    if (result != KERN_SUCCESS || count != SAMAETERMINUS_HOST_VM_INFO64_COUNT) return nil;
     return [NSData dataWithBytes:&stats length:sizeof(stats)];
 }
 
@@ -487,6 +490,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     NSString *os = [machine.lowercaseString hasPrefix:@"ipad"] ?
         @"iPadOS" : @"iOS";
     NSString *imageBuild = build;
+    if ([machine isEqualToString:@"iPhone12,1"] &&
+        [build isEqualToString:@"24B120"]) {
+        // iPhone 11 on 27.2 reports 24B120 (OTA only; appledb lists it with a
+        // prerequisite build), but ships the 24B119
+        // kernelcache.release.iphone12b (Revealer-team/Terminus #62).
+        imageBuild = @"24B119";
+    }
     if ([machine isEqualToString:@"iPhone19,4"] &&
         [build isEqualToString:@"24A94232"]) {
         // 24A94232 is the factory-preinstalled 27.1 build. It has no public
@@ -721,6 +731,11 @@ static void KSLideLogToContext(void *opaque, const char *message) {
 }
 
 - (BOOL)initializeWithError:(NSError **)error {
+    // Terminus: the last check before any kernel work; see os_version_gate.h.
+    if (!SamaeTerminusOSAllowed()) {
+        return [self fail:@"blocked: Samae only runs on iOS 27.0 to 27.2.1"
+                         code:11 error:error];
+    }
     if (self.ready) return YES;
     _kaslrRecoveryFailed = NO;
     NSString *machine = SysctlString("hw.machine") ?: @"";
@@ -795,6 +810,16 @@ static void KSLideLogToContext(void *opaque, const char *message) {
                     }
                 }
                 kernelcachePath = cacheURL.path;
+                char kcDigest[65] = {0};
+                if (kslide_kernelcache_sha256(cacheURL.fileSystemRepresentation,
+                                              kcDigest)) {
+                    const KRWKernelManifestEntry *group =
+                        KRWKernelManifestFindBySHA(machine.UTF8String, kcDigest);
+                    [self emit:[NSString stringWithFormat:
+                        @"KASLR KERNELCACHE sha256=%s manifest=%s group=%zu",
+                        kcDigest, group ? group->identifier : "none",
+                        KRWKernelManifestGroupSize(kcDigest)]];
+                }
                 [self emit:preexistingCache ?
                     @"KASLR using cached exact-build kernelcache" :
                     @"KASLR exact-build kernelcache ready"];

@@ -1,8 +1,9 @@
 # rcfinder: draft RemoteCall offsets from a kernelcache
 
 `rcfinder.py` drafts the `KRWDuoRemoteCallOffsets` block (in
-`Cyanide/terminus/sources/krw/offsets_24a94425.h`) for a device and build that
-Cyanide doesn't support yet. It needs only the kernelcache, not the device.
+`Sources/Access/Terminus/Engine/Sources/KRW/offsets_24a94425.h`) for a device
+and build that the upstream Terminus integration doesn't support yet. It needs
+only the kernelcache, not the device.
 
 It's plain Python 3 with no extra modules. You don't need a disassembler or
 symbols.
@@ -10,7 +11,7 @@ symbols.
 ## How it works
 
 The offsets aren't searched for from scratch. They are **ported from a
-kernelcache whose offsets Cyanide already ships**:
+kernelcache whose offsets the upstream Terminus integration already ships**:
 
 1. Both kernels are indexed: functions, the C strings each function uses,
    calls, and every load, store or add with an immediate offset.
@@ -31,12 +32,13 @@ kernelcache whose offsets Cyanide already ships**:
    PID hash, the task policy) vote through every reference to them.
 
 Reference values come straight from `offsets_24a94425.h`, so the finder
-always uses what Cyanide ships.
+always uses what the upstream Terminus integration ships.
 
 ## Usage
 
 Get the decompressed kernelcache of the new device and of a reference
-device (pick the closest chip and build that Cyanide supports):
+device (pick the closest chip and build that the upstream Terminus
+integration supports):
 
 ```bash
 ipsw download ipsw --device iPhone17,2 --build 24B156 --kernel
@@ -52,7 +54,7 @@ python3 tools/terminus/rcfinder/rcfinder.py \
 
 `--ref-target` is the `KRWDuoRemoteCallTarget…` suffix of the reference
 (`24B156A13`, `24A446H18`, `24A94425`, …). The first run on a kernel takes
-about a minute. The index is cached under `~/.cache/cyanide-rcfinder`.
+about a minute. The index is cached under `~/.cache/samae-terminus-rcfinder`.
 
 `--expect TARGET` compares each result with an existing block. Use it to
 test the finder on two kernels that both have offsets.
@@ -95,7 +97,7 @@ directions with `--expect`. Each direction checks 36 fields:
   `task_threads` move between these kernels and are mostly reached through
   function arguments, not `current_thread()`. Expect `CHECK BY HAND` there.
 - **`proc_name`:** the finder maps `p_name` to `p_name` and `p_comm` to
-  `p_comm`. It reports whichever the reference block uses. Cyanide needs
+  `p_comm`. It reports whichever the reference block uses. Samae Terminus needs
   `p_comm`, the 17-byte name; `p_name` is 0x11 after it. Note: the 24A94425
   and 24A446 blocks use 0x56d, which is `p_name`. On those kernels `p_comm`
   is 0x55c.

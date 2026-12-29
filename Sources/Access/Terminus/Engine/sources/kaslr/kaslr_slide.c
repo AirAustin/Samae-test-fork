@@ -1,7 +1,7 @@
 // Part of Terminus, https://github.com/Revealer-team/Terminus
 // Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
-// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
-// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+// Modified for Terminus since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Terminus/terminus.
 
 /* Freed-page KASLR resolver by @ecc521 (https://x.com/ecc521).
  *
@@ -23,6 +23,7 @@
  * Exit 0 with the slide, 1 if none was found within the time budget.
  */
 #define _DARWIN_C_SOURCE
+#include <CommonCrypto/CommonDigest.h>
 #include <compression.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -121,13 +122,16 @@ static void kc_release(void)
 	kc_uuid[0] = 0;
 }
 
-/* The UUID taken is com.apple.kernel's own LC_UUID, which is what kern.uuid
- * reports; the collection's top-level LC_UUID never matches it. */
-static int kc_try(const char *path)
+/* Map a kernelcache file and return its kernel: the LZFSE payload of the IMG4
+ * wrapper, or the file itself when it is a bare Mach-O. The caller owns
+ * *mapOut / *mapLenOut. Terminus: split out of kc_try() so the identity probe
+ * can hash the same decoded kernel the loader uses. */
+static int kc_decode_file(const char *path, const unsigned char **kcOut,
+                          size_t *kcLenOut, unsigned char **mapOut,
+                          size_t *mapLenOut)
 {
 	struct stat st;
 	int fd = open(path, O_RDONLY);
-	kc_release();
 	if (fd < 0)
 		return -1;
 	if (fstat(fd, &st) || st.st_size < (off_t)sizeof(struct mach_header_64)) {
@@ -152,26 +156,65 @@ static int kc_try(const char *path)
 	if (off) {
 		size_t cap = 512u << 20;
 		unsigned char *dst = mmap(NULL, cap, PROT_READ | PROT_WRITE,
-					  MAP_PRIVATE | MAP_ANON, -1, 0);
+		                          MAP_PRIVATE | MAP_ANON, -1, 0);
 		if (dst == MAP_FAILED) {
 			munmap(raw, (size_t)st.st_size);
 			return -1;
 		}
 		size_t n = compression_decode_buffer(dst, cap, raw + off,
-						     (size_t)st.st_size - off, NULL,
-						     COMPRESSION_LZFSE);
+		                                     (size_t)st.st_size - off, NULL,
+		                                     COMPRESSION_LZFSE);
 		munmap(raw, (size_t)st.st_size);
 		if (!n) {
 			munmap(dst, cap);
 			return -1;
 		}
-		kc = kc_map = dst;
-		kc_len = n;
-		kc_map_len = cap;
+		*kcOut = dst;
+		*kcLenOut = n;
+		*mapOut = dst;
+		*mapLenOut = cap;
 	} else {
-		kc = kc_map = raw;
-		kc_len = kc_map_len = (size_t)st.st_size;
+		*kcOut = raw;
+		*kcLenOut = (size_t)st.st_size;
+		*mapOut = raw;
+		*mapLenOut = (size_t)st.st_size;
 	}
+	return 0;
+}
+
+static void kc_hex(const unsigned char *digest, char out[65])
+{
+	static const char hex[] = "0123456789abcdef";
+	for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; i++) {
+		out[2 * i] = hex[digest[i] >> 4];
+		out[2 * i + 1] = hex[digest[i] & 15];
+	}
+	out[64] = 0;
+}
+
+/* Terminus: SHA-256 (lowercase hex) of the decoded kernel in a kernelcache
+ * file, the value the profile JSONs store as kernel_sha256. */
+int kslide_kernelcache_sha256(const char *path, char out[65])
+{
+	const unsigned char *k = NULL;
+	size_t len = 0, mapLen = 0;
+	unsigned char *map = NULL;
+	unsigned char d[CC_SHA256_DIGEST_LENGTH];
+	if (!path || kc_decode_file(path, &k, &len, &map, &mapLen))
+		return 0;
+	CC_SHA256(k, (CC_LONG)len, d);
+	munmap(map, mapLen);
+	kc_hex(d, out);
+	return 1;
+}
+
+/* The UUID taken is com.apple.kernel's own LC_UUID, which is what kern.uuid
+ * reports; the collection's top-level LC_UUID never matches it. */
+static int kc_try(const char *path)
+{
+	kc_release();
+	if (kc_decode_file(path, &kc, &kc_len, &kc_map, &kc_map_len))
+		return -1;
 
 	if (kc_len < sizeof(struct mach_header_64)) {
 		kc_release();
@@ -495,12 +538,12 @@ static double kstack_park(int n)
 static size_t sq_app_margin = SQ_APP_MARGIN;
 /* Some 8 GiB phones are jetsammed when the hold fills the whole app budget
  * (~6.5 GiB there), before the scan pays off. They hold a bounded share
- * instead: Terminus PR #34 (iPhone18,3) and #36 / Cyanide PR #10 (iPhone17,1),
+ * instead: Terminus PR #34 (iPhone18,3) and #36 / upstream PR #10 (iPhone17,1),
  * run by their authors on the phones. 0 = no cap, fill to the margin. */
 #define SQ_CAPPED_HOLD (2ull << 30)
 #define SQ_CAPPED_MARGIN (640ull << 20)
 /* The iPhone 16 (iPhone17,3) was killed at 5.7 GiB on 24B156, and recovered
- * the slide in 1.0 s with 2560 MiB held (Cyanide issue #92). */
+ * the slide in 1.0 s with 2560 MiB held (upstream issue #92). */
 #define SQ_A18_HOLD (2560ull << 20)
 /* Every other phone with 8 GB: upstream's bound (Terminus #60). Phones with
  * more memory keep filling to the margin; an iPhone 18 Pro Max recovers the
@@ -1123,4 +1166,3 @@ const char *kslide_last_reason(void)
 {
 	return g_reason;
 }
-

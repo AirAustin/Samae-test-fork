@@ -3706,7 +3706,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "Это очищает выбранные папки кэша. Некоторые могут загрузиться заново или переиндексироваться.";
 "Top Left" = "Вверху слева";
 "Top Right" = "Вверху справа";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Использует макет Cyanide по умолчанию: часы вверху слева, процент батареи вверху справа и свободная RAM внизу слева.";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Использует макет Samae по умолчанию: часы вверху слева, процент батареи вверху справа и свободная RAM внизу слева.";
 "iPad Dock" = "Dock iPad";
 "iPad Dock disabled." = "Dock iPad отключён.";
 "iPad Dock enabled." = "Dock iPad включён.";

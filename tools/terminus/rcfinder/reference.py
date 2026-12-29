@@ -3,15 +3,16 @@
 Each KRWDuoRemoteCallTarget* block starts from a static base table and may
 override fields with `offsets.<field> = <value>;`. This module resolves a
 target to its final field values, so the finder's references always match
-what Cyanide actually ships.
+what the upstream Terminus integration ships.
 """
 
 import os
 import re
 
-HEADER = os.path.join(os.path.dirname(__file__), "..", "..", "..",
-                      "Cyanide", "terminus", "sources", "krw",
-                      "offsets_24a94425.h")
+HEADER = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..", "..", "..", "Sources", "Access", "Terminus", "Engine", "Sources",
+    "KRW", "offsets_24a94425.h"))
 
 # The machines and builds each target is admitted for (from
 # KRWDuoRemoteCallCurrentTarget).
@@ -34,7 +35,7 @@ TARGET_DEVICES = {
     "24A446H18Phone14": [("iPhone14,2", "24A446"), ("iPhone14,3", "24A446")],
     "24A446H18Phone14_7": [("iPhone14,7", "24A446"), ("iPhone14,8", "24A446")],
     "24A446H18Phone14_6": [("iPhone14,6", "24A446")],
-    "24A446Phone12": [("iPhone13,2", "24A446"), ("iPhone13,3", "24A446")],
+    "24A446H13Phone13_3": [("iPhone13,2", "24A446"), ("iPhone13,3", "24A446")],
     "24A446Phone15": [("iPhone15,4", "24A446")],
     "24A446Phone14Pro": [("iPhone15,2", "24A446"), ("iPhone15,3", "24A446")],
 }

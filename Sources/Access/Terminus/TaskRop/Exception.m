@@ -1,11 +1,11 @@
 //
 //  Exception.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 4/4/26.
 //
 
-#import "../kexploit/kexploit_opa334.h"
+#import "../Kernel/kexploit_opa334.h"
 #import "Exception.h"
 #import "RemoteCall.h"
 #import <Foundation/Foundation.h>
@@ -26,7 +26,7 @@
 // this toolchain's GNU __atomic_* builtins reject _Atomic-qualified pointers.
 static _Atomic int g_excport_backgrounded = 0;
 static _Atomic int g_excport_terminating = 0;
-// Round 55: set only while Cyanide is kept running in the background (Keep
+// Round 55: set only while Terminus is kept running in the background (Keep
 // Alive audio) and the backgrounding transition has settled. The deadlock the
 // gate prevents is with runningboardd's policy changes AROUND transitions; in
 // the steady kept-alive state live tweaks (Gravity, StatBar, ...) may call

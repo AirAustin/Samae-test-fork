@@ -122,8 +122,8 @@ final class FontOverwriteModel: ObservableObject {
     @Published var libraryFonts: [FontLibraryItem] = []
     @Published var libraryLoading = false
     @Published var libraryError: String?
-    @Published var libraryName = "larafonts"
-    @Published var libraryAuthor = "roooot"
+    @Published var libraryName = "Samae Fonts"
+    @Published var libraryAuthor = "Samae"
 
     init() {
         reload()
@@ -172,8 +172,8 @@ final class FontOverwriteModel: ObservableObject {
         let backupURL = FontOverwriteStore.backupURL(for: target)
         let hadBackup = FontOverwriteStore.hasBackup(for: target)
         let outcome = await Task.detached(priority: .userInitiated) { () -> (Bool, String) in
-            guard TerminusAccess.ensureAccess() else {
-                let reason = TerminusAccess.statusText
+            guard SamaeTerminusAccess.ensureAccess() else {
+                let reason = SamaeTerminusAccess.statusText
                 return (false, reason.isEmpty ? "Terminus is not active." : reason)
             }
             do {
@@ -254,8 +254,8 @@ final class FontOverwriteModel: ObservableObject {
         let backupURL = FontOverwriteStore.backupURL(for: target)
         let hadBackup = FontOverwriteStore.hasBackup(for: target)
         let outcome = await Task.detached(priority: .userInitiated) { () -> (Bool, String) in
-            guard TerminusAccess.ensureAccess() else {
-                let reason = TerminusAccess.statusText
+            guard SamaeTerminusAccess.ensureAccess() else {
+                let reason = SamaeTerminusAccess.statusText
                 return (false, reason.isEmpty ? "Terminus is not active." : reason)
             }
             do {
@@ -303,8 +303,8 @@ final class FontOverwriteModel: ObservableObject {
         let targetTitle = target.title
         let targetPath = target.path
         let outcome = await Task.detached(priority: .userInitiated) { () -> (Bool, String) in
-            guard TerminusAccess.ensureAccess() else {
-                let reason = TerminusAccess.statusText
+            guard SamaeTerminusAccess.ensureAccess() else {
+                let reason = SamaeTerminusAccess.statusText
                 return (false, reason.isEmpty ? "Terminus is not active." : reason)
             }
             do {
@@ -343,7 +343,7 @@ struct FontOverwriteTool: View {
             }
             .samaeBannerRow()
 
-            TerminusAccessNotice(isActive: app.isTerminusUser)
+            SamaeTerminusAccessNotice(isActive: app.isTerminusUser)
 
             if !model.lastMessage.isEmpty {
                 Section {
@@ -440,7 +440,7 @@ struct FontOverwriteTool: View {
                     Text(L("The default library contains standard fonts. Import a .ttc font to change Emoji."))
                 } else {
                     Text(String(format: L("Fonts from %@. Tap one to download it and apply it to the selected target."),
-                                "rooootdev/larafonts"))
+                                "Samae Font Library"))
                 }
             }
             .themedCard()

@@ -3828,7 +3828,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "Nililinis nito ang mga napiling cache folder. Maaaring mag-re-download o mag-re-index ang ilan.";
 "Top Left" = "Itaas kaliwa";
 "Top Right" = "Itaas kanan";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Ginagamit ang default na layout ng Cyanide: orasan sa itaas kaliwa, battery percent sa itaas kanan, at libreng RAM sa ibaba kaliwa.";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Ginagamit ang default na layout ng Samae: orasan sa itaas kaliwa, battery percent sa itaas kanan, at libreng RAM sa ibaba kaliwa.";
 "iPad Dock" = "iPad Dock";
 "iPad Dock disabled." = "Na-disable ang iPad Dock.";
 "iPad Dock enabled." = "Na-enable ang iPad Dock.";

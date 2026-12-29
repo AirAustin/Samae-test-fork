@@ -1,22 +1,22 @@
 //
 //  vm.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/29/26.
 //
 //  Parts of this file adapt Terminus code, which remains under GPL-3.0.
 //  Copyright (C) 2026 Terminus contributors. Adapted since 2026-12-26.
-//  See Cyanide/terminus/NOTICE-Terminus.txt.
+//  See Engine/NOTICE-Terminus.txt.
 //
 
 #import <Foundation/Foundation.h>
 #import "RemoteCall.h"
 #import "vm.h"
-#import "../kexploit/krw.h"
-#import "../kexploit/offsets.h"
-#import "../kexploit/kutils.h"
-#import "../kexploit/kexploit_opa334.h"
-#import "../kexploit/terminus_backend.h"
+#import "../Kernel/krw.h"
+#import "../Kernel/offsets.h"
+#import "../Kernel/kutils.h"
+#import "../Kernel/kexploit_opa334.h"
+#import "../Kernel/terminus_backend.h"
 
 #define VM_PAGE_PACKED_PTR_BITS                         31
 #define VM_PAGE_PACKED_PTR_SHIFT                        6

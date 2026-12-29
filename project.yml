@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.2.1"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "3.3"
+    CURRENT_PROJECT_VERSION: "17"
     "ARCHS[sdk=iphoneos*]": arm64e
     "ARCHS[sdk=iphonesimulator*]": arm64
     TARGETED_DEVICE_FAMILY: "1"
@@ -37,11 +37,11 @@ targets:
           - Widgets/**
           - Resources/VideoCAML
           - Resources/VideoCAML/**
-          - Access/Terminus/Engine/resources/**
+          - Access/Terminus/Engine/Resources/**
           - "**/README.md"
       - path: Sources/Resources/VideoCAML
         type: folder
-      - path: Sources/Access/Terminus/Engine/resources
+      - path: Sources/Access/Terminus/Engine/Resources
         buildPhase: resources
     settings:
       base:
@@ -58,14 +58,14 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         HEADER_SEARCH_PATHS:
           - $(SRCROOT)/Sources/Access/Terminus
-          - $(SRCROOT)/Sources/Access/Terminus/kexploit
-          - $(SRCROOT)/Sources/Access/Terminus/utils
-          - $(SRCROOT)/Sources/Access/Terminus/research
+          - $(SRCROOT)/Sources/Access/Terminus/Kernel
+          - $(SRCROOT)/Sources/Access/Terminus/Utils
+          - $(SRCROOT)/Sources/Access/Terminus/Research
           - $(SRCROOT)/Sources/Access/Terminus/TaskRop
-          - $(SRCROOT)/Sources/Access/Terminus/Engine/sources/krw
-          - $(SRCROOT)/Sources/Access/Terminus/Engine/sources/kaslr
-          - $(SRCROOT)/Sources/Access/Terminus/Engine/third_party/libgrabkernel2/include
-          - $(SRCROOT)/Sources/Access/Terminus/Engine/third_party/partial/include
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/Sources/KRW
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/Sources/KASLR
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/ThirdParty/libgrabkernel2/include
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/ThirdParty/partial/include
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
           - -framework

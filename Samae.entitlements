@@ -30,7 +30,7 @@
 	<true/>
 	<key>com.apple.developer.kernel.increased-memory-limit</key>
 	<true/>
-	<!-- Capabilities mirrored from Cyanide. Application/team identifiers and
+	<!-- Capabilities mirrored from the upstream app. Application/team identifiers and
 	     keychain groups are intentionally left to the provisioning profile so
 	     the same source can be signed by any team and bundle ID. -->
 	<key>get-task-allow</key>

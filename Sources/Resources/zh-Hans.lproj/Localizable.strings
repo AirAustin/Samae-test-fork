@@ -3820,7 +3820,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "这会清空所选的缓存文件夹。部分可能会重新下载或重新索引。";
 "Top Left" = "左上";
 "Top Right" = "右上";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "使用 Cyanide 的默认布局：时钟在左上，电池百分比在右上，可用 RAM 在左下。";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "使用 Samae 的默认布局：时钟在左上，电池百分比在右上，可用 RAM 在左下。";
 "iPad Dock" = "iPad 程序坞";
 "iPad Dock disabled." = "已禁用 iPad 程序坞。";
 "iPad Dock enabled." = "已启用 iPad 程序坞。";

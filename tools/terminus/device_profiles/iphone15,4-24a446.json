@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "run in Terminus on this phone; not run with Cyanide",
+  "status": "run in Terminus on this phone; not run on a device",
   "machine": "iPhone15,4",
   "build": "24A446",
   "device": "iPhone 15",

@@ -10,8 +10,6 @@
 static const uint64_t kZeroRedirectProcedureOffset = 0x2500ULL;
 static const uint64_t kZeroRedirectVectorOffset = 0x2620ULL;
 static const uint64_t kZeroRedirectDescriptorOffset = 0x2640ULL;
-// M1 iPad Air 5 loader-zeroed __DATA bss tail used by the native S4 graph.
-static const uint64_t kIPadZeroProcedurePadStatic = 0xfffffe000b5b9000ULL;
 
 static const uint64_t kExactFakeProcedureOffset = 0x2b38ULL;
 static const uint64_t kExactFakeContextOffset = 0x2d30ULL;
@@ -50,10 +48,6 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
                         op:(NSString *)op
                      error:(NSError **)error;
 - (BOOL)prepareZeroRedirectScratchWithError:(NSError **)error;
-- (BOOL)prepareIPadZeroGraphWithError:(NSError **)error;
-- (BOOL)zero64IPadS4AtAddress:(uint64_t)address
-                   loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
-                        error:(NSError **)error;
 @end
 
 @implementation KRWContext (ANEWrite)
@@ -167,144 +161,6 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
     return YES;
 }
 
-- (BOOL)prepareIPadZeroGraphWithError:(NSError **)error {
-    if (_ipadZeroGraphReady) return YES;
-    const uint64_t pad = kIPadZeroProcedurePadStatic + self.slide;
-    const uint64_t procedure = pad + kZeroRedirectProcedureOffset;
-    const uint64_t vector = pad + kZeroRedirectVectorOffset;
-    const uint64_t descriptor = pad + kZeroRedirectDescriptorOffset;
-    typedef struct {
-        uint64_t address;
-        uint64_t value;
-    } IPadZeroField;
-    const IPadZeroField fields[] = {
-        {procedure + 0xd0, vector},
-        {procedure + 0xd8, vector},
-        {procedure + 0xe0, vector},
-        {procedure + 0x100, vector},
-        {procedure + 0x108, vector + sizeof(uint64_t)},
-        {procedure + 0x110, vector + sizeof(uint64_t)},
-        {vector, descriptor},
-    };
-    // The pad is loader-zeroed __DATA bss, so unsigned-max from zero writes
-    // each pointer field exactly; repeating the idempotent writes is safe.
-    for (NSUInteger i = 0; i < sizeof(fields) / sizeof(fields[0]); ++i) {
-        if (![self write64MaxAtAddress:fields[i].address
-                                 value:fields[i].value
-                                 error:error]) {
-            [self emit:[NSString stringWithFormat:
-                @"IPAD_ZERO_GRAPH failed at %lu address=%@",
-                (unsigned long)i, KRWHex64(fields[i].address)]];
-            return NO;
-        }
-    }
-    _ipadZeroGraphReady = YES;
-    [self emit:[NSString stringWithFormat:
-        @"IPAD_ZERO_GRAPH ready pad=%@ procedure=%@",
-        KRWHex64(pad), KRWHex64(procedure)]];
-    return YES;
-}
-
-/* M1 iPad Air 5 native subtype-4 zero graph.  The generic zero writer only
- * knows the one/two-map H12/H18/S6/S9 layouts.  The S4 template uses three
- * pairs (planes 103/104, 105/106, 163/164) and a forged procedure in the
- * loader-zeroed pad; the old proven M1 path patched those pairs explicitly. */
-- (BOOL)zero64IPadS4AtAddress:(uint64_t)address
-                   loadResult:(KRWModelLoadResult * _Nullable * _Nullable)loadResult
-                        error:(NSError **)error {
-    if (loadResult) *loadResult = nil;
-    if (![self validateAlignedWriteAddress:address error:error]) return NO;
-    if (_zeroTemplate.length != 65536 ||
-        KRWRead32(_zeroTemplate, 0x42c8 + 0x34) != 0x00080002 ||
-        KRWRead32(_zeroTemplate, 0x43fc + 0x34) != 0x00080001 ||
-        KRWRead32(_zeroTemplate, 0x42c8 + 0x64) != 105 ||
-        KRWRead32(_zeroTemplate, 0x43fc + 0x64) != 106 ||
-        KRWRead32(_zeroTemplate, 0x42c8 + 0xb8) != 0 ||
-        KRWRead32(_zeroTemplate, 0x43fc + 0xb8) != 0) {
-        return [self fail:@"iPad zero64 template scalar mismatch"
-                     code:23 error:error];
-    }
-    if (![self prepareIPadZeroGraphWithError:error]) return NO;
-
-    uint64_t encoded = 0;
-    if (__builtin_add_overflow(address, 0x80ULL, &encoded)) {
-        return [self fail:@"iPad zero64 target overflow" code:24 error:error];
-    }
-    const uint64_t proc = kIPadZeroProcedurePadStatic + self.slide +
-        kZeroRedirectProcedureOffset;
-    NSMutableData *model = [_zeroTemplate mutableCopy];
-    // Pair B: native m00 pair, planes 105/106 -> x29 = target + 0x80.
-    (void)KRWWrite32(model, 0x42c8 + 0x9c, (uint32_t)encoded);
-    (void)KRWWrite32(model, 0x43fc + 0x9c, (uint32_t)(encoded >> 32));
-    // Pair A: planes 103/104 -> saved x19 = forged procedure.
-    (void)KRWWrite32(model, 0x4194 + 0x34, 0x80002);
-    (void)KRWWrite32(model, 0x4194 + 0x64, 103);
-    (void)KRWWrite32(model, 0x4194 + 0xb8, 0);
-    (void)KRWWrite32(model, 0x1574, 0xd000020);
-    (void)KRWWrite32(model, 0x41ec, 32);
-    (void)KRWWrite32(model, 0x157c, 0xd000020);
-    (void)KRWWrite32(model, 0x426c, 32);
-    (void)KRWWrite32(model, 0x4194 + 0x9c, (uint32_t)proc);
-
-    (void)KRWWrite32(model, 0x4530 + 0x34, 0x80001);
-    (void)KRWWrite32(model, 0x4530 + 0x64, 104);
-    (void)KRWWrite32(model, 0x4530 + 0xb8, 0);
-    (void)KRWWrite32(model, 0x164c, 0xd000020);
-    (void)KRWWrite32(model, 0x4588, 32);
-    (void)KRWWrite32(model, 0x1654, 0xd000020);
-    (void)KRWWrite32(model, 0x4608, 32);
-    (void)KRWWrite32(model, 0x4530 + 0x9c, (uint32_t)(proc >> 32));
-
-    // Pair C: planes 163/164 -> consumer [sp+0xd8] = forged procedure so the
-    // post-loop reload at consumer+0x41c keeps the same non-empty +0x100 span.
-    (void)KRWWrite32(model, 0x4664 + 0x34, 0x80002);
-    (void)KRWWrite32(model, 0x4664 + 0x64, 163);
-    (void)KRWWrite32(model, 0x4664 + 0xb8, 0);
-    (void)KRWWrite32(model, 0x1694, 0xd000020);
-    (void)KRWWrite32(model, 0x46bc, 32);
-    (void)KRWWrite32(model, 0x169c, 0xd000020);
-    (void)KRWWrite32(model, 0x473c, 32);
-    (void)KRWWrite32(model, 0x4664 + 0x9c, (uint32_t)proc);
-    (void)KRWWrite32(model, 0x4798 + 0x34, 0x80001);
-    (void)KRWWrite32(model, 0x4798 + 0x64, 164);
-    (void)KRWWrite32(model, 0x4798 + 0xb8, 0);
-    (void)KRWWrite32(model, 0x16dc, 0xd000020);
-    (void)KRWWrite32(model, 0x47f0, 32);
-    (void)KRWWrite32(model, 0x16e4, 0xd000020);
-    (void)KRWWrite32(model, 0x4870, 32);
-    (void)KRWWrite32(model, 0x4798 + 0x9c, (uint32_t)(proc >> 32));
-
-    KRWModelLoadResult *result = [_transport loadModelData:model
-        operation:KRWModelOperationZero error:error];
-    if (loadResult) *loadResult = result;
-    if (!result) {
-        return [self fail:@"iPad zero64 transport failure" code:25
-                     error:error];
-    }
-    NSNumber *underlying = [result.loadError.userInfo[@"_ANEErrorUnderlyingStatus"]
-        isKindOfClass:NSNumber.class]
-        ? result.loadError.userInfo[@"_ANEErrorUnderlyingStatus"] : nil;
-    NSNumber *stage = [result.loadError.userInfo[@"_ANEErrorLoadStage"]
-        isKindOfClass:NSNumber.class]
-        ? result.loadError.userInfo[@"_ANEErrorLoadStage"] : nil;
-    NSError *pinError = nil;
-    BOOL pinned = [self expectedFailResult:result op:@"zero64"
-                                     error:&pinError];
-    BOOL ipadReject = !result.exceptionRaised && !result.loaded &&
-        result.programHandle == 0 && result.loadError &&
-        [result.loadError.domain isEqualToString:@"com.apple.appleneuralengine"] &&
-        (result.loadError.code == 53 || result.loadError.code == 59) &&
-        underlying.unsignedIntValue == 1;
-    if (!pinned && !ipadReject) {
-        return [self fail:[NSString stringWithFormat:
-            @"iPad zero64 unexpected result: loaded=%d handle=%llu stage=%@ underlying=%@ code=%ld",
-            result.loaded, (unsigned long long)result.programHandle,
-            stage, underlying, (long)result.loadError.code]
-                     code:25 error:error];
-    }
-    return YES;
-}
-
 - (BOOL)zero64AtAddress:(uint64_t)address error:(NSError **)error {
     return [self zero64AtAddress:address loadResult:NULL error:error];
 }
@@ -314,11 +170,6 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
                   error:(NSError **)error {
     if (loadResult) *loadResult = nil;
     if (![self validateAlignedWriteAddress:address error:error]) return NO;
-    if (_target.hwxCPUSubtype == 4 && _target.zeroMapCount == 1) {
-        return [self zero64IPadS4AtAddress:address
-                                loadResult:loadResult
-                                     error:error];
-    }
     if (_target.zeroMapCount == 2 &&
         ![self prepareZeroRedirectScratchWithError:error]) return NO;
     if (_zeroTemplate.length != _target.zeroTemplateSize ||

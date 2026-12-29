@@ -1,16 +1,16 @@
 //
 //  MigFilterBypassThread.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/28/26.
 //
 
 #import "MigFilterBypassThread.h"
-#import "../kexploit/kexploit_opa334.h"
-#import "../kexploit/kutils.h"
-#import "../kexploit/krw.h"
-#import "../kexploit/xpaci.h"
-#import "../utils/process.h"
+#import "../Kernel/kexploit_opa334.h"
+#import "../Kernel/kutils.h"
+#import "../Kernel/krw.h"
+#import "../Kernel/xpaci.h"
+#import "../Utils/process.h"
 
 #import <stdio.h>
 #import <stdlib.h>

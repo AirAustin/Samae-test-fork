@@ -1,7 +1,7 @@
 // Part of Terminus, https://github.com/Revealer-team/Terminus
 // Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
-// Modified for Cyanide since 2026-12-28. See PROVENANCE.txt and
-// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+// Modified for Terminus since 2026-12-28. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Terminus/terminus.
 
 #import <Foundation/Foundation.h>
 #import <sys/types.h>

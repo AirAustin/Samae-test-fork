@@ -18,7 +18,7 @@
 //       Apple catalogs that don't ship signed OTAs — the strongest block
 //       Samae can do without a kexploit.
 //
-//  Based on the public-domain disable logic in rooootdev/lara (ota.m).
+//  Based on public-domain OTA disable logic.
 //
 
 import Foundation

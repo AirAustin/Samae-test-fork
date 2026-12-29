@@ -1,8 +1,9 @@
-// vphone-only SpringBoard bridge for CyanideVPhone.
+// VPhone-only SpringBoard bridge for the Terminus debug harness.
 //
-// This dylib is copied out of Cyanide.app by vphoned and injected into
-// SpringBoard through TweakLoader.  Keep it entitlement-free and do not link it
-// into the app target.
+// This dylib is copied out of the upstream app by vphoned and injected into
+// SpringBoard through TweakLoader. Keep it entitlement-free and do not link it
+// into the app target. The service socket and log paths below are fixed
+// compatibility identifiers shared with vphoned; do not rename them.
 
 #import <CoreFoundation/CoreFoundation.h>
 #import <Foundation/Foundation.h>

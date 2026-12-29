@@ -1,6 +1,6 @@
 //
 //  process.h
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/26/26.
 //

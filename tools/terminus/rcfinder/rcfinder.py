@@ -5,8 +5,9 @@ Usage:
   rcfinder.py --ref KERNELCACHE --ref-target 24A446H18 KERNELCACHE
   rcfinder.py --ref KC --ref-target 24A446H18 --expect 24B156A13 KC   (self-test)
 
-Every value is ported from a reference kernelcache whose offsets Cyanide
-already ships (see offsets_24a94425.h): the functions that use a field in
+Every value is ported from a reference kernelcache whose offsets the upstream
+Terminus integration already ships (see offsets_24a94425.h): the functions
+that use a field in
 the reference are matched in the new kernel and the instruction at the same
 place is read. Each result says how many sites agreed. Nothing here is
 verified; the probe on a real device is the check.

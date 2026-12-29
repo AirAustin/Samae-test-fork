@@ -3828,7 +3828,7 @@
 "This clears the selected cache folders. Some may re-download or re-index." = "Սա մաքրում է ընտրված քեշի պանակները։ Որոշները կարող են նորից ներբեռնվել կամ վերաինդեքսավորվել։";
 "Top Left" = "Վերևում ձախ";
 "Top Right" = "Վերևում աջ";
-"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Օգտագործում է Cyanide-ի լռելյայն դասավորությունը՝ ժամացույցը վերևում ձախ, մարտկոցի տոկոսը վերևում աջ, ազատ RAM-ը ներքևում ձախ։";
+"Uses Samae's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Օգտագործում է Samae-ի լռելյայն դասավորությունը՝ ժամացույցը վերևում ձախ, մարտկոցի տոկոսը վերևում աջ, ազատ RAM-ը ներքևում ձախ։";
 "iPad Dock" = "iPad-ի Dock";
 "iPad Dock disabled." = "iPad-ի Dock-ն անջատվեց։";
 "iPad Dock enabled." = "iPad-ի Dock-ը միացվեց։";

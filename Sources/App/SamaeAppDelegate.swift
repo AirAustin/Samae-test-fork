@@ -11,11 +11,11 @@ final class SamaeAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        TerminusLifecycle.shared.install()
+        SamaeTerminusLifecycle.shared.install()
         return true
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
-        TerminusLifecycle.shared.applicationWillTerminate()
+        SamaeTerminusLifecycle.shared.applicationWillTerminate()
     }
 }

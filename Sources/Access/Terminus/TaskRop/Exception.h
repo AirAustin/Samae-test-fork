@@ -1,6 +1,6 @@
 //
 //  Exception.h
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 4/4/26.
 //
@@ -36,7 +36,7 @@ void destroy_exception_port(mach_port_t exceptionPort);
 bool wait_exception(mach_port_t exceptionPort, ExceptionMessage *excBuffer, int timeout, bool debug);
 void reply_with_state(ExceptionMessage *exc, arm_thread_state64_internal *state);
 
-// ---- Round 21 (panics 1+3, Cyanide<->runningboardd ABBA) -------------------
+// ---- Round 21 (panics 1+3, Terminus<->runningboardd ABBA) -------------------
 // Own-process exception-port traps (thread_set_exception_ports family) can
 // deadlock ABBA against runningboardd's task_policy_set on this task: our
 // thread inside the trap (AMFI getOSEntitlementsFromProcSecure path) holds
@@ -56,7 +56,7 @@ void excport_gate_set_background_live(bool allowed);
 // True when exception-port traps must not be initiated.
 bool excport_gate_blocked(void);
 // Round 31: snapshot of the two gate flags for the early launch trace
-// (cyanide_launch_trace). Pure atomic reads, no locking, no printf — safe
+// (Terminus launch trace). Pure atomic reads, no locking, no printf — safe
 // from main() before any app machinery exists.
 void excport_gate_snapshot(int *backgrounded, int *terminating);
 // Begin one serialized exception-port operation. Returns false (clean

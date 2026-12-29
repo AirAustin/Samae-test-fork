@@ -1,25 +1,25 @@
 # Terminus validation
 
-The Terminus backend in Cyanide is gated by exact machine/build rows in
-`Cyanide/kexploit/terminus_backend.m`. It currently admits:
+These are historical bring-up notes for the upstream Terminus integration that
+Samae's engine is based on. Run details and UI names below refer to the
+upstream app, not to Samae.
+
+The Terminus backend in the upstream app is gated by exact machine/build rows
+in `Kernel/terminus_backend.m`. It currently admits:
 
 | Device | iOS | Build | Status |
 | --- | --- | --- | --- |
-| iPhone 11 / 11 Pro / 11 Pro Max / SE (2nd gen) | 27.2.1 | `24B156` | iPhone 11 Pro: Terminus KRW, kernel-header read, bulk session, and fast SpringBoard lookup validated. RemoteCall init is being ported to the Terminus H12 max/exact carriers; the latest build is awaiting a clean on-device run. `iPhone12,1` / `iPhone12,8` use the same A13 offsets and have allproc anchors, but have not been run in Cyanide. |
-| iPhone 17 Pro Max (`iPhone18,2`) | 27.0.1 | `24A446` | Candidate, not yet runtime-validated in Cyanide |
+| iPhone 11 / 11 Pro / 11 Pro Max / SE (2nd gen) | 27.2.1 | `24B156` | iPhone 11 Pro: Terminus KRW, kernel-header read, bulk session, and fast SpringBoard lookup validated. RemoteCall init is being ported to the Terminus H12 max/exact carriers; the latest build is awaiting a clean on-device run. `iPhone12,1` / `iPhone12,8` use the same A13 offsets and have allproc anchors, but have not been run in the upstream app. |
+| iPhone 17 Pro Max (`iPhone18,2`) | 27.0.1 | `24A446` | Candidate, not yet runtime-validated in the upstream app |
 
 ## Build
 
-```sh
-cd Cyanide
-CONFIG=Release ARCHS=arm64e ./build.sh
-```
-
-The IPA is written to `build/Cyanide-<version>.ipa`.
+See the repository [README](../../README.md) for the current app build
+steps. The notes below refer to the original upstream bring-up.
 
 ## iPhone 11 Pro (27.2.1, `24B156`)
 
-1. Install the IPA and open Cyanide. The first run needs network access: the
+1. Install the IPA and open the upstream app. The first run needs network access: the
    Terminus KASLR resolver downloads the exact `24B156` kernelcache from the
    Apple firmware CDN. Later runs reuse the cached image and slide.
 2. Tap **Run** and watch the log. A successful startup includes:
@@ -30,7 +30,7 @@ The IPA is written to `build/Cyanide-<version>.ipa`.
    - `[TERMINUS] kernel header probe com.apple.kernel ... magic=0x100000cfeedfacf`
    - `[+] Terminus kernel_base:  ...`
    The `iPhone12,3` target is an ANE per-operation profile, not a socket-carrier
-   target. Cyanide opens Terminus's acknowledged bulk `host_statistics64`
+   target. the upstream app opens Terminus's acknowledged bulk `host_statistics64`
    session for reads. Do not expect a `SOCKET_CARRIER` line.
 3. The first process lookup used to walk allproc and exceed the 12-second
    RemoteCall init watchdog. The iPhone12,3 profile now resolves SpringBoard
@@ -68,7 +68,7 @@ retry the `-TerminusSelfTest YES -TerminusRemoteCallSelfTest YES` probe.
 
 `Documents/bulk_session.open` is written before `krw_kread_bulk_session_begin`
 and removed only after `krw_kread_bulk_session_end` succeeds. A clean SIGTERM
-shutdown removes it. If Cyanide is killed while a run or the kernel session is
+shutdown removes it. If the upstream app is killed while a run or the kernel session is
 still active, the marker remains and the next launch refuses to initialize
 Terminus until the device is rebooted. This guard is deliberate: a stale bulk
 host_statistics64 session left by a killed run caused the next `krw_init` to
@@ -87,7 +87,7 @@ Use **SBCustomizer** (Settings → Home Screen → SBCustomizer):
   basic RemoteCall arm and SBCustomizer layout change work.
 
 The first arm is now fast (the SpringBoard tail lookup is a few reads), but the
-H12 carrier writes still need the clean run above. If Cyanide goes to the
+H12 carrier writes still need the clean run above. If the upstream app goes to the
 background, the arm is refused by design.
 
 ## iPhone 17 Pro Max (27.0.1, `24A446`) — candidate
@@ -103,13 +103,13 @@ on-device read/write/proof and cleanup pass.
 
 ## What is not yet ported
 
-- Terminus persistence across app launches. Cyanide re-exploits on every
+- Terminus persistence across app launches. the upstream app re-exploits on every
   launch on iOS 27; the old launchd-anchored socket recovery is disabled.
-- Cyanide offsets outside the RemoteCall/primitive set. Tweak-specific
+- The upstream app's offsets outside the RemoteCall/primitive set. Tweak-specific
   structures still inherit nearby iOS 26 values where no iOS 27 measurement is
   available, so individual tweaks need validation separately.
 - The iPad profiles (`iPad16,1`, `iPad13,17`, and the remaining iPad set) are
-  not admitted for normal tweak runs; Cyanide's iPad VM-map, RemoteCall, and
+  not admitted for normal tweak runs; the upstream app's iPad VM-map, RemoteCall, and
   process-viewer offsets are not ported. The `iPhone19,2` and `iPhone19,4`
   profiles are admitted on their listed exact builds.
 
@@ -139,40 +139,55 @@ targets**. The earlier static-Duo findings still describe those old rows: the
 SE 2's planes 93/94 need the two-map zero and read values its row does not have.
 They no longer gate the new path: the current core selects carriers from the
 exact kernelcache and live ANE, and the A13 Legacy session uses the live layout
-resolver. No Cyanide on-device run on 24A446 has been reported yet.
+resolver. No on-device run on 24A446 has been reported yet.
 
 Still blocked: the beta-only iPhone 14 Pro Max (`iPhone15,3`) `24B5089g` build,
 for which no firmware/kernelcache or thread/task layout is available in this
-workspace. The 48 iPad model/build pairs also remain; Cyanide's iPad VM-map,
+workspace. The 48 iPad model/build pairs also remain; the upstream app's iPad VM-map,
 RemoteCall, and process-viewer offsets are not ported.
 
-## Community Terminus PR profiles (ported 2026-12-27, untested in Cyanide)
+## Community Terminus PR profiles (ported 2026-12-27, untested in the upstream app)
 
 Ported from Revealer-team/Terminus pull requests. Each was runtime-validated
 by its PR author on the physical device (except where noted); none has been
-run with Cyanide. Offsets were trusted from the PR, not re-derived from the
+run with the upstream app. Offsets were trusted from the PR, not re-derived from the
 kernelcache here. Treat every row as a candidate until a tester posts a log
 of a clean run.
 
 | Device | iOS | Build | RemoteCall | Source | Upstream evidence |
 | --- | --- | --- | --- | --- | --- |
 | iPhone 15 Pro (`iPhone16,1`) | 27.0.1 | `24A446` | yes (shares the `iPhone16,2` block and kernelcache) | PR #33 | KRW proof + animated SpringBoard overlay, `getpid=37`, exact restore |
-| iPhone 17 (`iPhone18,3`) | 27.0.1 | `24A446` | yes (shares the `iPhone18,2` block and kernelcache) | Cyanide PR #16 | KRW probe passed on the phone (`capabilities=0xbff`); no SpringBoard run reported |
+| iPhone 17 (`iPhone18,3`) | 27.0.1 | `24A446` | yes (shares the `iPhone18,2` block and kernelcache) | upstream PR #16 | KRW probe passed on the phone (`capabilities=0xbff`); no SpringBoard run reported |
 | iPhone 17 (`iPhone18,3`) | 27.2.1 | `24B156` | yes (own block) | PR #34 | KRW proof + SpringBoard overlay on two boots |
-| iPhone Air (`iPhone18,4`) | 27.0.1 | `24A446` | yes (own block) | PR #48, Cheese333334/terminus-iphone-air | KRW proof and SpringBoard demo on the phone, outside Cyanide |
+| iPhone Air (`iPhone18,4`) | 27.0.1 | `24A446` | yes (own block) | PR #48, Cheese333334/terminus-iphone-air | KRW proof and SpringBoard demo on the phone, outside the upstream app |
 | iPhone Air (`iPhone18,4`) | 27.2.1 | `24B156` | yes (own block) | PR #38, Fluidity PR #4 | KRW proof and SpringBoard animation changes in Fluidity on the phone |
-| iPhone 15 (`iPhone15,4`) | 27.0.1 | `24A446` | yes (own block) | PR #51 | KRW proof and SpringBoard demo on the phone, outside Cyanide |
-| iPhone 14 Pro (`iPhone15,2`) | 27.0.1 | `24A446` | yes (`iPhone15,4` fields, own globals) | PR #40 | addresses run on the phone in Terminus with other ANE carriers; nothing in Cyanide |
+| iPhone 15 (`iPhone15,4`) | 27.0.1 | `24A446` | yes (own block) | PR #51 | KRW proof and SpringBoard demo on the phone, outside the upstream app |
+| iPhone 14 Pro (`iPhone15,2`) | 27.0.1 | `24A446` | yes (`iPhone15,4` fields, own globals) | PR #40 | addresses run on the phone in Terminus with other ANE carriers; nothing in the upstream app |
 | iPhone 14 Pro Max (`iPhone15,3`) | 27.0.1 | `24A446` | yes (shares the `iPhone15,2` block and kernelcache) | PR #40 | none on this phone |
 | iPhone 14 Pro (`iPhone15,2`) | 27.2 | `24B119` | no | PR #37 | KRW proof on device (`capabilities=0xbff`) |
 | iPhone 14 Pro (`iPhone15,2`) | 27.2.1 | `24B156` | no | PR #37 | offsets-verified, on-device validation pending |
-| iPhone 16 Pro Max (`iPhone17,2`) | 27.0.1 | `24A446` | yes (shares the `iPhone17,1` profile, block and kernelcache) | Cyanide PR #10 | none on this phone; the PR author reports a SpringBoard session and a tweak on `iPhone17,1` |
+| iPhone 16 Pro Max (`iPhone17,2`) | 27.0.1 | `24A446` | yes (shares the `iPhone17,1` profile, block and kernelcache) | upstream PR #10 | none on this phone; the PR author reports a SpringBoard session and a tweak on `iPhone17,1` |
 | iPhone 16 (`iPhone17,3`) | 27.0.1 | `24A446` | yes (shares the `iPhone17,1` block and kernelcache) | PR #30 | none on this phone |
 | iPhone 13 Pro Max (`iPhone14,3`) | 27.0.1 | `24A446` | yes (shares the `iPhone14,2` block and kernelcache) | PR #18 | none on this phone |
 | iPhone 16 Pro Max (`iPhone17,2`) | 27.2.1 | `24B156` | no | C4rl0sG fork | none — no device logs or evidence in the fork |
 
 Notes:
 
+- `iPhone12,1` / 24B120 (27.2, OTA only) reads and downloads the 24B119
+  image: its `kernelcache.release.iphone12b` member is byte-identical to the
+  24B119 restore IPSW's (member sha256 `b3704e21…cc663`, decoded kernel
+  `8cc8eccc…6e6bc`). From Revealer-team/Terminus #62, run on a physical
+  iPhone12,1/24B120 (socket carrier, legacy overlay RemoteCall). Other phones
+  stay blocked on 24B120.
+- `iPhone18,3` / 24B156: `proc_name` uses `p_comm` at `0x55c` (`0x56d` is
+  `p_name` on this kernel), and `allproc` (`0xfffffe000b868940`) / `kernproc`
+  (`0xfffffe0007f14fa8`) come from the exact kernelcache; they match the
+  FlagFlipper reference-log offsets relative to kernbase `0xfffffe0007004000`.
+  From upstream #103.
+- `iPhone14,2`-`14,5` / 24A446: `allproc` `0xfffffff00ad74580` from the
+  proc_iterate loops of the exact kernelcache (decoded SHA-256
+  `d99b7719…`), live-verified on iPhone14,4/24A446 (sandbox escape and OTA
+  writes). From upstream #159.
 - `iPhone16,1` reuses the kernel-R/W profile, RemoteCall block and completed
   model-load acceptance of `iPhone16,2` / 24A446 (identical kernelcache,
   sha256 `71d3232a…feea6f243`). Its only device-specific change is a larger
@@ -218,18 +233,18 @@ Notes:
   (`0xfffffff00adf42d8`, `0xfffffff00ae402d8`, `0xfffffff00add42d8`).
   `task_shared_region_slide 0x648` was a low-confidence (2/10) draft value.
   Allproc and platform policy stay zero. No A15 24B119/24B156 row has run
-  on hardware in Cyanide.
+  on hardware in the upstream app.
 - All four A14 iPhone 12 variants also share the 24B156 kernelcache
   (`2f50ac8d…`). `rcfinder` gives PID hash `0xfffffff00adb4368`, the A14
   thread layout, and `task_shared_region_slide 0x4d4`; allproc/policy stay
   zero. They use `24B156A14`. Not run on hardware.
 - `iPhone14,5` (iPhone 13) / 24A446 has the same kernelcache as the 13 Pro
-  (`d99b7719…`), while `iPhone14,4` (13 mini) has its own (`8998bb19…`).
+  (`d99b7719…`), and so does `iPhone14,4` (13 mini).
   rcfinder on the 13 mini returns the same A15 thread/task layout and PID hash
   `0xfffffff00adb41f8`, so both use `24A446H18Phone14`; no allproc/policy.
 - `iPhone13,1` / `iPhone13,4` (iPhone 12 mini / 12 Pro Max) also share the
   exact 24A446 kernelcache with `iPhone13,2`/`13,3`, so all four A14 iPhone 12
-  variants use the one `24A446Phone12` target and target profile geometry.
+  variants use the one `24A446H13Phone13_3` target and target profile geometry.
 - `iPhone13,2` / `iPhone13,3` (iPhone 12 / 12 Pro) share the 24A446
   kernelcache (`76e0da78…1fd4`). The ANE is `AppleH11ANEInterface`; the hwx-4
   H18 carrier geometry is an assumption from the A13/A15/A16 progression. The
@@ -276,7 +291,7 @@ Notes:
 - `iPhone14,3` / 24A446 has the same kernelcache as `iPhone14,2` (sha256
   `d99b7719…`) and an identical profile. No allproc address is known for it.
 - `iPhone17,2` / 24B156 (16 Pro Max) came from the external
-  `C4rl0sG/Cyanide-terminus-16-pro-max` fork, **not** an upstream Terminus
+  `C4rl0sG/the upstream app-terminus-16-pro-max` fork, **not** an upstream Terminus
   PR, and the fork carries no test logs or evidence record — treat it as the
   least trusted row here. A18 Pro, HWX subtype 9; `read_s9_template.hwx` is
   byte-identical to ours and `zero_s9_template.hwx` is a new carrier whose
@@ -297,7 +312,7 @@ metadata. `build_alias.h` maps these pairs to `24A446`:
   `iPhone19,7`, `iPhone12,1`, `iPhone12,3`, `iPhone12,5`, `iPhone12,8`
 
 This proves the kernel addresses and layouts, not a run: no phone on 27.0 has
-run Cyanide with these profiles yet. The A13 iPhone 11 family and SE 2 are now
+run the upstream app with these profiles yet. The A13 iPhone 11 family and SE 2 are now
 mapped on 24A437 only; they are preliminary 24A446 targets. The A14 iPhone 12
 family remains unmapped on 27.0: `iPhone13,1`/`iPhone13,4` are blocked on
 24A446, and `iPhone13,2`/`iPhone13,3` are admitted only on 24A446.

@@ -1,12 +1,12 @@
 //
 //  Thread.h
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 4/4/26.
 //
 //  Parts of this file adapt Terminus code, which remains under GPL-3.0.
 //  Copyright (C) 2026 Terminus contributors. Adapted since 2026-12-26.
-//  See Cyanide/terminus/NOTICE-Terminus.txt.
+//  See Engine/NOTICE-Terminus.txt.
 //
 
 #import <stdbool.h>

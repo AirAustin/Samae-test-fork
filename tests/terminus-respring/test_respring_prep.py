@@ -3,7 +3,7 @@
 
 A respring restarts SpringBoard and can end Samae before the background cleanup
 timer fires. Leaving the Terminus socket carrier open makes the kernel panic in
-sbflush and reboot the device. Cyanide's pre-respring cleanup is therefore a
+sbflush and reboot the device. The pre-respring cleanup is therefore a
 required part of the lifecycle fix, not only app termination/backgrounding.
 """
 import pathlib

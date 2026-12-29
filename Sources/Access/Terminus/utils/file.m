@@ -1,17 +1,17 @@
 //
 //  file.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/29/26.
 //
 
 #include "file.h"
-#include "../kexploit/krw.h"
+#include "../Kernel/krw.h"
 #include "offsets.h"
 #include "vnode.h"
 #include "kutils.h"
 #include "xpaci.h"
-#import "../kexploit/kexploit_opa334.h"
+#import "../Kernel/kexploit_opa334.h"
 
 #include <unistd.h>
 #include <stdlib.h>

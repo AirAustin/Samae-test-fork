@@ -1,13 +1,13 @@
 // Part of Terminus, https://github.com/Revealer-team/Terminus
 // Copyright (C) 2026 Terminus contributors. License: GPL-3.0.
-// Modified for Cyanide since 2026-12-26. See PROVENANCE.txt and
-// LICENSE-Terminus-GPL-3.0.txt in Cyanide/terminus.
+// Modified for Terminus since 2026-12-26. See PROVENANCE.txt and
+// LICENSE-Terminus-GPL-3.0.txt in Terminus/terminus.
 
 #import <Foundation/Foundation.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Cyanide-only canonical identity for a machine/build pair. Kernel carrier
+// Terminus-only canonical identity for a machine/build pair. Kernel carrier
 // geometry no longer lives here; upstream KRW derives it from the exact
 // kernelcache and the live ANE subtype at initialization.
 typedef struct {

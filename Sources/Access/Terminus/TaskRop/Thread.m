@@ -1,23 +1,23 @@
 //
 //  Thread.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 4/4/26.
 //
 //  Parts of this file adapt Terminus code, which remains under GPL-3.0.
 //  Copyright (C) 2026 Terminus contributors. Adapted since 2026-12-26.
-//  See Cyanide/terminus/NOTICE-Terminus.txt.
+//  See Engine/NOTICE-Terminus.txt.
 //
 
 #import "Thread.h"
 
 #import <Foundation/Foundation.h>
-#import "../kexploit/kutils.h"
-#import "../kexploit/krw.h"
-#import "../kexploit/ksafe.h"
-#import "../kexploit/kexploit_opa334.h"
-#import "../kexploit/offsets.h"
-#import "../kexploit/terminus_backend.h"
+#import "../Kernel/kutils.h"
+#import "../Kernel/krw.h"
+#import "../Kernel/ksafe.h"
+#import "../Kernel/kexploit_opa334.h"
+#import "../Kernel/offsets.h"
+#import "../Kernel/terminus_backend.h"
 
 // xnu-10002.81.5/osfmk/kern/ast.h
 #define AST_GUARD               0x1000
@@ -35,11 +35,11 @@
 
 // Terminus H12/H18 carriers: the max store needs both 32-bit lanes of the
 // target qword to be nonzero; the exact store is the route for a value with a
-// zero lane. The generic kwrite32/kwrite64 paths (DarkSword's 32-byte socket
+// zero lane. The generic kwrite32/kwrite64 paths (the legacy exploit's 32-byte socket
 // window) were the source of the "terminus write failed" in
 // inject_guard_exception: thread+0x3a8 is {os_reason, exception_type} with
 // exception_type=0, so the qword has a zero high lane. Keep the old writes on
-// DarkSword and pick the Terminus carrier per qword here.
+// the legacy exploit and pick the Terminus carrier per qword here.
 static int thread_write_qword_compat(uint64_t addr, uint64_t value)
 {
     if (!terminus_backend_is_active()) {

@@ -1,6 +1,6 @@
 //
 //  MigFilterBypassThread.m
-//  Cyanide
+//  Terminus
 //
 //  Created by seo on 3/28/26.
 //

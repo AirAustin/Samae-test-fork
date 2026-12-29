@@ -9,7 +9,7 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotosUI
 
-private enum TerminusRunIntent {
+private enum SamaeTerminusRunIntent {
     case run
     case testAccess
 }
@@ -140,8 +140,10 @@ struct SettingsView: View {
     @State private var showResetOptions = false
     @AppStorage(AppDataReset.requestKey) private var pendingReset = ""
     @AppStorage(AppDataReset.failureKey) private var resetFailed = false
-    @State private var pendingTerminusIntent: TerminusRunIntent?
+    @State private var pendingTerminusIntent: SamaeTerminusRunIntent?
     @State private var showCarrierPicker = false
+    @State private var experimentalAvailable = false
+    @State private var experimentalEnabled = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var lifecycleRefresh = 0
 
@@ -220,9 +222,9 @@ struct SettingsView: View {
             Section {
                 Button {
                     if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
-                        if !TerminusAccess.isActive ||
-                            (TerminusAccess.requiresManualStart && !kernelSessionActive) {
-                            if TerminusAccess.requiresManualStart {
+                        if !SamaeTerminusAccess.isActive ||
+                            (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive) {
+                            if SamaeTerminusAccess.requiresManualStart {
                                 pendingTerminusIntent = .run
                             } else {
                                 model.startTerminus(retry: true, userInitiated: true)
@@ -244,9 +246,9 @@ struct SettingsView: View {
                     }
                     .ignoresSafeArea()
                 }
-                if TerminusAccess.isSupported &&
-                    (!TerminusAccess.isActive ||
-                     (TerminusAccess.requiresManualStart && !kernelSessionActive)) {
+                if SamaeTerminusAccess.isSupported &&
+                    (!SamaeTerminusAccess.isActive ||
+                     (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive)) {
                     Button {
                         pendingTerminusIntent = .run
                     } label: {
@@ -254,7 +256,7 @@ struct SettingsView: View {
                                 title: L("Run Terminus"),
                                 detail: model.isStartingTerminus
                                     ? L("Starting Terminus…")
-                                    : (TerminusAccess.requiresManualStart
+                                    : (SamaeTerminusAccess.requiresManualStart
                                         ? L("A18/M4: start the fresh kernel/ANE chain manually. A run can restart the iPhone.")
                                         : L("Start a fresh Terminus kernel/ANE session.")))
                     }
@@ -262,8 +264,8 @@ struct SettingsView: View {
                     .disabled(model.isStartingTerminus || model.isTestingAccess)
                 }
                 Button {
-                    if TerminusAccess.isSupported, !kernelSessionActive,
-                       TerminusAccess.requiresManualStart {
+                    if SamaeTerminusAccess.isSupported, !kernelSessionActive,
+                       SamaeTerminusAccess.requiresManualStart {
                         pendingTerminusIntent = .testAccess
                     } else {
                         model.testAccess()
@@ -277,6 +279,22 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(model.isTestingAccess)
+                if experimentalAvailable {
+                    Toggle(isOn: Binding(
+                        get: { experimentalEnabled },
+                        set: { newValue in
+                            SamaeTerminusAccess.setExperimentalEnabled(newValue)
+                            experimentalEnabled = newValue
+                        })) {
+                        ToolRow(icon: "flask.fill", tint: .orange,
+                                title: L("Experimental Terminus"),
+                                detail: L("Try this device's provisional Terminus profile"))
+                    }
+                    .tint(.orange)
+                    if experimentalEnabled, !SamaeTerminusAccess.experimentalIdentifier.isEmpty {
+                        LabeledContent(L("Profile"), value: SamaeTerminusAccess.experimentalIdentifier)
+                    }
+                }
                 NavigationLink {
                     SandboxTokenView()
                 } label: {
@@ -287,8 +305,8 @@ struct SettingsView: View {
             } header: {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
-                if TerminusAccess.isSupported && TerminusAccess.requiresManualStart &&
-                    (!TerminusAccess.isActive || !kernelSessionActive) {
+                if SamaeTerminusAccess.isSupported && SamaeTerminusAccess.requiresManualStart &&
+                    (!SamaeTerminusAccess.isActive || !kernelSessionActive) {
                     Text(L("A18/M4 requires a manual Terminus start because a fresh run can restart the iPhone. Save your work, then use Run Terminus."))
                         .font(.footnote)
                 } else if !model.accessReady {
@@ -299,6 +317,11 @@ struct SettingsView: View {
                         Text(L("Pick any folder under On My iPhone. Samae only uses its FileProvider identifier; its contents are never read."))
                             .font(.footnote)
                     }
+                }
+                if experimentalAvailable {
+                    Text(L("Experimental Terminus uses a provisional device profile. A run can fail or restart the iPhone. Save your work before using Run Terminus."))
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
                 }
             }
             .themedCard()
@@ -408,8 +431,12 @@ struct SettingsView: View {
         .navigationTitle(L("Settings"))
         .themedScreenBackground(themeID)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { lifecycleRefresh &+= 1 }
+            if phase == .active {
+                lifecycleRefresh &+= 1
+                refreshTerminusExperimental()
+            }
         }
+        .onAppear { refreshTerminusExperimental() }
         .alert(L("Reset App Data"), isPresented: $showResetOptions) {
             Button(L("Reset Everything Including Backups"), role: .destructive) { scheduleReset(.everything) }
             Button(L("Reset App Data and Keep Backups"), role: .destructive) { scheduleReset(.keepBackups) }
@@ -454,16 +481,26 @@ struct SettingsView: View {
         let prefix = pendingTerminusIntent == .testAccess
             ? L("Test Access will first try to start Terminus.")
             : L("This starts a fresh Terminus kernel/ANE session.")
-        guard TerminusAccess.requiresManualStart else { return prefix }
-        return prefix + "\n\n" +
-            L("On A18/M4 devices a fresh run can restart the iPhone. Save any important work before continuing.")
+        var parts = [prefix]
+        if SamaeTerminusAccess.requiresManualStart {
+            parts.append(L("On A18/M4 devices a fresh run can restart the iPhone. Save any important work before continuing."))
+        }
+        if SamaeTerminusAccess.experimentalEnabled && SamaeTerminusAccess.experimentalAvailable {
+            parts.append(L("Experimental Terminus uses a provisional profile. A run can fail or restart the iPhone. Save any important work before continuing."))
+        }
+        return parts.joined(separator: "\n\n")
     }
 
     /// Reads the live C state while also depending on `lifecycleRefresh`, so
     /// SwiftUI re-evaluates the Run button after a background cleanup.
     private var kernelSessionActive: Bool {
         _ = lifecycleRefresh
-        return TerminusAccess.kernelSessionActive
+        return SamaeTerminusAccess.kernelSessionActive
+    }
+
+    private func refreshTerminusExperimental() {
+        experimentalAvailable = SamaeTerminusAccess.experimentalAvailable
+        experimentalEnabled = SamaeTerminusAccess.experimentalEnabled
     }
 
     private var resetStatus: String {
