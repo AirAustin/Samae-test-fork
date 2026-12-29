@@ -268,6 +268,9 @@ enum UIKitDefaultsStore {
                       log: (String) -> Void) throws -> Bool {
         let (path, grant) = resolve(bid)
         try Hotd0g.grant(grant)
+        // Drop cfprefsd's cached copy up front so our direct on-disk write isn't
+        // clobbered by a stale flush mid-apply.
+        PlistStore.shared.flushCaches(identifier: bid)
 
         // Re-merge the desired changes onto whatever is currently on disk and
         // encode the result. Re-reading each round matters because cfprefsd may
@@ -325,6 +328,9 @@ enum UIKitDefaultsStore {
             Thread.sleep(forTimeInterval: 0.35)
         }
         log("re-asserted \(set.count + remove.count) key(s) in \(path) over several rounds to beat cfprefsd")
+        // Flush once more so cfprefsd reloads our new bytes and bumps the domain's
+        // generation counter for running processes.
+        PlistStore.shared.flushCaches(identifier: bid)
         return landed
     }
 }
@@ -337,6 +343,7 @@ final class UIKitDefaultsModel: ObservableObject {
     @Published var doubles: [String: Double] = [:]
     @Published var busy = false
     @Published var alert: String?
+    @Published var offerRespring = false
     @Published var apps: [AppCatalog.Entry] = []
     private var loaded: [String: Bool] = [:]
     private var loadedInts: [String: Int] = [:]
@@ -448,10 +455,13 @@ final class UIKitDefaultsModel: ObservableObject {
         busy = false
         switch result {
         case .success(true):
-            alert = L("Applied. Restart the affected app (or respring) to load the change.")
+            offerRespring = true
+            alert = L("Applied. Refresh SpringBoard to load the change, or restart the affected app.")
         case .success(false):
+            offerRespring = false
             alert = L("Wrote the values, but couldn\u{2019}t verify them on disk.")
         case .failure(let e):
+            offerRespring = false
             alert = L("Failed: ") + e.localizedDescription
         }
         await reload()
@@ -462,6 +472,7 @@ struct UIKitTool: View {
     var glassOnly = false
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = UIKitDefaultsModel()
+    @EnvironmentObject private var app: AppModel
     @State private var showPicker = false
     @State private var query = ""
 
@@ -557,9 +568,12 @@ struct UIKitTool: View {
             }
         }
         .alert(title, isPresented: Binding(
-            get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }
+            get: { model.alert != nil }, set: { if !$0 { model.alert = nil; model.offerRespring = false } }
         )) {
-            Button(L("OK")) { model.alert = nil }
+            if model.offerRespring {
+                Button(L("Refresh SpringBoard")) { model.alert = nil; model.offerRespring = false; app.respring() }
+            }
+            Button(L("OK")) { model.alert = nil; model.offerRespring = false }
         } message: {
             Text(model.alert ?? "")
         }

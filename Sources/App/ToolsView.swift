@@ -69,7 +69,7 @@ struct ToolsView: View {
             ToolGroup(title: "System Tweaks", tools: [
                 ToolDef(icon: "switch.2", tint: .indigo,
                         title: L("System Tweaks"), detail: L("Hidden preference toggles"),
-                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Glass Debug", "Status Bar", "Phone", "Home Screen"]).union(ControlCenterPreferences.groups)))),
+                        destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass", "Glass Debug", "Status Bar", "Phone", "Home Screen", "Apple TV Profile"]).union(ControlCenterPreferences.groups)))),
                 ToolDef(icon: "flask", tint: .orange,
                         title: L("Experimental"), detail: L("Diagnostic profile keys & experimental toggles"),
                         destination: AnyView(SpringBoardTool(domains: [.globalPreferences, .mobileBluetoothDebug, .coreCaptureBT, .apsd, .persistentConnection, .assistantLogging, .voiceTrigger, .voiceServicesLogging, .commcenter, .ccPerformanceTrace, .coreAudioCAReporting, .tailspin, .powerlogd, .locationd, .gpsd, .homed], titleKey: "Experimental", onlyGroups: SBProfileCatalog.experimentalGroups))),
@@ -86,7 +86,7 @@ struct ToolsView: View {
             ToolGroup(title: "Software Updates", tools: [
                 ToolDef(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
                         title: L("Software Updates"), detail: L("Software update and beta controls"),
-                        destination: AnyView(SpringBoardTool(domains: [.softwareUpdateServices, .softwareUpdateSettings, .softwareUpdateServicesUIiOS], titleKey: "Software Updates", onlyGroups: Set(SUCatalog.groups)))),
+                        destination: AnyView(SpringBoardTool(domains: [.softwareUpdateServices, .softwareUpdateSettings, .softwareUpdateServicesUIiOS, .mobileAsset, .seeding, .feedbackAssistant, .globalPreferences], titleKey: "Software Updates", onlyGroups: Set(SUCatalog.groups)))),
                 ToolDef(icon: "arrow.down.circle.dotted", tint: .orange,
                         title: L("OTA Update"), detail: L("Block or restore iOS software updates"),
                         destination: AnyView(OTATool())),

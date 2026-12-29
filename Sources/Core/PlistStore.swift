@@ -28,6 +28,9 @@ enum PlistDomain: String, CaseIterable {
     case softwareUpdateSettings = "com.apple.softwareupdatesettings"
     case softwareUpdateServicesUIiOS = "com.apple.softwareupdateservices.ui.ios"
     case mobileSoftwareUpdate = "com.apple.MobileSoftwareUpdate"
+    case mobileAsset = "com.apple.MobileAsset"
+    case seeding = "com.apple.seeding"
+    case feedbackAssistant = "com.apple.appleseed.FeedbackAssistant"
     case demoSettings = "com.apple.demo-settings"
     // Diagnostic-profile managed-defaults domains (Experimental page).
     case mobileBluetoothDebug = "com.apple.MobileBluetooth.debug"
@@ -172,6 +175,14 @@ final class PlistStore {
         }
     }
 
+    /// Flushes cfprefsd's cache for an arbitrary preference-domain identifier
+    /// (an app bundle id, or com.apple.UIKit) — for stores that write their own
+    /// domains directly rather than going through `write(_:changes:log:)`.
+    func flushCaches(identifier: String) {
+        guard let flush = Self.cfPrefsFlushFn else { return }
+        flush(identifier as CFString, kCFPreferencesCurrentUser)
+    }
+
     /// Posts the domain's Darwin reload notifications so the owning daemon
     /// re-reads the preference file immediately, avoiding a reboot.
     func postDarwinNotifications(for domain: PlistDomain) {
@@ -295,7 +306,13 @@ final class PlistStore {
         guard !changes.isEmpty else {
             return false
         }
+        // Same cfprefsd dance as write(): drop the cache before writing so it
+        // can't clobber our edit, flush after so it reloads the restored values,
+        // then notify the owning daemon so the restore is live without a reboot.
+        flushPreferencesDaemon(for: domain)
         try writeFileFallback(domain, changes: changes, captureOriginals: false, log: log)
+        flushPreferencesDaemon(for: domain)
+        postDarwinNotifications(for: domain)
         if !saved.isEmpty {
             let url = snapshotURL(domain)
             let remaining = saved.filter { !changes.keys.contains($0.key) }

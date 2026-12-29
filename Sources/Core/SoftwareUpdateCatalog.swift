@@ -11,7 +11,7 @@ import Foundation
 
 enum SUCatalog {
     static let groups: [String] = [
-        "Auto Update", "Install & Delay", "Version & MDM", "Splat & Rollback", "Space & Reserve", "Battery & Power", "SSO & Personalization", "Advanced & Testing", "Coming Soon Tip", "Update UI State",
+        "Auto Update", "Install & Delay", "Version & MDM", "Splat & Rollback", "Space & Reserve", "Battery & Power", "SSO & Personalization", "Advanced & Testing", "Coming Soon Tip", "Update UI State", "Apple TV Profile",
     ]
 
     static let tweaks: [SBTweak] = [
@@ -470,5 +470,47 @@ enum SUCatalog {
                 titleKey: "Software update state",
                 detailKey: "Overrides the Software Update UI state value. Experimental; may show an inaccurate state.",
                 textField: true, placeholderKey: "Number", numericField: true),
+        // Apple TV Profile (tvOS seed) — blocks iOS OTA by pointing MobileAsset
+        // at a tvOS seed catalog. The OTA Update tool applies the whole set.
+        SBTweak(key: "SeedGroup", domain: .globalPreferences, group: "Apple TV Profile",
+                titleKey: "Seed group",
+                detailKey: "Seeding group used for update eligibility (for example PublicBeta). Part of the Apple TV update-block profile.",
+                textField: true, placeholderKey: "PublicBeta"),
+        SBTweak(key: "SeedProgram", domain: .seeding, group: "Apple TV Profile",
+                titleKey: "Seed program",
+                detailKey: "Seeding program enrollment (for example AppleSeed). Part of the Apple TV update-block profile.",
+                textField: true, placeholderKey: "AppleSeed"),
+        SBTweak(key: "SBIconVisibility", domain: .feedbackAssistant, group: "Apple TV Profile",
+                titleKey: "Feedback Assistant icon",
+                detailKey: "Shows the Feedback Assistant icon. Part of the Apple TV update-block profile.",
+                onValue: true),
+        SBTweak(key: "MobileAssetAssetAudience", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "MobileAsset audience",
+                detailKey: "The asset-audience UUID MobileAsset queries. A tvOS seed audience makes iOS find no applicable OTA.",
+                textField: true, placeholderKey: "Audience UUID"),
+        SBTweak(key: "MobileAssetSUAllowOSVersionChange", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Allow OS version change",
+                detailKey: "Whether MobileAsset permits an OS version change. The block profile sets this off.",
+                onValue: true),
+        SBTweak(key: "MobileAssetSUAllowSameVersionFullReplacement", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Allow same-version full replacement",
+                detailKey: "Whether MobileAsset permits a same-version full replacement. The block profile sets this off.",
+                onValue: true),
+        SBTweak(key: "MobileAssetServerURL-com.apple.MobileAsset.SoftwareUpdate", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Asset server: Software Update",
+                detailKey: "MobileAsset server URL for SoftwareUpdate assets. Point at a tvOS seed to block iOS OTAs.",
+                textField: true, placeholderKey: "https://"),
+        SBTweak(key: "MobileAssetServerURL-com.apple.MobileAsset.MobileSoftwareUpdate.UpdateBrain", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Asset server: Update Brain",
+                detailKey: "MobileAsset server URL for the MobileSoftwareUpdate UpdateBrain asset.",
+                textField: true, placeholderKey: "https://"),
+        SBTweak(key: "MobileAssetServerURL-com.apple.MobileAsset.RecoveryOSUpdate", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Asset server: Recovery OS Update",
+                detailKey: "MobileAsset server URL for RecoveryOSUpdate assets.",
+                textField: true, placeholderKey: "https://"),
+        SBTweak(key: "MobileAssetServerURL-com.apple.MobileAsset.RecoveryOSUpdateBrain", domain: .mobileAsset, group: "Apple TV Profile",
+                titleKey: "Asset server: Recovery OS Update Brain",
+                detailKey: "MobileAsset server URL for the RecoveryOSUpdate brain asset.",
+                textField: true, placeholderKey: "https://"),
     ]
 }
