@@ -7,8 +7,8 @@
 //  session. iOS must never suspend or terminate the app while that socket
 //  carrier is still open: closing it from the kernel after the process dies
 //  panics in sbflush (uipc_socket2.c). Cyanide closes kernel access about ten
-//  seconds after leaving the app; Samae does the same here and also releases
-//  synchronously on termination.
+//  seconds after leaving the app and before a respring. Samae does the same,
+//  and also releases synchronously on termination.
 
 import Foundation
 import UIKit

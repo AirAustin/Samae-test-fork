@@ -103,7 +103,10 @@ helpers.
 - Before iOS can suspend or terminate Samae, the app stops the active Duo/A13
   SpringBoard session and restores the Terminus socket carrier through
   `kexploit_terminal_cleanup()`. Background cleanup runs after a ten-second
-  grace period; termination cleanup is synchronous. This is Cyanide's
+  grace period; termination cleanup is synchronous. The same cleanup also runs
+  before a respring: SpringBoard is about to restart, so the app can be torn
+  down before the background timer fires. Respring requests therefore show a
+  preparing overlay until the kernel session is released. This is Cyanide's
   `2a79990` lifecycle fix, preventing the post-exit `sbflush`
   (`uipc_socket2.c`) kernel panic.
 - Device entitlements mirror Cyanide's capability set while retaining Samae's

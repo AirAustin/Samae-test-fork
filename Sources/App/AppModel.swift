@@ -71,6 +71,8 @@ final class AppModel: ObservableObject {
     @Published var busyTitle = ""
     @Published var diagnostics = ""
     @Published var isRespringing = false
+    /// True while Terminus releases its kernel session before NeoSpring starts.
+    @Published private(set) var isPreparingRespring = false
     /// True when no carrier folder has been chosen yet (blobswap route).
     @Published var needsCarrier = false
     @Published var carrierPath: String?
@@ -89,9 +91,30 @@ final class AppModel: ObservableObject {
 
     /// Present the WebKit-based NeoSpring respring (ported from GestaltX).
     func respring() {
-        guard !isRespringing else { return }
+        guard !isRespringing, !isPreparingRespring else { return }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
-        isRespringing = true
+        // A respring can end this process before the background cleanup runs.
+        // Release the Terminus kernel/socket carrier first, as Cyanide does
+        // before its own respring; otherwise the kernel can panic in sbflush
+        // and reboot the device instead of merely restarting SpringBoard.
+        guard SamaeTerminusKernelSessionActive() else {
+            isRespringing = true
+            return
+        }
+        isPreparingRespring = true
+        Task { [weak self] in
+            let released = await Task.detached(priority: .userInitiated) { () -> Bool in
+                guard SamaeTerminusKernelSessionActive() else { return false }
+                SamaeTerminusReleaseKernelSession()
+                return true
+            }.value
+            guard let self else { return }
+            if released {
+                SamaeLog.shared.append("[terminus] Kernel session released before respring")
+            }
+            self.isPreparingRespring = false
+            self.isRespringing = true
+        }
     }
 
     var cardsRoot: String? { CardStore.shared.cardsRoot }

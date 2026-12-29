@@ -1,5 +1,23 @@
 # Samae changelog
 
+## 3.2.1 (2026-12-29)
+
+Fixes a regression in 3.2 where changing the resolution rebooted the device instead of applying the new size.
+
+## Change Resolution
+
+- **Resolution changes no longer reboot the device.** Samae now releases the Terminus kernel/ANE session and restores its socket carrier before starting the NeoSpring respring. iOS can no longer tear the app down with the modified socket still open, so the resolution persists and is applied after SpringBoard restarts.
+- **Custom dimensions work again.** Enter any width from 320–4096 and height from 480–4096; values above the current device's native resolution (for example, larger than an iPhone Pro Max preset) produce smaller UI elements. The existing device presets are unchanged.
+
+## Respring safety
+
+- Every respring request now stops the active Duo/A13 SpringBoard session and runs Cyanide's terminal kernel cleanup before the respring begins. A “Refreshing SpringBoard…” overlay is shown while cleanup finishes, which can take a few seconds.
+- This completes the `sbflush` lifecycle fix from 3.2. Background and termination cleanup were already covered, but a respring could end Samae before the ten-second background timer fired.
+
+## Build
+
+- Version **3.2.1 (15)**, arm64e.
+
 ## 3.2 (2026-12-29)
 
 A Terminus reliability release: Cyanide's Test 2 engine, SpringBoard tweaks that hand SpringBoard back as soon as they finish, and kernel-access cleanup before the app leaves the foreground.

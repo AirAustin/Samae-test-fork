@@ -43,6 +43,22 @@ struct RootView: View {
             // never dismisses (the tap registers, nothing happens), so drive it
             // from plain view state: flipping the flag removes the overlay.
             startupOverlay
+
+            if model.isPreparingRespring {
+                ZStack {
+                    Color.black.ignoresSafeArea()
+                    VStack(spacing: 16) {
+                        ProgressView()
+                            .controlSize(.large)
+                            .tint(.white)
+                        Text(L("Refreshing SpringBoard…"))
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                    }
+                }
+                .transition(.opacity)
+                .zIndex(2)
+            }
         }
         .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
         .environment(\.samaeInterfaceSize, interfaceSize)
