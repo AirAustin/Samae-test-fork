@@ -3629,3 +3629,87 @@
 // System Caches access-ready
 "Preparing access…" = "Zugriff wird vorbereitet…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Die System-Caches konnten noch nicht gelesen werden — der Zugriff startet noch. Zum Aktualisieren nach unten ziehen oder in den Einstellungen „Zugriff testen“ ausführen.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "%d Ordner konnten nicht vollständig geleert werden.";
+"%d folders could not be read." = "%d Ordner konnten nicht gelesen werden.";
+"%d folders selected" = "%d Ordner ausgewählt";
+"%d of %d folders" = "%d von %d Ordnern";
+"App Switcher Grid" = "App-Switcher-Raster";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "App-Switcher-Raster und iPad-Dock sind Laufzeitänderungen. „Gesperrte App-Vorschauen“ lässt Mitteilungsvorschauen den normalen Vorschaueinstellungen folgen. „Home-Leiste ausblenden“ ändert ein System-Asset und braucht evtl. einen Respring.";
+"App Switcher Grid disabled." = "App-Switcher-Raster deaktiviert.";
+"App Switcher Grid enabled." = "App-Switcher-Raster aktiviert.";
+"App bundle ID" = "App-Bundle-ID";
+"Apply Default NiceBar Lite" = "Standard-NiceBar Lite anwenden";
+"Apply Home Screen Settings" = "Home-Bildschirm-Einstellungen anwenden";
+"Apply NSBar" = "NSBar anwenden";
+"Apply StatBar" = "StatBar anwenden";
+"Arrange pages" = "Seiten anordnen";
+"Bottom Left" = "Unten links";
+"Bottom Right" = "Unten rechts";
+"CPU usage" = "CPU-Auslastung";
+"Cache Folders" = "Cache-Ordner";
+"Celsius" = "Celsius";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Ändert den Home-Bildschirm von SpringBoard für diese Sitzung; ein Respring kann ihn zurücksetzen.";
+"Clean Selected" = "Auswahl bereinigen";
+"Couldn't Scan System Caches" = "System-Caches konnten nicht gescannt werden";
+"Dock icons" = "Dock-Symbole";
+"Enable JIT for App" = "JIT für App aktivieren";
+"Estimated cache data removed: %@." = "Geschätzte entfernte Cache-Daten: %@.";
+
+// new-features sweep B
+"First page icons" = "Symbole der ersten Seite";
+"Folder Details" = "Ordnerdetails";
+"Hide Home Bar" = "Home-Leiste ausblenden";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "Home-Leiste ausblenden angewendet. Für die Aktualisierung von SpringBoard respringen.";
+"Hide Home Screen labels" = "Home-Bildschirm-Beschriftungen ausblenden";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Wiederherstellung der Home-Leiste eingereiht. Für die Aktualisierung von SpringBoard respringen.";
+"Home Screen columns" = "Home-Bildschirm-Spalten";
+"Home Screen rows" = "Home-Bildschirm-Zeilen";
+"Home Screen settings were applied." = "Home-Bildschirm-Einstellungen angewendet.";
+"JIT Enabler" = "JIT-Aktivierung";
+"JIT enabled for the app." = "JIT für die App aktiviert.";
+"Labels" = "Beschriftungen";
+"Last scan: %@" = "Letzter Scan: %@";
+"Locked App Previews" = "Gesperrte App-Vorschauen";
+"Locked App Previews disabled." = "Gesperrte App-Vorschauen deaktiviert.";
+"Locked App Previews enabled." = "Gesperrte App-Vorschauen aktiviert.";
+"Move an app to the Dock" = "Eine App ins Dock verschieben";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar angewendet.";
+"NSBar stopped." = "NSBar gestoppt.";
+"Network only" = "Nur Netzwerk";
+"Network traffic" = "Netzwerkverkehr";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite mit dem Standardlayout angewendet.";
+"NiceBar Lite stopped." = "NiceBar Lite gestoppt.";
+
+// new-features sweep C
+"Other pages icons" = "Symbole der anderen Seiten";
+"Review folder sizes and choose what to clear." = "Ordnergrößen prüfen und auswählen, was geleert werden soll.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar und mehr";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, SpringBoard-Extras und Statusleisten-Overlays";
+"Scan incomplete" = "Scan unvollständig";
+"Select Recommended" = "Empfohlene auswählen";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Zeigt Batterietemperatur, freien RAM, Netzwerk und CPU in der Statusleiste.";
+"Shows real-time network speed in a status bar text slot." = "Zeigt die Echtzeit-Netzwerkgeschwindigkeit in einem Textfeld der Statusleiste.";
+"SpringBoard Extras" = "SpringBoard-Extras";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar angewendet.";
+"StatBar stopped." = "StatBar gestoppt.";
+"Stop" = "Stopp";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Tippe auf eine importierte Schrift, um sie in der Vorschau zu sehen. Emoji erfordert eine .ttc-Datei.";
+"Terminus Extras" = "Terminus-Extras";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "Die App muss mit get-task-allow signiert sein (ein Entwicklungsprofil). Samae hängt SpringBoard kurz als Debugger an, wodurch JIT aktiviert wird, bis die App beendet wird.";
+"This clears cached files in the selected folders." = "Dies löscht zwischengespeicherte Dateien in den ausgewählten Ordnern.";
+"This clears the selected cache folders. Some may re-download or re-index." = "Dies leert die ausgewählten Cache-Ordner. Einige werden evtl. neu geladen oder neu indiziert.";
+"Top Left" = "Oben links";
+"Top Right" = "Oben rechts";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Verwendet das Standardlayout von Cyanide: Uhr oben links, Batterieprozent oben rechts und freier RAM unten links.";
+"iPad Dock" = "iPad-Dock";
+"iPad Dock disabled." = "iPad-Dock deaktiviert.";
+"iPad Dock enabled." = "iPad-Dock aktiviert.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "System-Caches konnten nicht gescannt werden";

@@ -3751,3 +3751,87 @@
 // System Caches access-ready
 "Preparing access…" = "Inihahanda ang access…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Hindi pa mabasa ang system caches — nagsisimula pa ang access. Mag-pull down para i-refresh, o patakbuhin ang Test Access sa Settings.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "Hindi ganap na na-clear ang %d (na) folder.";
+"%d folders could not be read." = "Hindi mabasa ang %d (na) folder.";
+"%d folders selected" = "%d (na) folder ang napili";
+"%d of %d folders" = "%d ng %d folder";
+"App Switcher Grid" = "App Switcher Grid";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "Runtime changes ang App Switcher Grid at iPad Dock. Pinapasunod ng Locked App Previews ang notification previews sa normal na preview settings. Binabago ng Hide Home Bar ang isang system asset at maaaring mangailangan ng respring.";
+"App Switcher Grid disabled." = "Na-disable ang App Switcher Grid.";
+"App Switcher Grid enabled." = "Na-enable ang App Switcher Grid.";
+"App bundle ID" = "App bundle ID";
+"Apply Default NiceBar Lite" = "Ilapat ang Default NiceBar Lite";
+"Apply Home Screen Settings" = "Ilapat ang Home Screen Settings";
+"Apply NSBar" = "Ilapat ang NSBar";
+"Apply StatBar" = "Ilapat ang StatBar";
+"Arrange pages" = "Ayusin ang mga pahina";
+"Bottom Left" = "Ibaba kaliwa";
+"Bottom Right" = "Ibaba kanan";
+"CPU usage" = "Paggamit ng CPU";
+"Cache Folders" = "Cache Folders";
+"Celsius" = "Celsius";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Binabago ang Home Screen ng SpringBoard para sa session na ito; maaari itong i-reset ng respring.";
+"Clean Selected" = "Linisin ang Napili";
+"Couldn't Scan System Caches" = "Hindi ma-scan ang System Caches";
+"Dock icons" = "Mga icon ng Dock";
+"Enable JIT for App" = "I-enable ang JIT para sa App";
+"Estimated cache data removed: %@." = "Tinatayang cache data na naalis: %@.";
+
+// new-features sweep B
+"First page icons" = "Mga icon ng unang pahina";
+"Folder Details" = "Mga Detalye ng Folder";
+"Hide Home Bar" = "Itago ang Home Bar";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "Nailapat ang Hide Home Bar. Mag-respring para i-refresh ang SpringBoard.";
+"Hide Home Screen labels" = "Itago ang mga label ng Home Screen";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Naka-queue ang pag-restore ng Home Bar. Mag-respring para i-refresh ang SpringBoard.";
+"Home Screen columns" = "Mga column ng Home Screen";
+"Home Screen rows" = "Mga row ng Home Screen";
+"Home Screen settings were applied." = "Nailapat ang mga setting ng Home Screen.";
+"JIT Enabler" = "JIT Enabler";
+"JIT enabled for the app." = "Na-enable ang JIT para sa app.";
+"Labels" = "Mga Label";
+"Last scan: %@" = "Huling scan: %@";
+"Locked App Previews" = "Locked App Previews";
+"Locked App Previews disabled." = "Na-disable ang Locked App Previews.";
+"Locked App Previews enabled." = "Na-enable ang Locked App Previews.";
+"Move an app to the Dock" = "Maglipat ng app sa Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "Nailapat ang NSBar.";
+"NSBar stopped." = "Itinigil ang NSBar.";
+"Network only" = "Network lang";
+"Network traffic" = "Trapiko ng network";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "Nailapat ang NiceBar Lite gamit ang default na layout.";
+"NiceBar Lite stopped." = "Itinigil ang NiceBar Lite.";
+
+// new-features sweep C
+"Other pages icons" = "Mga icon ng ibang pahina";
+"Review folder sizes and choose what to clear." = "Suriin ang laki ng mga folder at piliin kung ano ang lilinisin.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar at higit pa";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, springboard extras at status bar overlays";
+"Scan incomplete" = "Hindi kumpleto ang scan";
+"Select Recommended" = "Piliin ang Inirerekomenda";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Ipinapakita ang temperatura ng baterya, libreng RAM, network at CPU sa status bar.";
+"Shows real-time network speed in a status bar text slot." = "Ipinapakita ang real-time na bilis ng network sa isang text slot ng status bar.";
+"SpringBoard Extras" = "SpringBoard Extras";
+"StatBar" = "StatBar";
+"StatBar applied." = "Nailapat ang StatBar.";
+"StatBar stopped." = "Itinigil ang StatBar.";
+"Stop" = "Itigil";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Mag-tap ng na-import na font para i-preview ito. Kailangan ng .ttc file ang Emoji.";
+"Terminus Extras" = "Terminus Extras";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "Dapat naka-sign ang app gamit ang get-task-allow (isang development profile). Pansamantalang ikinakabit ng Samae ang SpringBoard dito bilang debugger, na nag-e-enable ng JIT hanggang mag-quit ang app.";
+"This clears cached files in the selected folders." = "Nililinis nito ang mga naka-cache na file sa mga napiling folder.";
+"This clears the selected cache folders. Some may re-download or re-index." = "Nililinis nito ang mga napiling cache folder. Maaaring mag-re-download o mag-re-index ang ilan.";
+"Top Left" = "Itaas kaliwa";
+"Top Right" = "Itaas kanan";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Ginagamit ang default na layout ng Cyanide: orasan sa itaas kaliwa, battery percent sa itaas kanan, at libreng RAM sa ibaba kaliwa.";
+"iPad Dock" = "iPad Dock";
+"iPad Dock disabled." = "Na-disable ang iPad Dock.";
+"iPad Dock enabled." = "Na-enable ang iPad Dock.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "Hindi ma-scan ang System Caches";

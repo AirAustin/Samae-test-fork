@@ -3697,3 +3697,87 @@
 // System Caches access-ready
 "Preparing access…" = "جارٍ تحضير الوصول…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "تعذّرت قراءة ذواكر النظام بعد — لا يزال الوصول قيد البدء. اسحب للأسفل للتحديث، أو شغّل «اختبار الوصول» في الإعدادات.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "تعذّر مسح %d مجلدات بالكامل.";
+"%d folders could not be read." = "تعذّرت قراءة %d مجلدات.";
+"%d folders selected" = "%d مجلدات محددة";
+"%d of %d folders" = "%d من %d مجلدات";
+"App Switcher Grid" = "شبكة مبدّل التطبيقات";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "شبكة مبدّل التطبيقات ورصيف iPad تغييرات أثناء التشغيل. «معاينات التطبيقات المقفلة» تجعل معاينات الإشعارات تتبع إعدادات المعاينة العادية. «إخفاء شريط الهوم» يغيّر أصلاً للنظام وقد يحتاج respring.";
+"App Switcher Grid disabled." = "تم تعطيل شبكة مبدّل التطبيقات.";
+"App Switcher Grid enabled." = "تم تفعيل شبكة مبدّل التطبيقات.";
+"App bundle ID" = "معرّف حزمة التطبيق";
+"Apply Default NiceBar Lite" = "تطبيق NiceBar Lite الافتراضي";
+"Apply Home Screen Settings" = "تطبيق إعدادات الشاشة الرئيسية";
+"Apply NSBar" = "تطبيق NSBar";
+"Apply StatBar" = "تطبيق StatBar";
+"Arrange pages" = "ترتيب الصفحات";
+"Bottom Left" = "أسفل اليسار";
+"Bottom Right" = "أسفل اليمين";
+"CPU usage" = "استخدام المعالج";
+"Cache Folders" = "مجلدات الكاش";
+"Celsius" = "مئوية";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "يغيّر الشاشة الرئيسية في SpringBoard لهذه الجلسة؛ قد يعيدها respring.";
+"Clean Selected" = "تنظيف المحدد";
+"Couldn't Scan System Caches" = "تعذّر فحص ذواكر النظام";
+"Dock icons" = "أيقونات الرصيف";
+"Enable JIT for App" = "تفعيل JIT للتطبيق";
+"Estimated cache data removed: %@." = "البيانات المقدّرة المُزالة من الكاش: %@.";
+
+// new-features sweep B
+"First page icons" = "أيقونات الصفحة الأولى";
+"Folder Details" = "تفاصيل المجلد";
+"Hide Home Bar" = "إخفاء شريط الهوم";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "تم تطبيق إخفاء شريط الهوم. أعد تشغيل SpringBoard للتحديث.";
+"Hide Home Screen labels" = "إخفاء تسميات الشاشة الرئيسية";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "تمت جدولة استعادة شريط الهوم. أعد تشغيل SpringBoard للتحديث.";
+"Home Screen columns" = "أعمدة الشاشة الرئيسية";
+"Home Screen rows" = "صفوف الشاشة الرئيسية";
+"Home Screen settings were applied." = "تم تطبيق إعدادات الشاشة الرئيسية.";
+"JIT Enabler" = "مُفعّل JIT";
+"JIT enabled for the app." = "تم تفعيل JIT للتطبيق.";
+"Labels" = "التسميات";
+"Last scan: %@" = "آخر فحص: %@";
+"Locked App Previews" = "معاينات التطبيقات المقفلة";
+"Locked App Previews disabled." = "تم تعطيل معاينات التطبيقات المقفلة.";
+"Locked App Previews enabled." = "تم تفعيل معاينات التطبيقات المقفلة.";
+"Move an app to the Dock" = "نقل تطبيق إلى الرصيف";
+"NSBar" = "NSBar";
+"NSBar applied." = "تم تطبيق NSBar.";
+"NSBar stopped." = "تم إيقاف NSBar.";
+"Network only" = "الشبكة فقط";
+"Network traffic" = "حركة مرور الشبكة";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "تم تطبيق NiceBar Lite بالتخطيط الافتراضي.";
+"NiceBar Lite stopped." = "تم إيقاف NiceBar Lite.";
+
+// new-features sweep C
+"Other pages icons" = "أيقونات الصفحات الأخرى";
+"Review folder sizes and choose what to clear." = "راجع أحجام المجلدات واختر ما تريد مسحه.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer وStatBar وNSBar والمزيد";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer وإضافات SpringBoard وتراكبات شريط الحالة";
+"Scan incomplete" = "الفحص غير مكتمل";
+"Select Recommended" = "تحديد الموصى به";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "يعرض درجة حرارة البطارية وذاكرة RAM الحرة والشبكة والمعالج في شريط الحالة.";
+"Shows real-time network speed in a status bar text slot." = "يعرض سرعة الشبكة في الوقت الفعلي في خانة نصية بشريط الحالة.";
+"SpringBoard Extras" = "إضافات SpringBoard";
+"StatBar" = "StatBar";
+"StatBar applied." = "تم تطبيق StatBar.";
+"StatBar stopped." = "تم إيقاف StatBar.";
+"Stop" = "إيقاف";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "انقر على خط مستورد لمعاينته. تتطلب الرموز التعبيرية ملف ‎.ttc.";
+"Terminus Extras" = "إضافات Terminus";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "يجب أن يكون التطبيق موقّعاً بـ get-task-allow (ملف تعريف تطوير). يربط Samae به SpringBoard لفترة وجيزة كمصحّح، مما يفعّل JIT حتى يُغلق التطبيق.";
+"This clears cached files in the selected folders." = "يمسح هذا الملفات المخزّنة مؤقتاً في المجلدات المحددة.";
+"This clears the selected cache folders. Some may re-download or re-index." = "يمسح هذا مجلدات الكاش المحددة. قد يُعاد تنزيل أو فهرسة بعضها.";
+"Top Left" = "أعلى اليسار";
+"Top Right" = "أعلى اليمين";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "يستخدم تخطيط Cyanide الافتراضي: الساعة أعلى اليسار، ونسبة البطارية أعلى اليمين، وذاكرة RAM الحرة أسفل اليسار.";
+"iPad Dock" = "رصيف iPad";
+"iPad Dock disabled." = "تم تعطيل رصيف iPad.";
+"iPad Dock enabled." = "تم تفعيل رصيف iPad.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "تعذّر فحص ذواكر النظام";

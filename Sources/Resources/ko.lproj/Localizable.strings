@@ -3751,3 +3751,87 @@
 // System Caches access-ready
 "Preparing access…" = "접근 준비 중…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "시스템 캐시를 아직 읽을 수 없습니다 — 접근이 아직 시작 중입니다. 아래로 당겨 새로고침하거나 설정에서 Test Access를 실행하세요.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "%d개 폴더를 완전히 비우지 못했습니다.";
+"%d folders could not be read." = "%d개 폴더를 읽을 수 없습니다.";
+"%d folders selected" = "%d개 폴더 선택됨";
+"%d of %d folders" = "%d/%d 폴더";
+"App Switcher Grid" = "앱 전환기 격자";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "앱 전환기 격자와 iPad Dock은 런타임 변경입니다. 「잠긴 앱 미리보기」는 알림 미리보기가 일반 미리보기 설정을 따르게 합니다. 「홈 바 숨기기」는 시스템 에셋을 변경하므로 respring이 필요할 수 있습니다.";
+"App Switcher Grid disabled." = "앱 전환기 격자를 껐습니다.";
+"App Switcher Grid enabled." = "앱 전환기 격자를 켰습니다.";
+"App bundle ID" = "앱 번들 ID";
+"Apply Default NiceBar Lite" = "기본 NiceBar Lite 적용";
+"Apply Home Screen Settings" = "홈 화면 설정 적용";
+"Apply NSBar" = "NSBar 적용";
+"Apply StatBar" = "StatBar 적용";
+"Arrange pages" = "페이지 정렬";
+"Bottom Left" = "왼쪽 아래";
+"Bottom Right" = "오른쪽 아래";
+"CPU usage" = "CPU 사용량";
+"Cache Folders" = "캐시 폴더";
+"Celsius" = "섭씨";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "이 세션 동안 SpringBoard의 홈 화면을 변경합니다. respring하면 초기화될 수 있습니다.";
+"Clean Selected" = "선택 항목 정리";
+"Couldn't Scan System Caches" = "시스템 캐시를 스캔할 수 없습니다";
+"Dock icons" = "Dock 아이콘";
+"Enable JIT for App" = "앱용 JIT 켜기";
+"Estimated cache data removed: %@." = "제거된 캐시 데이터(예상): %@.";
+
+// new-features sweep B
+"First page icons" = "첫 페이지 아이콘";
+"Folder Details" = "폴더 세부사항";
+"Hide Home Bar" = "홈 바 숨기기";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "「홈 바 숨기기」를 적용했습니다. SpringBoard를 새로고침하려면 respring하세요.";
+"Hide Home Screen labels" = "홈 화면 레이블 숨기기";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "홈 바 복원을 대기열에 넣었습니다. SpringBoard를 새로고침하려면 respring하세요.";
+"Home Screen columns" = "홈 화면 열";
+"Home Screen rows" = "홈 화면 행";
+"Home Screen settings were applied." = "홈 화면 설정을 적용했습니다.";
+"JIT Enabler" = "JIT 활성화 도구";
+"JIT enabled for the app." = "앱에 JIT를 켰습니다.";
+"Labels" = "레이블";
+"Last scan: %@" = "마지막 스캔: %@";
+"Locked App Previews" = "잠긴 앱 미리보기";
+"Locked App Previews disabled." = "잠긴 앱 미리보기를 껐습니다.";
+"Locked App Previews enabled." = "잠긴 앱 미리보기를 켰습니다.";
+"Move an app to the Dock" = "앱을 Dock으로 이동";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar를 적용했습니다.";
+"NSBar stopped." = "NSBar를 중지했습니다.";
+"Network only" = "네트워크만";
+"Network traffic" = "네트워크 트래픽";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "기본 레이아웃으로 NiceBar Lite를 적용했습니다.";
+"NiceBar Lite stopped." = "NiceBar Lite를 중지했습니다.";
+
+// new-features sweep C
+"Other pages icons" = "다른 페이지 아이콘";
+"Review folder sizes and choose what to clear." = "폴더 크기를 확인하고 정리할 항목을 선택하세요.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar 등";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, SpringBoard 추가 기능, 상태 표시줄 오버레이";
+"Scan incomplete" = "스캔 미완료";
+"Select Recommended" = "권장 항목 선택";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "상태 표시줄에 배터리 온도, 사용 가능한 RAM, 네트워크, CPU를 표시합니다.";
+"Shows real-time network speed in a status bar text slot." = "상태 표시줄 텍스트 슬롯에 실시간 네트워크 속도를 표시합니다.";
+"SpringBoard Extras" = "SpringBoard 추가 기능";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar를 적용했습니다.";
+"StatBar stopped." = "StatBar를 중지했습니다.";
+"Stop" = "중지";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "가져온 글꼴을 탭하면 미리볼 수 있습니다. 이모지에는 .ttc 파일이 필요합니다.";
+"Terminus Extras" = "Terminus 추가 기능";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "앱은 get-task-allow(개발용 프로파일)로 서명되어 있어야 합니다. Samae가 SpringBoard를 잠시 디버거로 연결해 앱이 종료될 때까지 JIT를 켭니다.";
+"This clears cached files in the selected folders." = "선택한 폴더의 캐시 파일을 지웁니다.";
+"This clears the selected cache folders. Some may re-download or re-index." = "선택한 캐시 폴더를 비웁니다. 일부는 다시 다운로드되거나 다시 인덱싱될 수 있습니다.";
+"Top Left" = "왼쪽 위";
+"Top Right" = "오른쪽 위";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Cyanide의 기본 레이아웃을 사용합니다: 시계는 왼쪽 위, 배터리 퍼센트는 오른쪽 위, 사용 가능한 RAM은 왼쪽 아래.";
+"iPad Dock" = "iPad Dock";
+"iPad Dock disabled." = "iPad Dock을 껐습니다.";
+"iPad Dock enabled." = "iPad Dock을 켰습니다.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "시스템 캐시를 스캔할 수 없습니다";

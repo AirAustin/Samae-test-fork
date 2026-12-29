@@ -3748,3 +3748,87 @@
 // System Caches access-ready
 "Preparing access…" = "Preparing access…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "%d folders could not be fully cleared.";
+"%d folders could not be read." = "%d folders could not be read.";
+"%d folders selected" = "%d folders selected";
+"%d of %d folders" = "%d of %d folders";
+"App Switcher Grid" = "App Switcher Grid";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring.";
+"App Switcher Grid disabled." = "App Switcher Grid disabled.";
+"App Switcher Grid enabled." = "App Switcher Grid enabled.";
+"App bundle ID" = "App bundle ID";
+"Apply Default NiceBar Lite" = "Apply Default NiceBar Lite";
+"Apply Home Screen Settings" = "Apply Home Screen Settings";
+"Apply NSBar" = "Apply NSBar";
+"Apply StatBar" = "Apply StatBar";
+"Arrange pages" = "Arrange pages";
+"Bottom Left" = "Bottom Left";
+"Bottom Right" = "Bottom Right";
+"CPU usage" = "CPU usage";
+"Cache Folders" = "Cache Folders";
+"Celsius" = "Celsius";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Changes SpringBoard's Home Screen for this session; a respring may reset it.";
+"Clean Selected" = "Clean Selected";
+"Couldn't Scan System Caches" = "Couldn't Scan System Caches";
+"Dock icons" = "Dock icons";
+"Enable JIT for App" = "Enable JIT for App";
+"Estimated cache data removed: %@." = "Estimated cache data removed: %@.";
+
+// new-features sweep B
+"First page icons" = "First page icons";
+"Folder Details" = "Folder Details";
+"Hide Home Bar" = "Hide Home Bar";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "Hide Home Bar applied. Respring to refresh SpringBoard.";
+"Hide Home Screen labels" = "Hide Home Screen labels";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Home Bar restore queued. Respring to refresh SpringBoard.";
+"Home Screen columns" = "Home Screen columns";
+"Home Screen rows" = "Home Screen rows";
+"Home Screen settings were applied." = "Home Screen settings were applied.";
+"JIT Enabler" = "JIT Enabler";
+"JIT enabled for the app." = "JIT enabled for the app.";
+"Labels" = "Labels";
+"Last scan: %@" = "Last scan: %@";
+"Locked App Previews" = "Locked App Previews";
+"Locked App Previews disabled." = "Locked App Previews disabled.";
+"Locked App Previews enabled." = "Locked App Previews enabled.";
+"Move an app to the Dock" = "Move an app to the Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar applied.";
+"NSBar stopped." = "NSBar stopped.";
+"Network only" = "Network only";
+"Network traffic" = "Network traffic";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite applied with the default layout.";
+"NiceBar Lite stopped." = "NiceBar Lite stopped.";
+
+// new-features sweep C
+"Other pages icons" = "Other pages icons";
+"Review folder sizes and choose what to clear." = "Review folder sizes and choose what to clear.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar and more";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, springboard extras and status bar overlays";
+"Scan incomplete" = "Scan incomplete";
+"Select Recommended" = "Select Recommended";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Shows battery temperature, free RAM, network and CPU in the status bar.";
+"Shows real-time network speed in a status bar text slot." = "Shows real-time network speed in a status bar text slot.";
+"SpringBoard Extras" = "SpringBoard Extras";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar applied.";
+"StatBar stopped." = "StatBar stopped.";
+"Stop" = "Stop";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Tap an imported font to preview it. Emoji requires a .ttc file.";
+"Terminus Extras" = "Terminus Extras";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits.";
+"This clears cached files in the selected folders." = "This clears cached files in the selected folders.";
+"This clears the selected cache folders. Some may re-download or re-index." = "This clears the selected cache folders. Some may re-download or re-index.";
+"Top Left" = "Top Left";
+"Top Right" = "Top Right";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left.";
+"iPad Dock" = "iPad Dock";
+"iPad Dock disabled." = "iPad Dock disabled.";
+"iPad Dock enabled." = "iPad Dock enabled.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "Couldn’t Scan System Caches";

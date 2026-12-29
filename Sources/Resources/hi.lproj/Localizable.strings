@@ -3629,3 +3629,87 @@
 // System Caches access-ready
 "Preparing access…" = "एक्सेस तैयार किया जा रहा है…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "सिस्टम कैश अभी पढ़े नहीं जा सके — एक्सेस अभी भी शुरू हो रहा है। रिफ़्रेश करने के लिए नीचे खींचें, या सेटिंग्स में Test Access चलाएँ।";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "%d फ़ोल्डर पूरी तरह साफ़ नहीं किए जा सके।";
+"%d folders could not be read." = "%d फ़ोल्डर पढ़े नहीं जा सके।";
+"%d folders selected" = "%d फ़ोल्डर चयनित";
+"%d of %d folders" = "%d में से %d फ़ोल्डर";
+"App Switcher Grid" = "ऐप स्विचर ग्रिड";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "ऐप स्विचर ग्रिड और iPad डॉक रनटाइम बदलाव हैं। «लॉक्ड ऐप प्रीव्यू» नोटिफ़िकेशन प्रीव्यू को सामान्य प्रीव्यू सेटिंग्स का पालन कराता है। «होम बार छिपाएँ» एक सिस्टम एसेट बदलता है और respring की ज़रूरत हो सकती है।";
+"App Switcher Grid disabled." = "ऐप स्विचर ग्रिड अक्षम किया गया।";
+"App Switcher Grid enabled." = "ऐप स्विचर ग्रिड सक्षम किया गया।";
+"App bundle ID" = "ऐप बंडल ID";
+"Apply Default NiceBar Lite" = "डिफ़ॉल्ट NiceBar Lite लागू करें";
+"Apply Home Screen Settings" = "होम स्क्रीन सेटिंग्स लागू करें";
+"Apply NSBar" = "NSBar लागू करें";
+"Apply StatBar" = "StatBar लागू करें";
+"Arrange pages" = "पृष्ठ व्यवस्थित करें";
+"Bottom Left" = "नीचे बाएँ";
+"Bottom Right" = "नीचे दाएँ";
+"CPU usage" = "CPU उपयोग";
+"Cache Folders" = "कैश फ़ोल्डर";
+"Celsius" = "सेल्सियस";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "इस सत्र के लिए SpringBoard की होम स्क्रीन बदलता है; respring इसे रीसेट कर सकता है।";
+"Clean Selected" = "चयनित साफ़ करें";
+"Couldn't Scan System Caches" = "सिस्टम कैश स्कैन नहीं किए जा सके";
+"Dock icons" = "डॉक आइकन";
+"Enable JIT for App" = "ऐप के लिए JIT सक्षम करें";
+"Estimated cache data removed: %@." = "हटाया गया अनुमानित कैश डेटा: %@।";
+
+// new-features sweep B
+"First page icons" = "पहले पृष्ठ के आइकन";
+"Folder Details" = "फ़ोल्डर विवरण";
+"Hide Home Bar" = "होम बार छिपाएँ";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "होम बार छिपाना लागू किया गया। SpringBoard रिफ़्रेश करने के लिए respring करें।";
+"Hide Home Screen labels" = "होम स्क्रीन लेबल छिपाएँ";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "होम बार पुनर्स्थापना कतारबद्ध। SpringBoard रिफ़्रेश करने के लिए respring करें।";
+"Home Screen columns" = "होम स्क्रीन कॉलम";
+"Home Screen rows" = "होम स्क्रीन पंक्तियाँ";
+"Home Screen settings were applied." = "होम स्क्रीन सेटिंग्स लागू कर दी गईं।";
+"JIT Enabler" = "JIT सक्षमकर्ता";
+"JIT enabled for the app." = "ऐप के लिए JIT सक्षम किया गया।";
+"Labels" = "लेबल";
+"Last scan: %@" = "अंतिम स्कैन: %@";
+"Locked App Previews" = "लॉक्ड ऐप प्रीव्यू";
+"Locked App Previews disabled." = "लॉक्ड ऐप प्रीव्यू अक्षम किए गए।";
+"Locked App Previews enabled." = "लॉक्ड ऐप प्रीव्यू सक्षम किए गए।";
+"Move an app to the Dock" = "किसी ऐप को डॉक में ले जाएँ";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar लागू किया गया।";
+"NSBar stopped." = "NSBar रोका गया।";
+"Network only" = "केवल नेटवर्क";
+"Network traffic" = "नेटवर्क ट्रैफ़िक";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite डिफ़ॉल्ट लेआउट के साथ लागू किया गया।";
+"NiceBar Lite stopped." = "NiceBar Lite रोका गया।";
+
+// new-features sweep C
+"Other pages icons" = "अन्य पृष्ठों के आइकन";
+"Review folder sizes and choose what to clear." = "फ़ोल्डर आकार देखें और चुनें कि क्या साफ़ करना है।";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar और अधिक";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, SpringBoard एक्स्ट्रा और स्टेटस बार ओवरले";
+"Scan incomplete" = "स्कैन अधूरा";
+"Select Recommended" = "अनुशंसित चुनें";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "स्टेटस बार में बैटरी तापमान, मुक्त RAM, नेटवर्क और CPU दिखाता है।";
+"Shows real-time network speed in a status bar text slot." = "स्टेटस बार के टेक्स्ट स्लॉट में रीयल-टाइम नेटवर्क गति दिखाता है।";
+"SpringBoard Extras" = "SpringBoard एक्स्ट्रा";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar लागू किया गया।";
+"StatBar stopped." = "StatBar रोका गया।";
+"Stop" = "रोकें";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "किसी आयातित फ़ॉन्ट का पूर्वावलोकन करने के लिए उस पर टैप करें। इमोजी के लिए .ttc फ़ाइल आवश्यक है।";
+"Terminus Extras" = "Terminus एक्स्ट्रा";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "ऐप को get-task-allow (एक डेवलपमेंट प्रोफ़ाइल) से साइन होना चाहिए। Samae थोड़े समय के लिए SpringBoard को डिबगर के रूप में इससे जोड़ता है, जो ऐप बंद होने तक JIT सक्षम करता है।";
+"This clears cached files in the selected folders." = "यह चयनित फ़ोल्डरों में कैश की गई फ़ाइलें साफ़ करता है।";
+"This clears the selected cache folders. Some may re-download or re-index." = "यह चयनित कैश फ़ोल्डर साफ़ करता है। कुछ फिर से डाउनलोड या रीइंडेक्स हो सकते हैं।";
+"Top Left" = "ऊपर बाएँ";
+"Top Right" = "ऊपर दाएँ";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Cyanide का डिफ़ॉल्ट लेआउट उपयोग करता है: घड़ी ऊपर बाएँ, बैटरी प्रतिशत ऊपर दाएँ, और मुक्त RAM नीचे बाएँ।";
+"iPad Dock" = "iPad डॉक";
+"iPad Dock disabled." = "iPad डॉक अक्षम किया गया।";
+"iPad Dock enabled." = "iPad डॉक सक्षम किया गया।";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "सिस्टम कैश स्कैन नहीं किए जा सके";

@@ -3751,3 +3751,87 @@
 // System Caches access-ready
 "Preparing access…" = "Մուտքը նախապատրաստվում է…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Համակարգի քեշերը դեռ չհաջողվեց կարդալ — մուտքը դեռ գործարկվում է։ Քաշեք ներքև՝ թարմացնելու համար, կամ Կարգավորումներում գործարկեք Test Access։";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "%d պանակ չհաջողվեց ամբողջությամբ մաքրել։";
+"%d folders could not be read." = "%d պանակ չհաջողվեց կարդալ։";
+"%d folders selected" = "%d պանակ ընտրված է";
+"%d of %d folders" = "%d %d պանակից";
+"App Switcher Grid" = "App Switcher-ի ցանց";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "App Switcher-ի ցանցը և iPad-ի Dock-ն աշխատաժամանակի փոփոխություններ են։ «Կողպված հավելվածի նախադիտումները» թույլ են տալիս ծանուցումների նախադիտումներին հետևել սովորական նախադիտման կարգավորումներին։ «Թաքցնել Home գոտին» փոխում է համակարգի ակտիվ և կարող է respring պահանջել։";
+"App Switcher Grid disabled." = "App Switcher-ի ցանցն անջատվեց։";
+"App Switcher Grid enabled." = "App Switcher-ի ցանցը միացվեց։";
+"App bundle ID" = "Հավելվածի bundle ID";
+"Apply Default NiceBar Lite" = "Կիրառել լռելյայն NiceBar Lite";
+"Apply Home Screen Settings" = "Կիրառել Հիմնական էկրանի կարգավորումները";
+"Apply NSBar" = "Կիրառել NSBar";
+"Apply StatBar" = "Կիրառել StatBar";
+"Arrange pages" = "Դասավորել էջերը";
+"Bottom Left" = "Ներքևում ձախ";
+"Bottom Right" = "Ներքևում աջ";
+"CPU usage" = "CPU-ի օգտագործում";
+"Cache Folders" = "Քեշի պանակներ";
+"Celsius" = "Ցելսիուս";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Փոխում է SpringBoard-ի Հիմնական էկրանն այս սեսիայի համար; respring-ը կարող է այն վերակայել։";
+"Clean Selected" = "Մաքրել ընտրվածը";
+"Couldn't Scan System Caches" = "Չհաջողվեց սկանավորել համակարգի քեշերը";
+"Dock icons" = "Dock-ի պատկերակներ";
+"Enable JIT for App" = "Միացնել JIT հավելվածի համար";
+"Estimated cache data removed: %@." = "Հեռացված քեշի մոտավոր տվյալները՝ %@։";
+
+// new-features sweep B
+"First page icons" = "Առաջին էջի պատկերակներ";
+"Folder Details" = "Պանակի մանրամասներ";
+"Hide Home Bar" = "Թաքցնել Home գոտին";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "«Թաքցնել Home գոտին» կիրառվեց։ SpringBoard-ը թարմացնելու համար կատարեք respring։";
+"Hide Home Screen labels" = "Թաքցնել Հիմնական էկրանի պիտակները";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Home գոտու վերականգնումը հերթագրվեց։ SpringBoard-ը թարմացնելու համար կատարեք respring։";
+"Home Screen columns" = "Հիմնական էկրանի սյունակներ";
+"Home Screen rows" = "Հիմնական էկրանի տողեր";
+"Home Screen settings were applied." = "Հիմնական էկրանի կարգավորումները կիրառվեցին։";
+"JIT Enabler" = "JIT միացնող";
+"JIT enabled for the app." = "JIT-ը միացվեց հավելվածի համար։";
+"Labels" = "Պիտակներ";
+"Last scan: %@" = "Վերջին սկանավորումը՝ %@";
+"Locked App Previews" = "Կողպված հավելվածի նախադիտումներ";
+"Locked App Previews disabled." = "Կողպված հավելվածի նախադիտումներն անջատվեցին։";
+"Locked App Previews enabled." = "Կողպված հավելվածի նախադիտումները միացվեցին։";
+"Move an app to the Dock" = "Տեղափոխել հավելվածը Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar կիրառվեց։";
+"NSBar stopped." = "NSBar դադարեցվեց։";
+"Network only" = "Միայն ցանց";
+"Network traffic" = "Ցանցի երթևեկություն";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite-ը կիրառվեց լռելյայն դասավորությամբ։";
+"NiceBar Lite stopped." = "NiceBar Lite-ը դադարեցվեց։";
+
+// new-features sweep C
+"Other pages icons" = "Այլ էջերի պատկերակներ";
+"Review folder sizes and choose what to clear." = "Վերանայեք պանակների չափերը և ընտրեք՝ ինչ մաքրել։";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar և ավելին";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, SpringBoard-ի լրացումներ և կարգավիճակի գոտու overlay-ներ";
+"Scan incomplete" = "Սկանավորումն ավարտված չէ";
+"Select Recommended" = "Ընտրել առաջարկվածները";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Կարգավիճակի գոտում ցուցադրում է մարտկոցի ջերմաստիճանը, ազատ RAM-ը, ցանցը և CPU-ն։";
+"Shows real-time network speed in a status bar text slot." = "Իրական ժամանակում ցուցադրում է ցանցի արագությունը կարգավիճակի գոտու տեքստային բջիջում։";
+"SpringBoard Extras" = "SpringBoard-ի լրացումներ";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar կիրառվեց։";
+"StatBar stopped." = "StatBar դադարեցվեց։";
+"Stop" = "Կանգնեցնել";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Հպեք ներմուծված տառատեսակին՝ այն նախադիտելու համար։ Էմոջին պահանջում է .ttc ֆայլ։";
+"Terminus Extras" = "Terminus-ի լրացումներ";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "Հավելվածը պետք է ստորագրված լինի get-task-allow-ով (մշակման պրոֆիլ)։ Samae-ն կարճ ժամանակով SpringBoard-ը կցում է դրան որպես վրիպազերծիչ, ինչը միացնում է JIT-ը մինչև հավելվածի փակվելը։";
+"This clears cached files in the selected folders." = "Սա մաքրում է ընտրված պանակների քեշավորված ֆայլերը։";
+"This clears the selected cache folders. Some may re-download or re-index." = "Սա մաքրում է ընտրված քեշի պանակները։ Որոշները կարող են նորից ներբեռնվել կամ վերաինդեքսավորվել։";
+"Top Left" = "Վերևում ձախ";
+"Top Right" = "Վերևում աջ";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Օգտագործում է Cyanide-ի լռելյայն դասավորությունը՝ ժամացույցը վերևում ձախ, մարտկոցի տոկոսը վերևում աջ, ազատ RAM-ը ներքևում ձախ։";
+"iPad Dock" = "iPad-ի Dock";
+"iPad Dock disabled." = "iPad-ի Dock-ն անջատվեց։";
+"iPad Dock enabled." = "iPad-ի Dock-ը միացվեց։";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "Չհաջողվեց սկանավորել համակարգի քեշերը";

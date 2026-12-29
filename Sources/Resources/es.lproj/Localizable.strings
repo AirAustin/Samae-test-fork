@@ -3629,3 +3629,87 @@
 // System Caches access-ready
 "Preparing access…" = "Preparando el acceso…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Aún no se pudieron leer las cachés del sistema — el acceso todavía se está iniciando. Desliza hacia abajo para actualizar, o ejecuta Probar acceso en Ajustes.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "No se pudieron borrar por completo %d carpetas.";
+"%d folders could not be read." = "No se pudieron leer %d carpetas.";
+"%d folders selected" = "%d carpetas seleccionadas";
+"%d of %d folders" = "%d de %d carpetas";
+"App Switcher Grid" = "Cuadrícula del selector de apps";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "La cuadrícula del selector de apps y el Dock del iPad son cambios en tiempo de ejecución. «Vistas previas de apps bloqueadas» hace que las vistas previas de notificaciones sigan los ajustes normales. «Ocultar barra de inicio» cambia un recurso del sistema y puede requerir un respring.";
+"App Switcher Grid disabled." = "Cuadrícula del selector de apps desactivada.";
+"App Switcher Grid enabled." = "Cuadrícula del selector de apps activada.";
+"App bundle ID" = "ID de paquete de la app";
+"Apply Default NiceBar Lite" = "Aplicar NiceBar Lite predeterminado";
+"Apply Home Screen Settings" = "Aplicar ajustes de la pantalla de inicio";
+"Apply NSBar" = "Aplicar NSBar";
+"Apply StatBar" = "Aplicar StatBar";
+"Arrange pages" = "Organizar páginas";
+"Bottom Left" = "Abajo a la izquierda";
+"Bottom Right" = "Abajo a la derecha";
+"CPU usage" = "Uso de CPU";
+"Cache Folders" = "Carpetas de caché";
+"Celsius" = "Celsius";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Cambia la pantalla de inicio de SpringBoard en esta sesión; un respring puede restablecerla.";
+"Clean Selected" = "Limpiar seleccionados";
+"Couldn't Scan System Caches" = "No se pudieron analizar las cachés del sistema";
+"Dock icons" = "Iconos del Dock";
+"Enable JIT for App" = "Activar JIT para la app";
+"Estimated cache data removed: %@." = "Datos de caché eliminados (estimado): %@.";
+
+// new-features sweep B
+"First page icons" = "Iconos de la primera página";
+"Folder Details" = "Detalles de la carpeta";
+"Hide Home Bar" = "Ocultar barra de inicio";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "«Ocultar barra de inicio» aplicado. Haz un respring para actualizar SpringBoard.";
+"Hide Home Screen labels" = "Ocultar etiquetas de la pantalla de inicio";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Restauración de la barra de inicio en cola. Haz un respring para actualizar SpringBoard.";
+"Home Screen columns" = "Columnas de la pantalla de inicio";
+"Home Screen rows" = "Filas de la pantalla de inicio";
+"Home Screen settings were applied." = "Se aplicaron los ajustes de la pantalla de inicio.";
+"JIT Enabler" = "Activador de JIT";
+"JIT enabled for the app." = "JIT activado para la app.";
+"Labels" = "Etiquetas";
+"Last scan: %@" = "Último análisis: %@";
+"Locked App Previews" = "Vistas previas de apps bloqueadas";
+"Locked App Previews disabled." = "Vistas previas de apps bloqueadas desactivadas.";
+"Locked App Previews enabled." = "Vistas previas de apps bloqueadas activadas.";
+"Move an app to the Dock" = "Mover una app al Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar aplicado.";
+"NSBar stopped." = "NSBar detenido.";
+"Network only" = "Solo red";
+"Network traffic" = "Tráfico de red";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite aplicado con el diseño predeterminado.";
+"NiceBar Lite stopped." = "NiceBar Lite detenido.";
+
+// new-features sweep C
+"Other pages icons" = "Iconos de las demás páginas";
+"Review folder sizes and choose what to clear." = "Revisa los tamaños de las carpetas y elige qué borrar.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar y más";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, extras de SpringBoard y superposiciones de la barra de estado";
+"Scan incomplete" = "Análisis incompleto";
+"Select Recommended" = "Seleccionar recomendados";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Muestra la temperatura de la batería, la RAM libre, la red y la CPU en la barra de estado.";
+"Shows real-time network speed in a status bar text slot." = "Muestra la velocidad de red en tiempo real en una ranura de texto de la barra de estado.";
+"SpringBoard Extras" = "Extras de SpringBoard";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar aplicado.";
+"StatBar stopped." = "StatBar detenido.";
+"Stop" = "Detener";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Toca una fuente importada para previsualizarla. Los emoji requieren un archivo .ttc.";
+"Terminus Extras" = "Extras de Terminus";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "La app debe estar firmada con get-task-allow (un perfil de desarrollo). Samae le adjunta brevemente SpringBoard como depurador, lo que activa JIT hasta que la app se cierra.";
+"This clears cached files in the selected folders." = "Esto borra los archivos en caché de las carpetas seleccionadas.";
+"This clears the selected cache folders. Some may re-download or re-index." = "Esto borra las carpetas de caché seleccionadas. Algunas pueden volver a descargarse o reindexarse.";
+"Top Left" = "Arriba a la izquierda";
+"Top Right" = "Arriba a la derecha";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Usa el diseño predeterminado de Cyanide: reloj arriba a la izquierda, porcentaje de batería arriba a la derecha y RAM libre abajo a la izquierda.";
+"iPad Dock" = "Dock del iPad";
+"iPad Dock disabled." = "Dock del iPad desactivado.";
+"iPad Dock enabled." = "Dock del iPad activado.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "No se pudieron analizar las cachés del sistema";

@@ -3629,3 +3629,87 @@
 // System Caches access-ready
 "Preparing access…" = "Подготовка доступа…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Пока не удалось прочитать системные кэши — доступ ещё запускается. Потяните вниз для обновления или запустите «Проверить доступ» в Настройках.";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "Не удалось полностью очистить %d папок.";
+"%d folders could not be read." = "Не удалось прочитать %d папок.";
+"%d folders selected" = "Выбрано папок: %d";
+"%d of %d folders" = "%d из %d папок";
+"App Switcher Grid" = "Сетка переключателя приложений";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "Сетка переключателя приложений и Dock iPad — изменения во время выполнения. «Предпросмотр заблокированных приложений» заставляет превью уведомлений следовать обычным настройкам. «Скрыть панель Home» меняет системный ресурс и может потребовать respring.";
+"App Switcher Grid disabled." = "Сетка переключателя приложений отключена.";
+"App Switcher Grid enabled." = "Сетка переключателя приложений включена.";
+"App bundle ID" = "Bundle ID приложения";
+"Apply Default NiceBar Lite" = "Применить NiceBar Lite по умолчанию";
+"Apply Home Screen Settings" = "Применить настройки экрана «Домой»";
+"Apply NSBar" = "Применить NSBar";
+"Apply StatBar" = "Применить StatBar";
+"Arrange pages" = "Расположить страницы";
+"Bottom Left" = "Внизу слева";
+"Bottom Right" = "Внизу справа";
+"CPU usage" = "Загрузка ЦП";
+"Cache Folders" = "Папки кэша";
+"Celsius" = "Цельсий";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "Меняет Home-экран SpringBoard на эту сессию; respring может сбросить его.";
+"Clean Selected" = "Очистить выбранное";
+"Couldn't Scan System Caches" = "Не удалось просканировать системные кэши";
+"Dock icons" = "Значки Dock";
+"Enable JIT for App" = "Включить JIT для приложения";
+"Estimated cache data removed: %@." = "Примерно удалено данных кэша: %@.";
+
+// new-features sweep B
+"First page icons" = "Значки первой страницы";
+"Folder Details" = "Сведения о папке";
+"Hide Home Bar" = "Скрыть панель Home";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "«Скрыть панель Home» применено. Выполните respring, чтобы обновить SpringBoard.";
+"Hide Home Screen labels" = "Скрыть подписи экрана «Домой»";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "Восстановление панели Home поставлено в очередь. Выполните respring, чтобы обновить SpringBoard.";
+"Home Screen columns" = "Столбцы экрана «Домой»";
+"Home Screen rows" = "Строки экрана «Домой»";
+"Home Screen settings were applied." = "Настройки экрана «Домой» применены.";
+"JIT Enabler" = "Активатор JIT";
+"JIT enabled for the app." = "JIT включён для приложения.";
+"Labels" = "Подписи";
+"Last scan: %@" = "Последнее сканирование: %@";
+"Locked App Previews" = "Предпросмотр заблокированных приложений";
+"Locked App Previews disabled." = "Предпросмотр заблокированных приложений отключён.";
+"Locked App Previews enabled." = "Предпросмотр заблокированных приложений включён.";
+"Move an app to the Dock" = "Переместить приложение в Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "NSBar применён.";
+"NSBar stopped." = "NSBar остановлен.";
+"Network only" = "Только сеть";
+"Network traffic" = "Сетевой трафик";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "NiceBar Lite применён с макетом по умолчанию.";
+"NiceBar Lite stopped." = "NiceBar Lite остановлен.";
+
+// new-features sweep C
+"Other pages icons" = "Значки других страниц";
+"Review folder sizes and choose what to clear." = "Просмотрите размеры папок и выберите, что очистить.";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer, StatBar, NSBar и другое";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer, дополнения SpringBoard и наложения строки состояния";
+"Scan incomplete" = "Сканирование не завершено";
+"Select Recommended" = "Выбрать рекомендованные";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "Показывает температуру аккумулятора, свободную RAM, сеть и ЦП в строке состояния.";
+"Shows real-time network speed in a status bar text slot." = "Показывает скорость сети в реальном времени в текстовом слоте строки состояния.";
+"SpringBoard Extras" = "Дополнения SpringBoard";
+"StatBar" = "StatBar";
+"StatBar applied." = "StatBar применён.";
+"StatBar stopped." = "StatBar остановлен.";
+"Stop" = "Остановить";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "Нажмите на импортированный шрифт для предпросмотра. Для эмодзи нужен файл .ttc.";
+"Terminus Extras" = "Дополнения Terminus";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "Приложение должно быть подписано с get-task-allow (профиль разработки). Samae ненадолго присоединяет к нему SpringBoard как отладчик, что включает JIT, пока приложение не закроется.";
+"This clears cached files in the selected folders." = "Это удаляет кэшированные файлы в выбранных папках.";
+"This clears the selected cache folders. Some may re-download or re-index." = "Это очищает выбранные папки кэша. Некоторые могут загрузиться заново или переиндексироваться.";
+"Top Left" = "Вверху слева";
+"Top Right" = "Вверху справа";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "Использует макет Cyanide по умолчанию: часы вверху слева, процент батареи вверху справа и свободная RAM внизу слева.";
+"iPad Dock" = "Dock iPad";
+"iPad Dock disabled." = "Dock iPad отключён.";
+"iPad Dock enabled." = "Dock iPad включён.";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "Не удалось просканировать системные кэши";

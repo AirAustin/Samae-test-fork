@@ -80,6 +80,7 @@ final class AppModel: ObservableObject {
     @Published var terminusActive = false
     @Published var terminusStatus = ""
     @Published var isStartingTerminus = false
+    private var isEstablishingAccess = false
 
     /// Present the WebKit-based NeoSpring respring (ported from GestaltX).
     func respring() {
@@ -131,19 +132,43 @@ final class AppModel: ObservableObject {
     /// hasn't started yet. Tools that scan system paths when they appear call
     /// this first so they don't run before the exploit/token is ready — which is
     /// what made a first scan come back empty until Test Access was pressed.
+    /// Actually opens full file access — the same establishment Test Access
+    /// performs (a Terminus retry, then the hotd0g carrier + XPC broad token +
+    /// MobileGestalt token). Runs off the main thread. Returns once access is
+    /// usable. Tools that read system paths on appear call this first; it does
+    /// the work rather than polling a flag that the launch warm-up never flips.
     @discardableResult
-    func ensureAccessReady(timeout: TimeInterval = 8) async -> Bool {
+    func ensureAccessReady() async -> Bool {
+        // Let an in-flight launch Terminus attempt finish before starting our own.
+        while isStartingTerminus { try? await Task.sleep(nanoseconds: 200_000_000) }
         if accessReady { return true }
-        if TerminusAccess.shouldUseTerminus,
-           !isStartingTerminus,
-           !(terminusActive || TerminusAccess.isActive) {
-            startTerminus()
+        if isEstablishingAccess {
+            while isEstablishingAccess && !accessReady {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+            return accessReady
         }
-        let deadline = Date().addingTimeInterval(timeout)
-        while !accessReady && Date() < deadline {
-            try? await Task.sleep(nanoseconds: 300_000_000)
-        }
+        isEstablishingAccess = true
+        defer { isEstablishingAccess = false }
+        _ = await Task.detached(priority: .userInitiated) { AppModel.forceEstablishAccess() }.value
+        // Reflect the resulting state on the main actor.
+        terminusActive = TerminusAccess.isActive
+        if TerminusAccess.shouldUseTerminus { terminusStatus = TerminusAccess.statusText }
+        if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
+        needsCarrier = !accessReady && !Hotd0g.isUnsandboxed
         return accessReady
+    }
+
+    /// The access-establishment work, off the main thread. Mirrors the core of
+    /// Test Access: retry Terminus (the launch path only tries once), otherwise
+    /// open the hotd0g carrier + XPC broad token + MobileGestalt token.
+    nonisolated static func forceEstablishAccess() -> Bool {
+        if Hotd0g.isUnsandboxed { return true }
+        if TerminusAccess.shouldUseTerminus, TerminusAccess.ensureAccess(retry: true) { return true }
+        _ = Hotd0g.autoDiscoverCarrier()
+        _ = Hotd0g.connect()
+        _ = MCMExploit.acquireAutoToken()
+        return Hotd0g.hasBroadToken || Hotd0g.carrierHasFpid || TerminusAccess.isActive
     }
 
     func bootstrap() async {
@@ -163,6 +188,10 @@ final class AppModel: ObservableObject {
         await rescan(showSpinner: cards.isEmpty)
         await runSelfTestIfNeeded()
         await runSamaeSelfTestIfNeeded()
+        // Open full file access in the background at launch — the same
+        // establishment Test Access performs — so tools work on first entry
+        // without a manual retry, however long after launch they're opened.
+        if !accessReady { Task { [weak self] in await self?.ensureAccessReady() } }
         if ProcessInfo.processInfo.environment["FACET_RESPRING"] != nil {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             respring()

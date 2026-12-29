@@ -3743,3 +3743,87 @@
 // System Caches access-ready
 "Preparing access…" = "正在準備存取…";
 "Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "暫時無法讀取系統快取——存取仍在啟動。下拉重新整理，或在設定中執行「測試存取」。";
+
+// new-features sweep A
+"%d folders could not be fully cleared." = "有 %d 個檔案夾無法完全清除。";
+"%d folders could not be read." = "有 %d 個檔案夾無法讀取。";
+"%d folders selected" = "已選擇 %d 個檔案夾";
+"%d of %d folders" = "%d / %d 個檔案夾";
+"App Switcher Grid" = "App 切換器格線";
+"App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring." = "App 切換器格線和 iPad Dock 是執行時更改。「鎖定 App 預覽」讓通知預覽遵循一般預覽設定。「隱藏主畫面列」會更改系統資源，可能需要 respring。";
+"App Switcher Grid disabled." = "已停用 App 切換器格線。";
+"App Switcher Grid enabled." = "已啟用 App 切換器格線。";
+"App bundle ID" = "App Bundle ID";
+"Apply Default NiceBar Lite" = "套用預設 NiceBar Lite";
+"Apply Home Screen Settings" = "套用主畫面設定";
+"Apply NSBar" = "套用 NSBar";
+"Apply StatBar" = "套用 StatBar";
+"Arrange pages" = "排列頁面";
+"Bottom Left" = "左下";
+"Bottom Right" = "右下";
+"CPU usage" = "CPU 使用率";
+"Cache Folders" = "快取檔案夾";
+"Celsius" = "攝氏";
+"Changes SpringBoard's Home Screen for this session; a respring may reset it." = "更改本次工作階段中 SpringBoard 的主畫面；respring 可能會將其重設。";
+"Clean Selected" = "清理所選";
+"Couldn't Scan System Caches" = "無法掃描系統快取";
+"Dock icons" = "Dock 圖示";
+"Enable JIT for App" = "為 App 啟用 JIT";
+"Estimated cache data removed: %@." = "估計已移除的快取資料：%@。";
+
+// new-features sweep B
+"First page icons" = "首頁圖示";
+"Folder Details" = "檔案夾詳細資訊";
+"Hide Home Bar" = "隱藏主畫面列";
+"Hide Home Bar applied. Respring to refresh SpringBoard." = "已套用「隱藏主畫面列」。請 respring 以重新整理 SpringBoard。";
+"Hide Home Screen labels" = "隱藏主畫面標籤";
+"Home Bar restore queued. Respring to refresh SpringBoard." = "已排入還原主畫面列。請 respring 以重新整理 SpringBoard。";
+"Home Screen columns" = "主畫面欄數";
+"Home Screen rows" = "主畫面列數";
+"Home Screen settings were applied." = "已套用主畫面設定。";
+"JIT Enabler" = "JIT 啟用器";
+"JIT enabled for the app." = "已為 App 啟用 JIT。";
+"Labels" = "標籤";
+"Last scan: %@" = "上次掃描：%@";
+"Locked App Previews" = "鎖定 App 預覽";
+"Locked App Previews disabled." = "已停用鎖定 App 預覽。";
+"Locked App Previews enabled." = "已啟用鎖定 App 預覽。";
+"Move an app to the Dock" = "將 App 移到 Dock";
+"NSBar" = "NSBar";
+"NSBar applied." = "已套用 NSBar。";
+"NSBar stopped." = "已停止 NSBar。";
+"Network only" = "僅網路";
+"Network traffic" = "網路流量";
+"NiceBar Lite" = "NiceBar Lite";
+"NiceBar Lite applied with the default layout." = "已使用預設佈局套用 NiceBar Lite。";
+"NiceBar Lite stopped." = "已停止 NiceBar Lite。";
+
+// new-features sweep C
+"Other pages icons" = "其他頁面圖示";
+"Review folder sizes and choose what to clear." = "檢視檔案夾大小並選擇要清理的內容。";
+"SBCustomizer" = "SBCustomizer";
+"SBCustomizer, StatBar, NSBar and more" = "SBCustomizer、StatBar、NSBar 等";
+"SBCustomizer, springboard extras and status bar overlays" = "SBCustomizer、SpringBoard 擴充和狀態列疊加層";
+"Scan incomplete" = "掃描未完成";
+"Select Recommended" = "選擇推薦項";
+"Shows battery temperature, free RAM, network and CPU in the status bar." = "在狀態列顯示電池溫度、可用 RAM、網路和 CPU。";
+"Shows real-time network speed in a status bar text slot." = "在狀態列文字槽中顯示即時網路速度。";
+"SpringBoard Extras" = "SpringBoard 擴充";
+"StatBar" = "StatBar";
+"StatBar applied." = "已套用 StatBar。";
+"StatBar stopped." = "已停止 StatBar。";
+"Stop" = "停止";
+"Tap an imported font to preview it. Emoji requires a .ttc file." = "點一下匯入的字型即可預覽。表情符號需要 .ttc 檔案。";
+"Terminus Extras" = "Terminus 擴充";
+"The app must be signed with get-task-allow (a development profile). Samae briefly attaches SpringBoard to it as a debugger, which enables JIT until the app quits." = "App 必須使用 get-task-allow（開發描述檔）簽署。Samae 會短暫地將 SpringBoard 作為除錯器附加到它，從而啟用 JIT，直到 App 結束。";
+"This clears cached files in the selected folders." = "這會清除所選檔案夾中的快取檔案。";
+"This clears the selected cache folders. Some may re-download or re-index." = "這會清空所選的快取檔案夾。部分可能會重新下載或重新索引。";
+"Top Left" = "左上";
+"Top Right" = "右上";
+"Uses Cyanide's default layout: clock at top left, battery percent at top right, and free RAM at bottom left." = "使用 Cyanide 的預設佈局：時鐘在左上，電池百分比在右上，可用 RAM 在左下。";
+"iPad Dock" = "iPad Dock";
+"iPad Dock disabled." = "已停用 iPad Dock。";
+"iPad Dock enabled." = "已啟用 iPad Dock。";
+
+// fix: curly-apostrophe scan key
+"Couldn’t Scan System Caches" = "無法掃描系統快取";
