@@ -3739,3 +3739,7 @@
 
 // UIKit apply respring message
 "Applied. Refresh SpringBoard to load the change, or restart the affected app." = "已套用。重新整理 SpringBoard 以載入變更，或重新啟動受影響的 App。";
+
+// System Caches access-ready
+"Preparing access…" = "正在準備存取…";
+"Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "暫時無法讀取系統快取——存取仍在啟動。下拉重新整理，或在設定中執行「測試存取」。";

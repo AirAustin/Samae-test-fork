@@ -289,44 +289,96 @@ enum CleanerStore {
         "com.apple.assetsd", "Backup",
     ]
 
-    /// Every top-level folder under the system Caches directory with a
-    /// non-trivial size, largest first.
-    static func scanSystemCaches(progress: (Int, Int) -> Void = { _, _ in },
-                                 log: (String) -> Void = { SamaeLog.shared.append("[cleaner] " + $0) }) -> [SystemCacheItem] {
-        try? Hotd0g.grant(systemCachesRoot)
-        guard let entries = try? fm.contentsOfDirectory(atPath: systemCachesRoot) else {
-            log("could not list \(systemCachesRoot)")
-            return []
-        }
-        let names = entries.sorted()
-        let total = names.count
-        var done = 0
-        progress(done, total)
-        var items: [SystemCacheItem] = []
-        for name in names {
-            let path = systemCachesRoot + "/" + name
-            try? Hotd0g.grant(path)
-            var st = stat()
-            let isDir = lstat(path, &st) == 0 && (st.st_mode & S_IFMT) == S_IFDIR
-            let bytes = isDir ? directorySize(path) : (lstat(path, &st) == 0 ? Int64(st.st_size) : 0)
-            done += 1
-            progress(done, total)
-            guard bytes >= minReported else { continue }
-            items.append(SystemCacheItem(name: name, path: path, bytes: bytes,
-                                         safe: !systemCacheCaution.contains(name)))
-        }
-        log("found \(items.count) system cache folder(s) ≥ 64 KB")
-        return items.sorted { $0.bytes > $1.bytes }
+    struct SystemCacheScan: Sendable {
+        let items: [SystemCacheItem]
+        let unreadableCount: Int
     }
 
-    /// Empties one system cache folder's contents (keeps the folder). Returns
-    /// bytes freed.
-    @discardableResult
-    static func cleanSystemCache(_ item: SystemCacheItem) -> Int64 {
+    struct SystemCacheCleanup: Sendable {
+        let removedBytes: Int64
+        let remaining: SystemCacheItem?
+        let fullyCleared: Bool
+    }
+
+    /// Measures nonempty cache folders. Files at the root are outside the folder cleanup.
+    static func scanSystemCaches(progress: (Int, Int, String?) -> Void) throws -> SystemCacheScan {
+        try? Hotd0g.grant(systemCachesRoot)
+        let names = try fm.contentsOfDirectory(atPath: systemCachesRoot).sorted()
+        let folders = names.filter { isCacheDirectory(systemCachesRoot + "/" + $0) }
+        progress(0, folders.count, nil)
+        var items: [SystemCacheItem] = []
+        var unreadable = 0
+        for (index, name) in folders.enumerated() {
+            try Task.checkCancellation()
+            progress(index, folders.count, name)
+            let path = systemCachesRoot + "/" + name
+            try? Hotd0g.grant(path)
+            do {
+                let bytes = try measureSystemCache(path)
+                if bytes > 0 {
+                    items.append(SystemCacheItem(name: name, path: path, bytes: bytes,
+                                                 safe: !systemCacheCaution.contains(name)))
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                unreadable += 1
+            }
+        }
+        progress(folders.count, folders.count, nil)
+        return SystemCacheScan(items: items.sorted {
+            if $0.bytes != $1.bytes { return $0.bytes > $1.bytes }
+            return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }, unreadableCount: unreadable)
+    }
+
+    /// Rechecks the folder after clearing it so partially cleared items remain visible.
+    static func cleanSystemCache(_ item: SystemCacheItem) throws -> SystemCacheCleanup {
+        guard !item.name.contains("/"), item.name != ".", item.name != "..",
+              item.path == systemCachesRoot + "/" + item.name, isCacheDirectory(item.path) else {
+            throw CocoaError(.fileNoSuchFile)
+        }
         try? Hotd0g.grant(item.path)
-        let before = directorySize(item.path)
+        let before = try measureSystemCache(item.path)
         purgeContents(item.path)
-        return before
+        let after = try measureSystemCache(item.path)
+        let empty = try fm.contentsOfDirectory(atPath: item.path).isEmpty
+        let remaining = empty ? nil : SystemCacheItem(name: item.name, path: item.path, bytes: after, safe: item.safe)
+        return SystemCacheCleanup(removedBytes: max(0, before - after), remaining: remaining, fullyCleared: empty)
+    }
+
+    private static func isCacheDirectory(_ path: String) -> Bool {
+        var info = stat()
+        return lstat(path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR
+    }
+
+    private static func measureSystemCache(_ path: String) throws -> Int64 {
+        guard isCacheDirectory(path) else { throw CocoaError(.fileNoSuchFile) }
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey]
+        var readError: Error?
+        guard let walker = fm.enumerator(
+            at: URL(fileURLWithPath: path, isDirectory: true),
+            includingPropertiesForKeys: Array(keys),
+            errorHandler: { _, error in
+                readError = error
+                return false
+            }
+        ) else {
+            throw CocoaError(.fileReadUnknown)
+        }
+
+        var bytes: Int64 = 0
+        for case let file as URL in walker {
+            try Task.checkCancellation()
+            let values = try file.resourceValues(forKeys: keys)
+            if values.isSymbolicLink == true {
+                walker.skipDescendants()
+            } else if values.isRegularFile == true, let size = values.fileSize {
+                bytes += Int64(size)
+            }
+        }
+        if let readError { throw readError }
+        return bytes
     }
 
     // MARK: - Deletion helpers

@@ -3747,3 +3747,7 @@
 
 // UIKit apply respring message
 "Applied. Refresh SpringBoard to load the change, or restart the affected app." = "Կիրառվեց։ Թարմացրեք SpringBoard-ը՝ փոփոխությունը բեռնելու համար, կամ վերագործարկեք ազդակիր հավելվածը։";
+
+// System Caches access-ready
+"Preparing access…" = "Մուտքը նախապատրաստվում է…";
+"Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "Համակարգի քեշերը դեռ չհաջողվեց կարդալ — մուտքը դեռ գործարկվում է։ Քաշեք ներքև՝ թարմացնելու համար, կամ Կարգավորումներում գործարկեք Test Access։";

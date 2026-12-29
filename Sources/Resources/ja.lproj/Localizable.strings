@@ -3625,3 +3625,7 @@
 
 // UIKit apply respring message
 "Applied. Refresh SpringBoard to load the change, or restart the affected app." = "適用しました。変更を読み込むには SpringBoard を更新するか、該当アプリを再起動してください。";
+
+// System Caches access-ready
+"Preparing access…" = "アクセスを準備中…";
+"Couldn't read the system caches yet — access is still starting. Pull down to refresh, or run Test Access in Settings." = "システムキャッシュをまだ読み込めませんでした — アクセスはまだ起動中です。下に引いて更新するか、設定で Test Access を実行してください。";

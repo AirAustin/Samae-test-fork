@@ -127,6 +127,25 @@ final class AppModel: ObservableObject {
         return L("Pick any folder under On My iPhone")
     }
 
+    /// Waits briefly until file access is usable, kicking the access route if it
+    /// hasn't started yet. Tools that scan system paths when they appear call
+    /// this first so they don't run before the exploit/token is ready — which is
+    /// what made a first scan come back empty until Test Access was pressed.
+    @discardableResult
+    func ensureAccessReady(timeout: TimeInterval = 8) async -> Bool {
+        if accessReady { return true }
+        if TerminusAccess.shouldUseTerminus,
+           !isStartingTerminus,
+           !(terminusActive || TerminusAccess.isActive) {
+            startTerminus()
+        }
+        let deadline = Date().addingTimeInterval(timeout)
+        while !accessReady && Date() < deadline {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+        }
+        return accessReady
+    }
+
     func bootstrap() async {
         guard cards.isEmpty else { return }
         Hotd0g.installLogger()
