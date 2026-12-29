@@ -1,9 +1,10 @@
 # Terminus device support
 
-Terminus now runs the upstream Terminus ANE core as integrated by Cyanide. It
-is one engine under `Sources/Access/Terminus`: `Engine/` contains the upstream
-core and sealed templates, `TaskRop/` contains RemoteCall, and `kexploit/`
-contains Cyanide's Terminus adapter, target table and sandbox helpers.
+Terminus now runs the complete Cyanide 2.0.7 Terminus integration. Everything
+is under `Sources/Access/Terminus`: `Engine/` contains the upstream ANE core,
+`Templates/` holds the sealed model files, `TaskRop/` contains RemoteCall, and
+`kexploit/` contains Cyanide's full exploit entry point, adapter, persistence,
+device prober, target table and sandbox helpers.
 
 ## Target selection
 
@@ -20,6 +21,13 @@ contains Cyanide's Terminus adapter, target table and sandbox helpers.
   run on an iPhone 16 specifically.
 - iOS 27.0 through 27.2.1 are supported. iOS 27.3 fixed the ANE parser bug and
   the KASLR disclosure; those builds fall back to hotd0g/Splork.
+- Device builds must be **arm64e**, matching Cyanide. `project.yml` and
+  `scripts/build-ipa.sh` enforce that architecture because Cyanide's Terminus
+  and RemoteCall code uses arm64e/PAC paths.
+- **A18, A18 Pro and M4** devices require a user-started fresh chain. Cyanide
+  documents about a 50/50 restart risk for a fresh run on those chips, so
+  Samae never starts one automatically. Cached Terminus tokens are still used
+  automatically for the rest of the boot.
 - A13 targets (iPhone 11 family and iPhone SE 2) use the 39-bit Legacy
   RemoteCall path. Newer targets use the 42-bit Duo session path.
 - Unknown devices or builds fail before the ANE chain starts.
@@ -27,11 +35,18 @@ contains Cyanide's Terminus adapter, target table and sandbox helpers.
 ## Bundled pieces
 
 - The Terminus core in `Engine/`: ANE read/write, socket carrier, KASLR
-  resolver, exact kernelcache loader, target profiles and the 12 sealed `.hwx`
-  templates.
-- Cyanide's Terminus adapter: kernel base/slide, read/write, kmax/exact writes,
-  helper-process interface (disabled in Samae), 39-bit A13 session and the
-  sandbox-extension/APFS ownership helpers.
+  resolver, exact kernelcache loader and target profiles. The 12 sealed `.hwx`
+  templates live in `Templates/` and match Cyanide byte-for-byte.
+- Cyanide's complete exploit layer in `kexploit/`: `kexploit_opa334.m`,
+  `persistence.m`, `terminus_backend.m`, process and kernel helpers, the exact
+  profile manifest and the sandbox-extension/APFS ownership helpers.
+- Cyanide's device prober in `kexploit/terminus_prober.{h,m}` and the
+  `machine_info.h` CPU-family names.
+- Terminus's analysis tooling, including all 93 device-profile JSON records, in
+  `tools/terminus/`, and Cyanide's VPhone debug bridge assets in
+  `vphone-assets/`. The runtime does not load `tools/terminus/device_profiles`;
+  its exact profile manifest is `kexploit/target_profile.m` and all 108 rows
+  are present.
 - RemoteCall: the 42-bit session, A13 legacy session, PAC and exception setup,
   and Cyanide's remote Objective-C helpers.
 - The Terminus kernel core is GPL-3.0. The adapted Cyanide and lara-f2 tweak
@@ -44,12 +59,23 @@ contains Cyanide's Terminus adapter, target table and sandbox helpers.
   `/` and `/private/var`. Tokens are cached per boot by that helper.
 - The Terminus-only tool groups are shown only while Terminus access is actually
   active. They disappear after a Terminus failure or hotd0g/Splork fallback.
-- SpringBoard actions open a short RemoteCall session per action. The Terminus
-  Extras page adds Cyanide's SBCustomizer, App Switcher Grid, iPad Dock, Locked
-  App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and JIT Enabler.
+- SpringBoard actions use Cyanide's `TerminusDuoGeneralSessionStart` on
+  42-bit targets, reusing the Duo session for later actions. Only the A13 route
+  uses the legacy `RemoteCallSession` constructor. This is the same path that
+  makes Hide Labels and the other SpringBoard tweaks work in Cyanide; a raw
+  legacy RemoteCall constructor cannot open that session on these targets.
+- The Terminus Extras page adds Cyanide's SBCustomizer, App Switcher Grid, iPad
+  Dock, Locked App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and
+  JIT Enabler.
 - 3 App Bypass uses Cyanide's APFS ownership helper. Font Overwrite uses the
   Terminus kernel write path and keeps a backup of the original font.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
+- Device entitlements mirror Cyanide's capability set while retaining Samae's
+  App Group and Terminus/IOKit entitlements. Application/team identifiers and
+  keychain groups are supplied by the signing profile.
 - If two Terminus starts in one app build are interrupted, automatic starts
-  pause instead of repeating a possible kernel crash. **Test Access** clears
-  that guard and retries; a new app build also starts with a clean slate.
+  pause instead of repeating a possible kernel crash. **Run Terminus** or
+  **Test Access** clears that guard (with confirmation on A18/M4); a new app
+  build also starts with a clean slate.
+- `tests/terminus-profiles/test_profiles.py` verifies all 12 template hashes
+  and all 108 exact machine/build identity rows.

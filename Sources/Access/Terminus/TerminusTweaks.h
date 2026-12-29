@@ -4,8 +4,9 @@
 //  Samae
 //
 //  Small, on-demand Terminus actions used by the Terminus-only tool sections.
-//  The normal file-access bridge stops the kernel session after it caches the
-//  sandbox tokens, so each action here opens a short session of its own.
+//  Actions reuse the live Terminus backend and open Cyanide's SpringBoard
+//  session on demand: the Duo general session on current targets, or the
+//  legacy RemoteCall session on the A13/39-bit route.
 
 #import <Foundation/Foundation.h>
 #import <sys/types.h>
@@ -34,8 +35,8 @@ FOUNDATION_EXPORT BOOL SamaeTerminusSetFileOwner(
     NSString *path, uid_t uid, gid_t gid,
     NSString * _Nullable * _Nullable error);
 
-/// Additional Terminus SpringBoard RemoteCall actions. Each opens and tears
-/// down its own Terminus kernel + RemoteCall session.
+/// Additional Terminus SpringBoard RemoteCall actions. These reuse the live
+/// Terminus backend and its active SpringBoard session.
 FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormat(
     NSString *format, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusSetHomeScreenGrid(
@@ -49,8 +50,8 @@ FOUNDATION_EXPORT NSInteger SamaeTerminusGetPerformanceHUD(
 FOUNDATION_EXPORT BOOL SamaeTerminusSetPerformanceHUD(
     NSInteger selection, NSString * _Nullable * _Nullable error);
 
-/// Cyanide SpringBoard tweaks driven through an open Terminus RemoteCall
-/// session. Every call starts and tears down its own SpringBoard session.
+/// Cyanide SpringBoard tweaks driven through the active Terminus SpringBoard
+/// session (Duo on current targets, legacy RemoteCall on A13).
 FOUNDATION_EXPORT BOOL SamaeTerminusApplySBCustomizer(
     NSInteger dockIcons, NSInteger columns, NSInteger rows, BOOL hideLabels,
     BOOL arrangePages, NSInteger firstPageIcons, NSInteger otherPageIcons,

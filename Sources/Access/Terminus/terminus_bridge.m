@@ -109,13 +109,26 @@ bool terminus_os_supported(void) {
     return terminus_backend_target_supported();
 }
 
+bool terminus_requires_manual_start(void) {
+    uint32_t family = 0;
+    size_t size = sizeof(family);
+    if (sysctlbyname("hw.cpufamily", &family, &size, NULL, 0) != 0) return false;
+    // A18, A18 Pro, M4. Cyanide's fresh Terminus chain needs a manual start
+    // on these because it has roughly a 50/50 chance of restarting the phone.
+    return family == 0x204526d0U || family == 0x75d4acb9U ||
+           family == 0x6f5129acU;
+}
+
 bool terminus_warm_kernel_backend(void) {
     if (!terminus_backend_target_supported()) return false;
     pthread_mutex_lock(&gBackendWarmLock);
     offsets_init();
-    bool ok = terminus_backend_is_active()
-        ? terminus_backend_is_ready()
-        : (terminus_backend_start() == 0 && terminus_backend_is_ready());
+    // Use Cyanide's full Terminus entry point rather than calling
+    // terminus_backend_start() directly. The exploit layer records the active
+    // Terminus mode there; kexploit_krw_ready() and the RemoteCall code rely on
+    // that state before they trust a live backend.
+    int result = kexploit_opa334();
+    bool ok = result == 0 && terminus_backend_is_ready();
     if (ok) (void)kexploit_krw_ready();
     pthread_mutex_unlock(&gBackendWarmLock);
     return ok;

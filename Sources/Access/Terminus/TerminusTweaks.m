@@ -4,13 +4,14 @@
 //  Samae
 //
 //  Terminus-only actions on Cyanide's Terminus engine. SpringBoard actions
-//  run through Cyanide's RemoteCallSession; files use Cyanide's APFS helpers
-//  and the Terminus kernel read/write backend.
+//  use Cyanide's Duo general session on current targets (legacy RemoteCall on
+//  the A13 route); files use Cyanide's APFS helpers and kernel read/write.
 
 #import "TerminusTweaks.h"
 #import "terminus_bridge.h"
 
 #import "kexploit/terminus_backend.h"
+#import "kexploit/terminus_duo_selftest.h"
 #import "kexploit/offsets.h"
 #import "kexploit/kutils.h"
 #import "kexploit/terminus_sbx.h"
@@ -61,6 +62,15 @@ static BOOL EnsureBackend(NSString **error) {
         SetError(error, @"This iOS 27 build does not have a supported Terminus target.");
         return NO;
     }
+    // Cached sandbox tokens make file access work after an app relaunch, but
+    // they do not authorise a new kernel chain. On A18/M4 only the explicit
+    // Run Terminus action (which leaves the backend ready in this process) may
+    // start one.
+    if (terminus_requires_manual_start() && !terminus_backend_is_ready()) {
+        SetError(error, @"A18/M4 requires a manual Terminus start. "
+            @"Open Settings → Access → Run Terminus.");
+        return NO;
+    }
     if (!terminus_warm_kernel_backend()) {
         SetError(error, @"Terminus kernel access is not ready.");
         return NO;
@@ -77,6 +87,40 @@ static BOOL BeginSession(NSString **error) {
     return YES;
 }
 
+// Cyanide uses the Duo general session for SpringBoard on current targets.
+// The legacy init_remote_call path is kept only for devices where the Duo
+// session is unavailable (the A13/39-bit Legacy route).
+static BOOL EnsureDuoSpringBoardSession(NSString **error) {
+    if (TerminusDuoGeneralSessionActive()) return YES;
+    NSString *duoError = nil;
+    if (!TerminusDuoGeneralSessionStart(&duoError)) {
+        SetError(error, duoError.length
+            ? [NSString stringWithFormat:
+                @"Terminus could not open a SpringBoard Duo session: %@", duoError]
+            : @"Terminus could not open a SpringBoard Duo session.");
+        return NO;
+    }
+    return YES;
+}
+
+static RemoteCall *OpenSpringBoardCall(NSString **error) {
+    if (TerminusDuoRemoteCallSupported()) {
+        if (!EnsureDuoSpringBoardSession(error)) return nil;
+        return [RemoteCall duoSessionCall];
+    }
+
+    RemoteCall *proc = [[RemoteCall alloc] initWithProcess:@"SpringBoard"
+                                       useMigFilterBypass:NO];
+    if (!proc) {
+        const char *reason = remote_call_init_failure_description(
+            remote_call_last_init_failure());
+        SetError(error, [NSString stringWithFormat:
+            @"Terminus could not open a SpringBoard RemoteCall session (%s).",
+            reason ?: "unknown"]);
+    }
+    return proc;
+}
+
 static void EndSession(void) {
     [TweakLock() unlock];
 }
@@ -85,11 +129,9 @@ static BOOL RunSpringBoardAction(BOOL hideLabels, NSInteger count,
                                  NSString **error) {
     if (!BeginSession(error)) return NO;
 
-    RemoteCall *proc = [[RemoteCall alloc] initWithProcess:@"SpringBoard"
-                                       useMigFilterBypass:NO];
+    RemoteCall *proc = OpenSpringBoardCall(error);
     if (!proc) {
         EndSession();
-        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
         return NO;
     }
 
@@ -122,11 +164,9 @@ static BOOL RunSpringBoardHandler(int (^handler)(RemoteCall *proc),
                                   NSString **error) {
     if (!BeginSession(error)) return NO;
 
-    RemoteCall *proc = [[RemoteCall alloc] initWithProcess:@"SpringBoard"
-                                       useMigFilterBypass:NO];
+    RemoteCall *proc = OpenSpringBoardCall(error);
     if (!proc) {
         EndSession();
-        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
         return NO;
     }
 
@@ -330,11 +370,25 @@ BOOL SamaeTerminusSetFileOwner(NSString *path, uid_t uid, gid_t gid,
 
 static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
     if (!BeginSession(error)) return NO;
+    if (TerminusDuoRemoteCallSupported()) {
+        if (!EnsureDuoSpringBoardSession(error)) {
+            EndSession();
+            return NO;
+        }
+        BOOL ok = work();
+        EndSession();
+        if (!ok) SetError(error, @"SpringBoard did not accept the tweak.");
+        return ok;
+    }
     RemoteCallSession *session = [[RemoteCallSession alloc]
         initWithProcess:@"SpringBoard" useMigFilterBypass:NO];
     if (!session) {
         EndSession();
-        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
+        const char *reason = remote_call_init_failure_description(
+            remote_call_last_init_failure());
+        SetError(error, [NSString stringWithFormat:
+            @"Terminus could not open a SpringBoard RemoteCall session (%s).",
+            reason ?: "unknown"]);
         return NO;
     }
     __block BOOL ok = NO;

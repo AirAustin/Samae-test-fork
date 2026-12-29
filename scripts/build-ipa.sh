@@ -32,7 +32,7 @@ esac
 echo "Building Samae $VERSION (Swift: $COMPILATION_MODE)"
 
 xcodebuild -project Samae.xcodeproj -scheme Samae \
-  -configuration Release -sdk iphoneos ARCHS=arm64 \
+  -configuration Release -sdk iphoneos ARCHS=arm64e \
   -destination 'generic/platform=iOS' \
   -derivedDataPath "$DERIVED_DATA_PATH" \
   -parallelizeTargets -quiet \

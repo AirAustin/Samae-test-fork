@@ -37,6 +37,7 @@
 		1E613BE246F96A5C85FB5049 /* statbar.m in Sources */ = {isa = PBXBuildFile; fileRef = 5396F691962CD2DC37C2792E /* statbar.m */; };
 		1F1938AC6B7161126884372E /* sbcustomizer.m in Sources */ = {isa = PBXBuildFile; fileRef = B4DED5505443A351F9E04183 /* sbcustomizer.m */; };
 		2003677CF2668635B9F45C9C /* AppSourceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A8AFA0F89AC71E434AD254 /* AppSourceView.swift */; };
+		2172F3AEF6BB90A4F4CD13CF /* persistence.m in Sources */ = {isa = PBXBuildFile; fileRef = 700F102BF8F76C98611D198D /* persistence.m */; };
 		21D0FB9F82C65FDC1D1190E1 /* krw_util.m in Sources */ = {isa = PBXBuildFile; fileRef = 6830144FC5D06D43BD445883 /* krw_util.m */; };
 		229E3B9864DD49C24E91D9DE /* leak.c in Sources */ = {isa = PBXBuildFile; fileRef = 07093769EF18AEC0F53BFE65 /* leak.c */; };
 		23749B98D23C4602A2B54B1E /* SystemStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83EC55EAD86A48F6E69ABD68 /* SystemStatusView.swift */; };
@@ -46,6 +47,7 @@
 		278CB56BC8DC3B61D426E521 /* StatusPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87AD47719292FB4DAFCCEBD5 /* StatusPresets.swift */; };
 		299F9E8DA301DE3E93BBD13D /* IconThemeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C947B6AA4429CF2639999EE /* IconThemeStore.swift */; };
 		2ABC69E1BD9E07AF3082236E /* VM.m in Sources */ = {isa = PBXBuildFile; fileRef = B9EFE4F65A51578F17C7EED7 /* VM.m */; };
+		2B1397ACB075CC45CF2056E1 /* kexploit_opa334.m in Sources */ = {isa = PBXBuildFile; fileRef = 2D4ECDA0EAA6C02B3844AA17 /* kexploit_opa334.m */; };
 		2BE6542402A352A49660E1D2 /* StoredFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BB1E7131E17A5C7BB9D6E87 /* StoredFile.swift */; };
 		2C59A1E1F093AC9D0117269C /* ksafe.m in Sources */ = {isa = PBXBuildFile; fileRef = 361026B77C004A2ABE27CFB0 /* ksafe.m */; };
 		2E372183ED081D49F89D1E41 /* hwx_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = 68BEE36DD7354262A246DF9B /* hwx_layout.m */; };
@@ -70,6 +72,7 @@
 		3EB9A3691FE2AFF8E85EAB32 /* PosterTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFAE92ADD7EE675848ADC1E /* PosterTool.swift */; };
 		3EFCFA85320C862AC5F2DA17 /* HapticsAndShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B09126B6A1441ABFD5B6EAF /* HapticsAndShare.swift */; };
 		40EFF063B230396E92C25E4E /* zero_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 800EB08DB54927A6AF0F71C8 /* zero_s9_template.hwx */; };
+		413B99866B38C8F804D7428C /* terminus_prober.m in Sources */ = {isa = PBXBuildFile; fileRef = 1C156675D711A60FF3E08819 /* terminus_prober.m */; };
 		4164E8757F91170AAF0DD497 /* terminus_duo_selftest.m in Sources */ = {isa = PBXBuildFile; fileRef = 5E50CB8AA001B5607FBB658F /* terminus_duo_selftest.m */; };
 		433F08DFD22074130FA0455A /* WallpaperSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18BDA1DFBD825635DE1D23E6 /* WallpaperSnapshot.swift */; };
 		43ED512024E1A7D52C81E909 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C4ECC2D79BC47345CB9CDC18 /* Localizable.strings */; };
@@ -120,7 +123,6 @@
 		7F4606777E50E5A18C7E2426 /* ControlCenterTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30EAA943F6294C48A9AF0354 /* ControlCenterTool.swift */; };
 		7FD07418BFE358724092744F /* SystemActionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC876EC0DE2F58385BD8E38 /* SystemActionsView.swift */; };
 		805D93BA568D37BBF906E250 /* SoftwareUpdateCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD9D892D8A10318B0793B79 /* SoftwareUpdateCatalog.swift */; };
-		820BF0A03BB84A91B46988E1 /* TerminusCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = E5C6194F5BDFE4031A5B54A2 /* TerminusCompat.m */; };
 		823BEE7D07CA659EAADA8DA1 /* SnowBoardThemeTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB67F5C227ED88E38BBFD02 /* SnowBoardThemeTool.swift */; };
 		8396E4C36F15FA3D90BC4991 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B263DEC8473507451A3BA10 /* ProfileStore.swift */; };
 		83B501628041C580B983E9B1 /* write_exact6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 34DA947B30941F6DC00B27B3 /* write_exact6_template.hwx */; };
@@ -152,6 +154,7 @@
 		A1BDF595F67699A10AF497EC /* MobileGestaltStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD8A93BD115B6440F814485 /* MobileGestaltStore.swift */; };
 		A227FACB5A9730BE6CC1E482 /* bookmark.m in Sources */ = {isa = PBXBuildFile; fileRef = 6149D0061233104D02A3359C /* bookmark.m */; };
 		A3597FA881B1C14A40796138 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 475AE430F1522D8286BCD2AF /* WelcomeView.swift */; };
+		A3BA182BA9C0D38F141013A9 /* TerminusHostCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = 70441523CFAD0C2FFD75645C /* TerminusHostCompat.m */; };
 		A56D17509DD1678E96A9AC70 /* StudioHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CDE6ACCF94E886A8C75D42E /* StudioHomeView.swift */; };
 		A5B5D601421D4C49A48BB020 /* rc_layout.m in Sources */ = {isa = PBXBuildFile; fileRef = AA1B3A579AB7DC975F4F4606 /* rc_layout.m */; };
 		A953328FE6C66B80995B34A1 /* terminus_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 2BD68527E9A2090702D99016 /* terminus_bridge.m */; };
@@ -322,6 +325,7 @@
 		1B09126B6A1441ABFD5B6EAF /* HapticsAndShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticsAndShare.swift; sourceTree = "<group>"; };
 		1B263DEC8473507451A3BA10 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
 		1B29386D88DDC63D8DB53EA0 /* offsets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = offsets.h; sourceTree = "<group>"; };
+		1C156675D711A60FF3E08819 /* terminus_prober.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = terminus_prober.m; sourceTree = "<group>"; };
 		20B67513C133265ACD1E229F /* appswitchergrid.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = appswitchergrid.m; sourceTree = "<group>"; };
 		20C288E30C69FEE1CD2D7277 /* TerminusTweaks.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TerminusTweaks.h; sourceTree = "<group>"; };
 		227F9C71365FC80975B23D43 /* TendiesCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesCatalog.swift; sourceTree = "<group>"; };
@@ -349,6 +353,7 @@
 		2C76A17F717D98AA1E5B70F4 /* CarPlayWallpaperStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayWallpaperStore.swift; sourceTree = "<group>"; };
 		2CAC0ACC21437505ACAADC2D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		2CD9F668B1CA41BE67AD39F1 /* AnimatedPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedPreviewView.swift; sourceTree = "<group>"; };
+		2D4ECDA0EAA6C02B3844AA17 /* kexploit_opa334.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = kexploit_opa334.m; sourceTree = "<group>"; };
 		2D9B1CC061668502AA340217 /* kernel_layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kernel_layout.h; sourceTree = "<group>"; };
 		2E224F42FBE8611A148E3CEB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2EB4ABBD6C83A7F1335B8241 /* SubjectCutoutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectCutoutService.swift; sourceTree = "<group>"; };
@@ -440,6 +445,8 @@
 		6D54A504C4D15CAC81A62015 /* SampleArtGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleArtGenerator.swift; sourceTree = "<group>"; };
 		6DA4FC9FB3FD37942891B472 /* terminus_a13_legacy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = terminus_a13_legacy.h; sourceTree = "<group>"; };
 		6EC0BE9B020BB3AF7CA2B72B /* process.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = process.h; sourceTree = "<group>"; };
+		700F102BF8F76C98611D198D /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = persistence.m; sourceTree = "<group>"; };
+		70441523CFAD0C2FFD75645C /* TerminusHostCompat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TerminusHostCompat.m; sourceTree = "<group>"; };
 		70F360C2A3171BEC97DFF63B /* read_s6_template.hwx */ = {isa = PBXFileReference; path = read_s6_template.hwx; sourceTree = "<group>"; };
 		71CFB0334C6CEAD928D2D84A /* StatusBarTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarTool.swift; sourceTree = "<group>"; };
 		72D48BC2FD57E35866649474 /* AppIconView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconView.swift; sourceTree = "<group>"; };
@@ -492,6 +499,7 @@
 		935A7B9B4029D73676AFA723 /* CategoryList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryList.swift; sourceTree = "<group>"; };
 		938653254983419EF24AC143 /* build_alias.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = build_alias.h; sourceTree = "<group>"; };
 		939449CB24D67540716CE5C0 /* LICENSE-partial */ = {isa = PBXFileReference; path = "LICENSE-partial"; sourceTree = "<group>"; };
+		93BA6CCD4C1401C388D58D9D /* machine_info.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = machine_info.h; sourceTree = "<group>"; };
 		946A999FD7146AFDA391872A /* kernel_layout.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kernel_layout.c; sourceTree = "<group>"; };
 		953CCE83745406DBF69D913A /* TendiesDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesDetailSheet.swift; sourceTree = "<group>"; };
 		95BBB61E46D2A4C8584B62E6 /* ShortcutOptionsTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutOptionsTool.swift; sourceTree = "<group>"; };
@@ -586,12 +594,12 @@
 		DECF29B415659D434DB89A0C /* krw.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw.h; sourceTree = "<group>"; };
 		E01752A0262B195B277AC226 /* terminus_bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = terminus_bridge.h; sourceTree = "<group>"; };
 		E0B9D50A9DB1BCCA134039E2 /* krw_ane_read.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw_ane_read.m; sourceTree = "<group>"; };
+		E23A0C26BAFC199BA8188D0C /* SettingsViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SettingsViewController.h; sourceTree = "<group>"; };
 		E30304D1BDB749AD6A05A423 /* partial.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial.h; sourceTree = "<group>"; };
 		E37B1DE7FC7E55A2030610D6 /* TendiesPackager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesPackager.swift; sourceTree = "<group>"; };
 		E3E8CCE41B7173EA43C5B965 /* SystemActionsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActionsStore.swift; sourceTree = "<group>"; };
 		E403B41CC184280BFFEC44C8 /* Thread.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Thread.m; sourceTree = "<group>"; };
 		E4B3A6D9EA14ED0F34CF7089 /* CardFaceApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFaceApp.swift; sourceTree = "<group>"; };
-		E5C6194F5BDFE4031A5B54A2 /* TerminusCompat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TerminusCompat.m; sourceTree = "<group>"; };
 		E6F2C177C369A010632AE351 /* MGQuery.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MGQuery.m; sourceTree = "<group>"; };
 		EA37383CAB0E5B5A3215336D /* nsbar.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = nsbar.m; sourceTree = "<group>"; };
 		EA5B1FB603A09C9E307B41D7 /* SystemAppIcons.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SystemAppIcons.m; sourceTree = "<group>"; };
@@ -618,6 +626,7 @@
 		FACFD7B24F718AFE4D3EA99A /* LaunchImagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchImagesView.swift; sourceTree = "<group>"; };
 		FADE7049BE7C5021AA47CBA0 /* SystemAppIcons.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SystemAppIcons.h; sourceTree = "<group>"; };
 		FB60DC6F260954FA00D7B824 /* LICENSE-Cyanide-AGPL-3.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-Cyanide-AGPL-3.0.txt"; sourceTree = "<group>"; };
+		FC00EB0DA3C70FB37626E8D8 /* terminus_prober.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = terminus_prober.h; sourceTree = "<group>"; };
 		FC8CAFD2CFD2BFE4F69188AF /* StatusBar.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StatusBar.m; sourceTree = "<group>"; };
 		FCE5D3E289664D8FFA5B4241 /* ThreeAppBypassTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeAppBypassTool.swift; sourceTree = "<group>"; };
 		FE639674C5D3D253D375EF7A /* LICENSE-Terminus-GPL-3.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-Terminus-GPL-3.0.txt"; sourceTree = "<group>"; };
@@ -927,10 +936,11 @@
 			children = (
 				FB60DC6F260954FA00D7B824 /* LICENSE-Cyanide-AGPL-3.0.txt */,
 				BB28F1465AD58E6674EE3878 /* LogTextView.h */,
+				E23A0C26BAFC199BA8188D0C /* SettingsViewController.h */,
 				E01752A0262B195B277AC226 /* terminus_bridge.h */,
 				2BD68527E9A2090702D99016 /* terminus_bridge.m */,
 				A1189680D3CBECAE1C354484 /* TerminusAccess.swift */,
-				E5C6194F5BDFE4031A5B54A2 /* TerminusCompat.m */,
+				70441523CFAD0C2FFD75645C /* TerminusHostCompat.m */,
 				20C288E30C69FEE1CD2D7277 /* TerminusTweaks.h */,
 				F44113EEC1D2F3491304896C /* TerminusTweaks.m */,
 				4B5BF6FD62B10076DADADE02 /* VPhoneDebug.h */,
@@ -1099,21 +1109,26 @@
 			isa = PBXGroup;
 			children = (
 				28F42105BCB57BB4DD65B909 /* kexploit_opa334.h */,
+				2D4ECDA0EAA6C02B3844AA17 /* kexploit_opa334.m */,
 				EF83C1A922834C41EB841717 /* krw.h */,
 				BE9DD8F36E44B2631FD51B4F /* krw.m */,
 				6D20BFEE2CAD4259E6FAB1DF /* ksafe.h */,
 				361026B77C004A2ABE27CFB0 /* ksafe.m */,
 				B669C80EED2F826EF565476F /* kutils.h */,
 				AA400FCF5EDBC33A29C71F77 /* kutils.m */,
+				93BA6CCD4C1401C388D58D9D /* machine_info.h */,
 				1B29386D88DDC63D8DB53EA0 /* offsets.h */,
 				F1945D934E82D2A0AFCED27B /* offsets.m */,
 				178AAAD0BC4B0B773A8EC9F0 /* persistence.h */,
+				700F102BF8F76C98611D198D /* persistence.m */,
 				6DA4FC9FB3FD37942891B472 /* terminus_a13_legacy.h */,
 				4BF7F9ABF8259F2BE852B69D /* terminus_a13_legacy.m */,
 				CD4FA6055740F872E4A6CDBC /* terminus_backend.h */,
 				A6FFF7BC4670D149F23C917F /* terminus_backend.m */,
 				0460A1DA5DE8A2874A1ABB01 /* terminus_duo_selftest.h */,
 				5E50CB8AA001B5607FBB658F /* terminus_duo_selftest.m */,
+				FC00EB0DA3C70FB37626E8D8 /* terminus_prober.h */,
+				1C156675D711A60FF3E08819 /* terminus_prober.m */,
 				D895E0B6BB4E1AD60BB0EE12 /* terminus_sbx.h */,
 				EF14846F0BEB7F2DEF42B501 /* terminus_sbx.m */,
 				A081134AE54FF0792028D79B /* vnode.h */,
@@ -1596,8 +1611,8 @@
 				BA3B3C66B647E2B2D0EEE8D0 /* TendiesDetailSheet.swift in Sources */,
 				F5A1B1C9B072AE8499B4809C /* TendiesPackager.swift in Sources */,
 				51042864BC61EA4E2CB86722 /* TerminusAccess.swift in Sources */,
-				820BF0A03BB84A91B46988E1 /* TerminusCompat.m in Sources */,
 				C3108F1D74DAEDE42EA68191 /* TerminusExtrasTool.swift in Sources */,
+				A3BA182BA9C0D38F141013A9 /* TerminusHostCompat.m in Sources */,
 				8E73D5ADDD9D3C0CE382BBFC /* TerminusRemoteTweaksTool.swift in Sources */,
 				377BB65675C6326975BA5C08 /* TerminusTweaks.m in Sources */,
 				652BAA1896DACF6D7C8D0366 /* ThemesView.swift in Sources */,
@@ -1631,6 +1646,7 @@
 				2E372183ED081D49F89D1E41 /* hwx_layout.m in Sources */,
 				BB385157C82E548FD44FCFB5 /* kaslr_slide.c in Sources */,
 				5E3728561EE6290224D63CB7 /* kernel_layout.c in Sources */,
+				2B1397ACB075CC45CF2056E1 /* kexploit_opa334.m in Sources */,
 				C3C05C85CA5C1EC9DBD863BB /* krw.m in Sources */,
 				51235BD18A4DD65DA656582B /* krw.m in Sources */,
 				6DECDFB6AEB5C46929F08066 /* krw_ane_read.m in Sources */,
@@ -1649,6 +1665,7 @@
 				7EA47FDB13C3B7BF29B1AB7F /* nsbar.m in Sources */,
 				11E8FE25A64F35AD9EF1C330 /* offsets.m in Sources */,
 				65CE8DB16DAEA3747910E972 /* partial.m in Sources */,
+				2172F3AEF6BB90A4F4CD13CF /* persistence.m in Sources */,
 				A5B5D601421D4C49A48BB020 /* rc_layout.m in Sources */,
 				FBD6AAC974A365AFADF2E088 /* remote_objc.m in Sources */,
 				1F1938AC6B7161126884372E /* sbcustomizer.m in Sources */,
@@ -1659,6 +1676,7 @@
 				BC9961FF679023F0336BC615 /* terminus_backend.m in Sources */,
 				A953328FE6C66B80995B34A1 /* terminus_bridge.m in Sources */,
 				4164E8757F91170AAF0DD497 /* terminus_duo_selftest.m in Sources */,
+				413B99866B38C8F804D7428C /* terminus_prober.m in Sources */,
 				D088DF737F4EDC6990B99F27 /* terminus_sbx.m in Sources */,
 				60B3A4567D9502EBB967D5C6 /* transport.m in Sources */,
 				D12D39B6E392A279DE58A5FC /* utils.m in Sources */,
@@ -1722,6 +1740,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				"ARCHS[sdk=iphoneos*]" = arm64e;
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -1753,7 +1773,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -1833,6 +1853,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				"ARCHS[sdk=iphoneos*]" = arm64e;
+				"ARCHS[sdk=iphonesimulator*]" = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -1864,7 +1886,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;

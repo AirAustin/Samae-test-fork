@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "tool": "opa334/XPF kernelSymbol.allproc",
+  "note": "The kld symbol sets carry names but no addresses. XPF resolves the allproc LIST_HEAD from the exact kernelcache: `xpf_item_resolve(\"kernelSymbol.allproc\")`. Runtime address = static + Terminus slide.",
+  "anchors": {
+    "iphone12,1-24B156": {
+      "allproc": "0xfffffff00ad58200",
+      "source": "XPF on the exact iPhone12,1 27.2.1 24B156 kernelcache"
+    },
+    "iphone12,3-24B156": {
+      "allproc": "0xfffffff00ad68200",
+      "source": "XPF on the exact iPhone12,3/iPhone12,5 27.2.1 24B156 kernelcache"
+    },
+    "iphone12,5-24B156": {
+      "allproc": "0xfffffff00ad68200",
+      "source": "Shared with iPhone12,3 / 24B156 (same IPSW and kernelcache, sha256 5f5e7db89f2a73b796f1793c44b692fce8f3f97e875253dc35daf5760f268584)"
+    },
+    "iphone12,8-24B156": {
+      "allproc": "0xfffffff00acc0200",
+      "source": "Upstream Terminus demo rc_compat.m (runtime-resolved on iPhone12,8)"
+    },
+    "iphone18,2-24A446": {
+      "allproc": "0xfffffe000b79c840",
+      "source": "XPF on the exact iPhone18,2 27.0.1 24A446 kernelcache"
+    },
+    "iphone18,3-24A446": {
+      "allproc": "0xfffffe000b79c840",
+      "source": "Shared with iPhone18,2 / 24A446 (identical kernelcache, sha256 349c4692a6a85df0d396681f28d2d48dc04b95c6d60df0f94d84501e3d0c57e3)"
+    },
+    "iphone18,4-24A446": {
+      "allproc": "0xfffffe000b7f8840",
+      "source": "Cheese333334/terminus-iphone-air; confirmed in proc_iterate at 0xfffffe000b159650 on the exact iPhone18,4 27.0.1 24A446 kernelcache, sha256 45a04444d76557d9c6ec7beb862d16d3cc72b98ddf48f856d58eaca05715232f"
+    },
+    "iphone18,5-24A446": {
+      "allproc": "0xfffffe000b8d4840",
+      "source": "rcfinder draft from 24A446H18 on the exact iPhone18,5 27.0.1 24A446 kernelcache, sha256 d9c88fa58f250292f4c75cbc470c12000c91a65514b263169d69ebbdd7cfd1de"
+    },
+    "iphone18,4-24B156": {
+      "allproc": "0xfffffe000b854940",
+      "source": "Fluidity PR #4; also ported by rcfinder from iPhone18,3 / 24B156 on the exact iPhone18,4 27.2.1 24B156 kernelcache, sha256 d284712467acb0d3f1b1235121078fc523eddda8db8a508d6622f1a93c359270"
+    },
+    "iphone16,1-24A446": {
+      "allproc": "0xfffffff00b31da48",
+      "source": "Shared with iPhone16,2 / 24A446 (identical kernelcache, sha256 71d3232aff357cf0...feea6f243); host_statistics64 data-window follower, Terminus PR #33"
+    },
+    "iphone17,1-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "shutdownwait xref walk (PR #10) on the exact iPhone17,1 27.0.1 24A446 kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95; also ported by rcfinder from iPhone18,2 and iPhone12,3"
+    },
+    "iphone17,2-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone17,3-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone17,4-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / iPhone17,2 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone15,4-24A446": {
+      "allproc": "0xfffffff00af58180",
+      "source": "Terminus PR #51 on the exact iPhone15,4 27.0.1 24A446 kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2"
+    },
+    "iphone15,5-24A446": {
+      "allproc": "0xfffffff00af58180",
+      "source": "Shared with iPhone15,4 / 24A446 (identical kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2)"
+    },
+    "iphone15,2-24A446": {
+      "allproc": "0xfffffff00ad28180",
+      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
+    },
+    "iphone15,3-24A446": {
+      "allproc": "0xfffffff00ad28180",
+      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
+    }
+  }
+}

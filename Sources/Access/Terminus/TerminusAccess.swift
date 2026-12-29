@@ -11,7 +11,8 @@
 //
 //  If Terminus cannot open on these builds, `hasFailed` latches and the rest
 //  of the app automatically uses the hotd0g/blobswap + Splork routes from
-//  iOS 27.3+ and iOS 26. A fresh process tries Terminus again.
+//  iOS 27.3+ and iOS 26. A fresh process retries Terminus on devices where
+//  that is safe; A18/A18 Pro/M4 require an explicit Run Terminus action.
 //
 
 import Foundation
@@ -27,6 +28,11 @@ enum TerminusAccess {
 
     /// True on builds 24Axxx/24Bxxx (iOS 27.0 through 27.2.1).
     static var isSupported: Bool { terminus_os_supported() }
+
+    /// A18, A18 Pro and M4 require a user-started fresh chain. Cyanide treats
+    /// these as about a 50/50 panic risk, so the app must not start them while
+    /// simply launching or opening a tool.
+    static var requiresManualStart: Bool { terminus_requires_manual_start() }
 
     static var isActive: Bool {
         condition.lock(); defer { condition.unlock() }
@@ -67,21 +73,12 @@ enum TerminusAccess {
     /// exploit can take seconds and may download the exact kernelcache, so call
     /// this off the main actor. Serialized: concurrent callers wait for one run.
     ///
-    /// `retry` is for an explicit Test Access / user gesture; the automatic
-    /// launch path tries once per process.
+    /// `retry` retries a failed attempt in this process. `userInitiated` means
+    /// an explicit Test Access / Run Terminus gesture and is required for a
+    /// fresh A18/M4 chain.
     @discardableResult
-    static func ensureAccess(retry: Bool = false) -> Bool {
+    static func ensureAccess(retry: Bool = false, userInitiated: Bool = false) -> Bool {
         guard isSupported else { return false }
-        // Freeze the TrollStore/no-sandbox probe before Terminus grants broad
-        // tokens, otherwise it would look like an unsandboxed binary.
-        if Hotd0g.isUnsandboxed {
-            condition.lock()
-            active = true
-            hasFailed = false
-            status = "Unsandboxed build; Terminus not needed"
-            condition.unlock()
-            return true
-        }
 
         condition.lock()
         while true {
@@ -93,7 +90,7 @@ enum TerminusAccess {
                 condition.wait()
                 continue
             }
-            if attempted && !retry {
+            if attempted && !retry && !userInitiated {
                 condition.unlock()
                 return false
             }
@@ -101,7 +98,7 @@ enum TerminusAccess {
             attempted = true
             condition.unlock()
 
-            let result = perform()
+            let result = perform(userInitiated: userInitiated)
 
             condition.lock()
             running = false
@@ -120,16 +117,19 @@ enum TerminusAccess {
         }
     }
 
-    private static func perform() -> Bool {
+    private static func perform(userInitiated: Bool) -> Bool {
         let cached = terminus_consume_cached_tokens()
         var ok = cached
-        if !ok {
+        let manualOnly = !ok && requiresManualStart && !userInitiated
+        if !ok && !manualOnly {
             // Cyanide's Terminus core downloads/caches the exact kernelcache
             // and derives the target from the live kernel and ANE geometry.
             ok = terminus_sandbox_escape() == 0
         }
         let consumed = (terminus_consumed_paths() as? [String]) ?? []
-        var text = (terminus_last_status() as? String) ?? ""
+        var text = manualOnly
+            ? "A18/M4 requires a manual start. Open Settings → Access → Run Terminus."
+            : ((terminus_last_status() as? String) ?? "")
         if text.isEmpty {
             text = ok ? "OK: Terminus access active" : "Terminus failed"
         }

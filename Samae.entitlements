@@ -30,5 +30,18 @@
 	<true/>
 	<key>com.apple.developer.kernel.increased-memory-limit</key>
 	<true/>
+	<!-- Capabilities mirrored from Cyanide. Application/team identifiers and
+	     keychain groups are intentionally left to the provisioning profile so
+	     the same source can be signed by any team and bundle ID. -->
+	<key>get-task-allow</key>
+	<true/>
+	<key>task_for_pid-allow</key>
+	<true/>
+	<key>com.apple.private.security.no-container</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>jb.pmap_cs_custom_trust</key>
+	<string>PMAP_CS_APP_STORE</string>
 </dict>
 </plist>

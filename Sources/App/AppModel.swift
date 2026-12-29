@@ -167,7 +167,7 @@ final class AppModel: ObservableObject {
         if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
         if ok { accessEstablished = true }
         needsCarrier = !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
-        if TerminusAccess.isActive {
+        if TerminusAccess.isActive && !TerminusAccess.requiresManualStart {
             // Load the ANE/kernel backend in the background so the first
             // Terminus tweak does not have to wait for it.
             Task.detached(priority: .utility) {
@@ -188,7 +188,8 @@ final class AppModel: ObservableObject {
         // Retry once even after a fallback latch. The launch path is allowed
         // only one attempt; a transient kernelcache/ANE failure should not make
         // the user press Test Access to try again.
-        if TerminusAccess.isSupported, TerminusAccess.ensureAccess(retry: true) { return true }
+        if TerminusAccess.isSupported,
+           TerminusAccess.ensureAccess(retry: true, userInitiated: false) { return true }
         _ = Hotd0g.autoDiscoverCarrier()
         _ = Hotd0g.connect()
 
@@ -298,8 +299,9 @@ final class AppModel: ObservableObject {
     /// exact kernelcache and take seconds, so it never blocks the UI. If it
     /// fails on iOS 27.0–27.2.1, the same process immediately switches to the
     /// automatic hotd0g carrier + Splork fallback. Explicit retries use
-    /// `retry: true`; the launch path tries once per process.
-    func startTerminus(retry: Bool = false) {
+    /// `retry: true`; the launch path tries once per process. `userInitiated`
+    /// is required for a fresh A18/M4 chain, matching Cyanide's safety gate.
+    func startTerminus(retry: Bool = false, userInitiated: Bool = false) {
         guard TerminusAccess.isSupported else { return }
         if isStartingTerminus { return }
         if retry { TerminusAccess.resetUnfinishedAttempts() }
@@ -312,7 +314,8 @@ final class AppModel: ObservableObject {
         terminusStatus = L("Starting Terminus…")
         Task { [weak self] in
             let outcome = await Task.detached(priority: .userInitiated) {
-                let ok = TerminusAccess.ensureAccess(retry: retry)
+                let ok = TerminusAccess.ensureAccess(retry: retry,
+                                                     userInitiated: userInitiated)
                 return (ok, TerminusAccess.statusText)
             }.value
             guard let self else { return }
@@ -322,6 +325,7 @@ final class AppModel: ObservableObject {
             SamaeLog.shared.append("[access] Terminus: \(outcome.1)")
             if outcome.0 {
                 self.needsCarrier = false
+                self.accessEstablished = true
             } else if TerminusAccess.isFallbackActive {
                 self.accessEstablished = false
                 self.isPreparingFallback = true
@@ -364,7 +368,8 @@ final class AppModel: ObservableObject {
             var terminusStatus = ""
             if terminusBuild {
                 TerminusAccess.resetUnfinishedAttempts()
-                terminusOK = TerminusAccess.ensureAccess(retry: true)
+                terminusOK = TerminusAccess.ensureAccess(retry: true,
+                                                         userInitiated: true)
                 terminusStatus = TerminusAccess.statusText
             }
             // If that failed on 27.0–27.2.1, prepare the same automatic

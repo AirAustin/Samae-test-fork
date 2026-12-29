@@ -16,6 +16,10 @@
 // ANE parser bug and the KASLR disclosure.
 bool terminus_os_supported(void);
 
+// True on A18, A18 Pro and M4 devices. Cyanide treats these as requiring an
+// explicitly user-started fresh chain because a run can restart the iPhone.
+bool terminus_requires_manual_start(void);
+
 // Consume the sandbox tokens cached by an earlier run in this boot. Returns
 // true when the process can now write outside its container. Cheap: no
 // kernel work at all.

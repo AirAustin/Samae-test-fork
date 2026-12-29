@@ -9,6 +9,11 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotosUI
 
+private enum TerminusRunIntent {
+    case run
+    case testAccess
+}
+
 private struct AccessCheckView: View {
     let report: AccessCheckReport
     @Environment(\.dismiss) private var dismiss
@@ -135,6 +140,7 @@ struct SettingsView: View {
     @State private var showResetOptions = false
     @AppStorage(AppDataReset.requestKey) private var pendingReset = ""
     @AppStorage(AppDataReset.failureKey) private var resetFailed = false
+    @State private var pendingTerminusIntent: TerminusRunIntent?
     @State private var showCarrierPicker = false
 
     /// Code → native display name. "" means follow the system language.
@@ -213,7 +219,11 @@ struct SettingsView: View {
                 Button {
                     if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
                         if !TerminusAccess.isActive {
-                            model.startTerminus(retry: true)
+                            if TerminusAccess.requiresManualStart {
+                                pendingTerminusIntent = .run
+                            } else {
+                                model.startTerminus(retry: true, userInitiated: true)
+                            }
                         }
                     } else {
                         showCarrierPicker = true
@@ -231,8 +241,28 @@ struct SettingsView: View {
                     }
                     .ignoresSafeArea()
                 }
+                if TerminusAccess.isSupported && !TerminusAccess.isActive {
+                    Button {
+                        pendingTerminusIntent = .run
+                    } label: {
+                        ToolRow(icon: "play.fill", tint: .purple,
+                                title: L("Run Terminus"),
+                                detail: model.isStartingTerminus
+                                    ? L("Starting Terminus…")
+                                    : (TerminusAccess.requiresManualStart
+                                        ? L("A18/M4: start the fresh kernel/ANE chain manually. A run can restart the iPhone.")
+                                        : L("Start a fresh Terminus kernel/ANE session.")))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.isStartingTerminus || model.isTestingAccess)
+                }
                 Button {
-                    model.testAccess()
+                    if TerminusAccess.isSupported, !TerminusAccess.isActive,
+                       TerminusAccess.requiresManualStart {
+                        pendingTerminusIntent = .testAccess
+                    } else {
+                        model.testAccess()
+                    }
                 } label: {
                     ToolRow(icon: "stethoscope", tint: .blue,
                             title: L("Test Access"),
@@ -252,9 +282,13 @@ struct SettingsView: View {
             } header: {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
-                if !model.accessReady {
+                if TerminusAccess.isSupported && TerminusAccess.requiresManualStart &&
+                    !TerminusAccess.isActive {
+                    Text(L("A18/M4 requires a manual Terminus start because a fresh run can restart the iPhone. Save your work, then use Run Terminus."))
+                        .font(.footnote)
+                } else if !model.accessReady {
                     if model.isTerminusMode {
-                        Text(L("Terminus opens full file access automatically on iOS 27.0–27.2.1. Use Test Access to check or retry."))
+                        Text(L("Terminus opens full file access automatically on iOS 27.0–27.2.1. Use Test Access to check the route."))
                             .font(.footnote)
                     } else {
                         Text(L("Pick any folder under On My iPhone. Samae only uses its FileProvider identifier; its contents are never read."))
@@ -386,6 +420,35 @@ struct SettingsView: View {
         } message: {
             Text(model.carrierError ?? "")
         }
+        .alert(L("Run Terminus?"), isPresented: Binding(
+            get: { pendingTerminusIntent != nil },
+            set: { if !$0 { pendingTerminusIntent = nil } }
+        )) {
+            Button(L("Run Terminus"), role: .destructive) {
+                let intent = pendingTerminusIntent
+                pendingTerminusIntent = nil
+                switch intent {
+                case .run:
+                    model.startTerminus(retry: true, userInitiated: true)
+                case .testAccess:
+                    model.testAccess()
+                case .none:
+                    break
+                }
+            }
+            Button(L("Cancel"), role: .cancel) { pendingTerminusIntent = nil }
+        } message: {
+            Text(terminusRunMessage)
+        }
+    }
+
+    private var terminusRunMessage: String {
+        let prefix = pendingTerminusIntent == .testAccess
+            ? L("Test Access will first try to start Terminus.")
+            : L("This starts a fresh Terminus kernel/ANE session.")
+        guard TerminusAccess.requiresManualStart else { return prefix }
+        return prefix + "\n\n" +
+            L("On A18/M4 devices a fresh run can restart the iPhone. Save any important work before continuing.")
     }
 
     private var resetStatus: String {
