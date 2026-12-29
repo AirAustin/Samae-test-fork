@@ -118,8 +118,13 @@ enum TerminusAccess {
     }
 
     private static func perform(userInitiated: Bool) -> Bool {
-        let cached = terminus_consume_cached_tokens()
-        var ok = cached
+        // An explicit Run Terminus / Test Access on A18/M4 is the user's
+        // confirmation to start a fresh kernel chain. Do not let previously
+        // cached sandbox tokens short-circuit that run: file access would be
+        // active while the kernel backend that SpringBoard tools need was
+        // never authorized in this process.
+        let freshManualChain = userInitiated && requiresManualStart
+        var ok = freshManualChain ? false : terminus_consume_cached_tokens()
         let manualOnly = !ok && requiresManualStart && !userInitiated
         if !ok && !manualOnly {
             // Cyanide's Terminus core downloads/caches the exact kernelcache

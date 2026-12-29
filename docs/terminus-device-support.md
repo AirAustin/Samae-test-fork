@@ -27,7 +27,10 @@ device prober, target table and sandbox helpers.
 - **A18, A18 Pro and M4** devices require a user-started fresh chain. Cyanide
   documents about a 50/50 restart risk for a fresh run on those chips, so
   Samae never starts one automatically. Cached Terminus tokens are still used
-  automatically for the rest of the boot.
+  automatically for file access for the rest of the boot. An explicit **Run
+  Terminus** or confirmed **Test Access** on these chips always establishes the
+  kernel backend, even if cached tokens exist, so SpringBoard tools have an
+  authorized session.
 - A13 targets (iPhone 11 family and iPhone SE 2) use the 39-bit Legacy
   RemoteCall path. Newer targets use the 42-bit Duo session path.
 - Unknown devices or builds fail before the ANE chain starts.
