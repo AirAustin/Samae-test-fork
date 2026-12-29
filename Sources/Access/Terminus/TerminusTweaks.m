@@ -5,12 +5,14 @@
 //
 //  Terminus-only actions on Cyanide's Terminus engine. SpringBoard actions
 //  use Cyanide's Duo general session on current targets (legacy RemoteCall on
-//  the A13 route); files use Cyanide's APFS helpers and kernel read/write.
+//  the A13 route), releasing the session after the action so SpringBoard's main
+//  thread is not left held. Files use Cyanide's APFS helpers.
 
 #import "TerminusTweaks.h"
 #import "terminus_bridge.h"
 
 #import "kexploit/terminus_backend.h"
+#import "kexploit/terminus_a13_legacy.h"
 #import "kexploit/terminus_duo_selftest.h"
 #import "kexploit/offsets.h"
 #import "kexploit/kutils.h"
@@ -94,9 +96,11 @@ static BOOL EnsureDuoSpringBoardSession(NSString **error) {
     if (TerminusDuoGeneralSessionActive()) return YES;
     NSString *duoError = nil;
     if (!TerminusDuoGeneralSessionStart(&duoError)) {
+        NSString *message = [duoError stringByReplacingOccurrencesOfString:@"Cyanide"
+                                                               withString:@"Samae"];
         SetError(error, duoError.length
             ? [NSString stringWithFormat:
-                @"Terminus could not open a SpringBoard Duo session: %@", duoError]
+                @"Terminus could not open a SpringBoard Duo session: %@", message]
             : @"Terminus could not open a SpringBoard Duo session.");
         return NO;
     }
@@ -130,8 +134,40 @@ static void EndSession(void) {
     [TweakLock() unlock];
 }
 
+BOOL SamaeTerminusKernelSessionActive(void) {
+    return terminus_backend_is_active() ||
+           TerminusDuoGeneralSessionActive() ||
+           TerminusA13LegacySessionActive();
+}
+
+void SamaeTerminusReleaseKernelSession(void) {
+    [TweakLock() lock];
+    if (TerminusDuoGeneralSessionActive()) {
+        TerminusDuoGeneralSessionStop();
+    }
+    if (TerminusA13LegacySessionActive()) {
+        TerminusA13LegacySessionStop();
+    }
+    if (terminus_backend_is_active()) {
+        // The full Cyanide cleanup restores the Terminus socket queue and
+        // clears its backend-mode flag. Never leave the socket carrier open
+        // for iOS to tear down after the process is killed.
+        (void)kexploit_terminal_cleanup();
+        if (terminus_backend_is_active()) {
+            (void)terminus_backend_shutdown();
+        }
+        kutils_reset_self_cache();
+    }
+    [TweakLock() unlock];
+}
+
 static BOOL RunSpringBoardAction(BOOL hideLabels, NSInteger count,
                                  NSString **error) {
+    if (TerminusDuoRemoteCallSupported() && TerminusDuoSessionUsedUp()) {
+        SetError(error, @"Reopen Samae to run another SpringBoard tweak. "
+            @"Terminus releases its SpringBoard session after each action.");
+        return NO;
+    }
     if (!BeginSession(error)) return NO;
 
     RemoteCall *proc = OpenSpringBoardCall(error);
@@ -167,6 +203,11 @@ BOOL SamaeTerminusHideIconLabels(NSString **error) {
 
 static BOOL RunSpringBoardHandler(int (^handler)(RemoteCall *proc),
                                   NSString **error) {
+    if (TerminusDuoRemoteCallSupported() && TerminusDuoSessionUsedUp()) {
+        SetError(error, @"Reopen Samae to run another SpringBoard tweak. "
+            @"Terminus releases its SpringBoard session after each action.");
+        return NO;
+    }
     if (!BeginSession(error)) return NO;
 
     RemoteCall *proc = OpenSpringBoardCall(error);
@@ -386,6 +427,7 @@ static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
             return NO;
         }
         BOOL ok = work();
+        TerminusDuoGeneralSessionStop();
         EndSession();
         if (!ok) SetError(error, @"SpringBoard did not accept the tweak.");
         return ok;

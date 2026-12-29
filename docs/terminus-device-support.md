@@ -79,10 +79,15 @@ helpers.
 - The Terminus-only tool groups are shown only while Terminus access is actually
   active. They disappear after a Terminus failure or hotd0g/Splork fallback.
 - SpringBoard actions use Cyanide's `TerminusDuoGeneralSessionStart` on
-  42-bit targets, reusing the Duo session for later actions. Only the A13 route
-  uses the legacy `RemoteCallSession` constructor. This is the same path that
-  makes Hide Labels and the other SpringBoard tweaks work in Cyanide; a raw
-  legacy RemoteCall constructor cannot open that session on these targets.
+  42-bit targets and call `TerminusDuoGeneralSessionStop` immediately after the
+  action. A Duo session holds SpringBoard's main thread between calls; leaving
+  it open freezes SpringBoard. Only the A13 route uses the legacy
+  `RemoteCallSession` constructor. This is the same path that makes Hide Labels
+  and the other SpringBoard tweaks work in Cyanide; a raw legacy RemoteCall
+  constructor cannot open that session on these targets.
+- Terminus's Duo worker accepts one session per app process. After a static
+  SpringBoard tweak closes its session, reopen Samae before running another
+  SpringBoard tweak. The applied tweak remains in SpringBoard.
 - The Terminus Extras page adds Cyanide's SBCustomizer, App Switcher Grid, iPad
   Dock, Locked App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and
   JIT Enabler.
@@ -95,6 +100,12 @@ helpers.
 - 3 App Bypass uses Cyanide's APFS ownership helper. Font Overwrite uses the
   Terminus kernel write path and keeps a backup of the original font.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
+- Before iOS can suspend or terminate Samae, the app stops the active Duo/A13
+  SpringBoard session and restores the Terminus socket carrier through
+  `kexploit_terminal_cleanup()`. Background cleanup runs after a ten-second
+  grace period; termination cleanup is synchronous. This is Cyanide's
+  `2a79990` lifecycle fix, preventing the post-exit `sbflush`
+  (`uipc_socket2.c`) kernel panic.
 - Device entitlements mirror Cyanide's capability set while retaining Samae's
   App Group and Terminus/IOKit entitlements. Application/team identifiers and
   keychain groups are supplied by the signing profile.

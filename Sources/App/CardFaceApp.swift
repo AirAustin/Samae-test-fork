@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 
 @main
 struct SamaeApp: App {
+    @UIApplicationDelegateAdaptor(SamaeAppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
     @StateObject private var springboard = SpringBoardModel()
     @StateObject private var statusBar = StatusBarModel()

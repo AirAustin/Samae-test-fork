@@ -142,6 +142,8 @@ struct SettingsView: View {
     @AppStorage(AppDataReset.failureKey) private var resetFailed = false
     @State private var pendingTerminusIntent: TerminusRunIntent?
     @State private var showCarrierPicker = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var lifecycleRefresh = 0
 
     /// Code → native display name. "" means follow the system language.
     private let languages: [(code: String, name: String)] = [
@@ -218,7 +220,8 @@ struct SettingsView: View {
             Section {
                 Button {
                     if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
-                        if !TerminusAccess.isActive {
+                        if !TerminusAccess.isActive ||
+                            (TerminusAccess.requiresManualStart && !kernelSessionActive) {
                             if TerminusAccess.requiresManualStart {
                                 pendingTerminusIntent = .run
                             } else {
@@ -241,7 +244,9 @@ struct SettingsView: View {
                     }
                     .ignoresSafeArea()
                 }
-                if TerminusAccess.isSupported && !TerminusAccess.isActive {
+                if TerminusAccess.isSupported &&
+                    (!TerminusAccess.isActive ||
+                     (TerminusAccess.requiresManualStart && !kernelSessionActive)) {
                     Button {
                         pendingTerminusIntent = .run
                     } label: {
@@ -257,7 +262,7 @@ struct SettingsView: View {
                     .disabled(model.isStartingTerminus || model.isTestingAccess)
                 }
                 Button {
-                    if TerminusAccess.isSupported, !TerminusAccess.isActive,
+                    if TerminusAccess.isSupported, !kernelSessionActive,
                        TerminusAccess.requiresManualStart {
                         pendingTerminusIntent = .testAccess
                     } else {
@@ -283,7 +288,7 @@ struct SettingsView: View {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
                 if TerminusAccess.isSupported && TerminusAccess.requiresManualStart &&
-                    !TerminusAccess.isActive {
+                    (!TerminusAccess.isActive || !kernelSessionActive) {
                     Text(L("A18/M4 requires a manual Terminus start because a fresh run can restart the iPhone. Save your work, then use Run Terminus."))
                         .font(.footnote)
                 } else if !model.accessReady {
@@ -402,6 +407,9 @@ struct SettingsView: View {
         }
         .navigationTitle(L("Settings"))
         .themedScreenBackground(themeID)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { lifecycleRefresh &+= 1 }
+        }
         .alert(L("Reset App Data"), isPresented: $showResetOptions) {
             Button(L("Reset Everything Including Backups"), role: .destructive) { scheduleReset(.everything) }
             Button(L("Reset App Data and Keep Backups"), role: .destructive) { scheduleReset(.keepBackups) }
@@ -449,6 +457,13 @@ struct SettingsView: View {
         guard TerminusAccess.requiresManualStart else { return prefix }
         return prefix + "\n\n" +
             L("On A18/M4 devices a fresh run can restart the iPhone. Save any important work before continuing.")
+    }
+
+    /// Reads the live C state while also depending on `lifecycleRefresh`, so
+    /// SwiftUI re-evaluates the Run button after a background cleanup.
+    private var kernelSessionActive: Bool {
+        _ = lifecycleRefresh
+        return TerminusAccess.kernelSessionActive
     }
 
     private var resetStatus: String {

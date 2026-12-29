@@ -39,6 +39,11 @@ enum TerminusAccess {
         return active
     }
 
+    /// True while the Terminus kernel/ANE socket carrier or its SpringBoard
+    /// session is live in this process. File-access tokens can outlive this
+    /// state after the app background cleanup.
+    static var kernelSessionActive: Bool { SamaeTerminusKernelSessionActive() }
+
     /// True after a Terminus run failed in this process. A successful retry
     /// clears it and restores Terminus as the preferred route.
     static var isFallbackActive: Bool {
@@ -83,8 +88,15 @@ enum TerminusAccess {
         condition.lock()
         while true {
             if active {
-                condition.unlock()
-                return true
+                // Cached tokens keep file access working after a background
+                // cleanup, but they do not satisfy an explicit Run Terminus on
+                // A18/M4. Let that gesture start a fresh, confirmed backend.
+                let needsExplicitBackend = userInitiated && requiresManualStart &&
+                    !kernelSessionActive
+                if !needsExplicitBackend {
+                    condition.unlock()
+                    return true
+                }
             }
             if running {
                 condition.wait()

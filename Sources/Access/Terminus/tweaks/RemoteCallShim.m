@@ -5,6 +5,7 @@
 
 #import "RemoteCallShim.h"
 #import "remote_objc.h"
+#import "../kexploit/terminus_duo_selftest.h"
 
 @implementation RemoteCall {
     RemoteCallSession *_session;
@@ -33,10 +34,14 @@
 - (BOOL)usesDuoSession { return _usesDuoSession; }
 
 - (int)destroyRemoteCall {
-    // The Duo session belongs to the app-wide Terminus session, not this
-    // wrapper. destroy_remote_call() would clear its routing flag and leave
-    // the still-running session unreachable.
-    if (_usesDuoSession) return 0;
+    // A Duo session holds SpringBoard's main thread between calls. This wrapper
+    // exists for one SpringBoard action, so release the session when the action
+    // finishes; leaving it open freezes SpringBoard shortly after the tweak.
+    if (_usesDuoSession) {
+        TerminusDuoGeneralSessionStop();
+        _usesDuoSession = NO;
+        return 0;
+    }
     int result = _session ? [_session destroyRemoteCall] : 0;
     _session = nil;
     return result;

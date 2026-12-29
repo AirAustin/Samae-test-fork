@@ -13,8 +13,9 @@
 
 @interface RemoteCall : NSObject
 @property (nonatomic, readonly) RemoteCallSession *session;
-/// True for a wrapper around Terminus's shared Duo SpringBoard session. Such a
-/// wrapper does not own a legacy init_remote_call session or its teardown.
+/// True for a wrapper around Terminus's Duo SpringBoard session. Such a wrapper
+/// has no legacy init_remote_call session, but releasing it stops the shared
+/// Duo session so SpringBoard's main thread is handed back.
 @property (nonatomic, readonly) BOOL usesDuoSession;
 /// Wrap the already-running Duo general session. Call only after
 /// TerminusDuoGeneralSessionStart succeeded.

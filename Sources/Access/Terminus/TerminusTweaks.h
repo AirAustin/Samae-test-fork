@@ -5,8 +5,10 @@
 //
 //  Small, on-demand Terminus actions used by the Terminus-only tool sections.
 //  Actions reuse the live Terminus backend and open Cyanide's SpringBoard
-//  session on demand: the Duo general session on current targets, or the
-//  legacy RemoteCall session on the A13/39-bit route.
+//  session for that action: the Duo general session on current targets, or the
+//  legacy RemoteCall session on the A13/39-bit route. The Duo session is
+//  released as soon as the action finishes; keeping it open freezes SpringBoard
+//  because it holds SpringBoard's main thread.
 
 #import <Foundation/Foundation.h>
 #import <sys/types.h>
@@ -36,7 +38,9 @@ FOUNDATION_EXPORT BOOL SamaeTerminusSetFileOwner(
     NSString * _Nullable * _Nullable error);
 
 /// Additional Terminus SpringBoard RemoteCall actions. These reuse the live
-/// Terminus backend and its active SpringBoard session.
+/// Terminus backend and open a SpringBoard session for the action, releasing it
+/// when the action finishes. A later tweak needs a fresh app process because
+/// Terminus's Duo worker accepts one session per process.
 FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormat(
     NSString *format, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusSetHomeScreenGrid(
@@ -50,7 +54,7 @@ FOUNDATION_EXPORT NSInteger SamaeTerminusGetPerformanceHUD(
 FOUNDATION_EXPORT BOOL SamaeTerminusSetPerformanceHUD(
     NSInteger selection, NSString * _Nullable * _Nullable error);
 
-/// Cyanide SpringBoard tweaks driven through the active Terminus SpringBoard
+/// Cyanide SpringBoard tweaks driven through a per-action Terminus SpringBoard
 /// session (Duo on current targets, legacy RemoteCall on A13).
 FOUNDATION_EXPORT BOOL SamaeTerminusApplySBCustomizer(
     NSInteger dockIcons, NSInteger columns, NSInteger rows, BOOL hideLabels,
@@ -80,5 +84,14 @@ FOUNDATION_EXPORT BOOL SamaeTerminusStopNiceBarLite(
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusEnableJIT(
     NSString *bundleID, NSString * _Nullable * _Nullable error);
+
+/// True while this process has a live Terminus kernel/ANE session or a
+/// SpringBoard RemoteCall session that depends on it.
+FOUNDATION_EXPORT BOOL SamaeTerminusKernelSessionActive(void);
+
+/// Stop SpringBoard's Terminus session and release the ANE/KRW socket carrier.
+/// The socket queue must be restored before iOS suspends or terminates Samae,
+/// otherwise the kernel can panic in sbflush (uipc_socket2.c).
+FOUNDATION_EXPORT void SamaeTerminusReleaseKernelSession(void);
 
 NS_ASSUME_NONNULL_END
