@@ -2,15 +2,18 @@
 
 #import <Foundation/Foundation.h>
 #import <fcntl.h>
+#import <pthread.h>
 #import <sys/sysctl.h>
 #import <unistd.h>
 
 #import "kexploit/terminus_backend.h"
 #import "kexploit/terminus_sbx.h"
 #import "kexploit/offsets.h"
+#import "kexploit/kexploit_opa334.h"
 
 static NSArray<NSString *> *gConsumedPaths;
 static NSString *gLastStatus = @"";
+static pthread_mutex_t gBackendWarmLock = PTHREAD_MUTEX_INITIALIZER;
 
 static NSString *SysctlString(const char *name) {
     char value[128] = {0};
@@ -57,6 +60,18 @@ bool terminus_os_supported(void) {
     return terminus_backend_target_supported();
 }
 
+bool terminus_warm_kernel_backend(void) {
+    if (!terminus_backend_target_supported()) return false;
+    pthread_mutex_lock(&gBackendWarmLock);
+    offsets_init();
+    bool ok = terminus_backend_is_active()
+        ? terminus_backend_is_ready()
+        : (terminus_backend_start() == 0 && terminus_backend_is_ready());
+    if (ok) (void)kexploit_krw_ready();
+    pthread_mutex_unlock(&gBackendWarmLock);
+    return ok;
+}
+
 bool terminus_consume_cached_tokens(void) {
     NSString *error = nil;
     if (!terminus_sbx_escape(&error)) return false;
@@ -93,16 +108,9 @@ int terminus_sandbox_escape(void) {
             writeToURL:attemptsURL atomically:YES encoding:NSUTF8StringEncoding
                  error:nil];
 
-        // Cyanide's offsets.m sets the process, VM and thread layout fields
-        // used by its kutils/RemoteCall layer for this exact build.
-        offsets_init();
-
         NSString *backendError = nil;
-        if (!terminus_backend_is_active()) {
-            int status = terminus_backend_start();
-            if (status != 0 || !terminus_backend_is_active()) {
-                backendError = @"Terminus could not start. Check the kernelcache, network and device support.";
-            }
+        if (!terminus_warm_kernel_backend()) {
+            backendError = @"Terminus could not start. Check the kernelcache, network and device support.";
         }
 
         BOOL escaped = NO;

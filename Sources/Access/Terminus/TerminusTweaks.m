@@ -8,6 +8,7 @@
 //  and the Terminus kernel read/write backend.
 
 #import "TerminusTweaks.h"
+#import "terminus_bridge.h"
 
 #import "kexploit/terminus_backend.h"
 #import "kexploit/offsets.h"
@@ -60,20 +61,10 @@ static BOOL EnsureBackend(NSString **error) {
         SetError(error, @"This iOS 27 build does not have a supported Terminus target.");
         return NO;
     }
-    offsets_init();
-    if (!terminus_backend_is_active()) {
-        if (terminus_backend_start() != 0) {
-            SetError(error, @"Terminus could not start the kernel session.");
-            return NO;
-        }
-    }
-    if (!terminus_backend_is_ready()) {
+    if (!terminus_warm_kernel_backend()) {
         SetError(error, @"Terminus kernel access is not ready.");
         return NO;
     }
-    // Keep the legacy compatibility globals (used by RemoteCall) in step
-    // with Cyanide's kernel base and slide.
-    (void)kexploit_krw_ready();
     return YES;
 }
 

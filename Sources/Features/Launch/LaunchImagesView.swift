@@ -10,6 +10,7 @@ import PhotosUI
 
 struct LaunchImagesView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
+    @EnvironmentObject private var app: AppModel
     @State private var scanError: String?
     @State private var scanResult: LaunchImagesStore.ScanResult?
     @State private var query = ""
@@ -133,6 +134,10 @@ struct LaunchImagesView: View {
         let id = UUID()
         scanID = id
         defer { scanning = false }
+
+        // Launch snapshots live under SplashBoard and app data containers.
+        // Wait for the launch-time route setup, including its path grants.
+        _ = await app.ensureAccessReady()
 
         let worker = Task.detached(priority: .userInitiated) {
             try LaunchImagesStore.scanInstalled { done, count in

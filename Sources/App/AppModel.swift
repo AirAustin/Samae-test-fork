@@ -81,6 +81,11 @@ final class AppModel: ObservableObject {
     @Published var terminusStatus = ""
     @Published var isStartingTerminus = false
     private var isEstablishingAccess = false
+    private var isPreparingFallback = false
+    /// True once the selected iOS-version route has finished the same full
+    /// setup Test Access performs: connect the helper, grant the paths the
+    /// system tools use, and open the Terminus backend where applicable.
+    @Published private(set) var accessEstablished = false
 
     /// Present the WebKit-based NeoSpring respring (ported from GestaltX).
     func respring() {
@@ -105,6 +110,7 @@ final class AppModel: ObservableObject {
     /// uses the same hotd0g/carrier readiness checks as the other versions.
     var accessReady: Bool {
         if Hotd0g.isUnsandboxed { return true }
+        guard accessEstablished else { return false }
         if TerminusAccess.shouldUseTerminus {
             return terminusActive || TerminusAccess.isActive || Hotd0g.hasBroadToken
         }
@@ -140,35 +146,72 @@ final class AppModel: ObservableObject {
     @discardableResult
     func ensureAccessReady() async -> Bool {
         // Let an in-flight launch Terminus attempt finish before starting our own.
-        while isStartingTerminus { try? await Task.sleep(nanoseconds: 200_000_000) }
-        if accessReady { return true }
+        while isStartingTerminus || isPreparingFallback {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        if accessEstablished { return true }
         if isEstablishingAccess {
-            while isEstablishingAccess && !accessReady {
-                try? await Task.sleep(nanoseconds: 200_000_000)
+            while isEstablishingAccess && !accessEstablished {
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
-            return accessReady
+            return accessEstablished
         }
         isEstablishingAccess = true
         defer { isEstablishingAccess = false }
-        _ = await Task.detached(priority: .userInitiated) { AppModel.forceEstablishAccess() }.value
+        let ok = await Task.detached(priority: .userInitiated) {
+            AppModel.forceEstablishAccess()
+        }.value
         // Reflect the resulting state on the main actor.
         terminusActive = TerminusAccess.isActive
         if TerminusAccess.shouldUseTerminus { terminusStatus = TerminusAccess.statusText }
         if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
-        needsCarrier = !accessReady && !Hotd0g.isUnsandboxed
-        return accessReady
+        if ok { accessEstablished = true }
+        needsCarrier = !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
+        if TerminusAccess.isActive {
+            // Load the ANE/kernel backend in the background so the first
+            // Terminus tweak does not have to wait for it.
+            Task.detached(priority: .utility) {
+                _ = terminus_warm_kernel_backend()
+            }
+        }
+        return accessEstablished
     }
 
-    /// The access-establishment work, off the main thread. Mirrors the core of
-    /// Test Access: retry Terminus (the launch path only tries once), otherwise
-    /// open the hotd0g carrier + XPC broad token + MobileGestalt token.
+    /// The access-establishment work, off the main thread. This is the same
+    /// route Test Access uses: retry Terminus when the build supports it,
+    /// otherwise open the hotd0g carrier, connect the helper and grant every
+    /// root the system tools scan (Library, FrontBoard, app containers, shared
+    /// groups, SplashBoard and Caches). MobileGestalt is warmed separately so
+    /// file access is not held up by its App Group race.
     nonisolated static func forceEstablishAccess() -> Bool {
         if Hotd0g.isUnsandboxed { return true }
-        if TerminusAccess.shouldUseTerminus, TerminusAccess.ensureAccess(retry: true) { return true }
+        // Retry once even after a fallback latch. The launch path is allowed
+        // only one attempt; a transient kernelcache/ANE failure should not make
+        // the user press Test Access to try again.
+        if TerminusAccess.isSupported, TerminusAccess.ensureAccess(retry: true) { return true }
         _ = Hotd0g.autoDiscoverCarrier()
         _ = Hotd0g.connect()
-        _ = MCMExploit.acquireAutoToken()
-        return Hotd0g.hasBroadToken || Hotd0g.carrierHasFpid || TerminusAccess.isActive
+
+        var paths = [
+            "/private/var/mobile/Library",
+            "/private/var/mobile/Library/FrontBoard",
+            "/private/var/mobile/Library/Caches",
+            "/private/var/mobile/Library/SplashBoard/Snapshots",
+            "/private/var/mobile/Library/CallServices/Greetings/default",
+            "/private/var/mobile/Containers/Data/Application",
+            ContainerLookup.appGroupRoot,
+            ContainerLookup.bundleRoot,
+        ]
+        var granted = 0
+        for path in Set(paths) {
+            do {
+                try Hotd0g.grant(path)
+                granted += 1
+            } catch {
+                SamaeLog.shared.append("[access] prepare grant failed for \(path): \(error.localizedDescription)")
+            }
+        }
+        return granted > 0 || TerminusAccess.isActive || Hotd0g.isUnsandboxed
     }
 
     func bootstrap() async {
@@ -185,13 +228,16 @@ final class AppModel: ObservableObject {
             await prepareHotd0gAccess()
             reportSigningMismatchIfNeeded()
         }
+        // Establish the full route immediately, in the background. A carrier
+        // or Terminus token alone is not enough: the hotd0g path also needs
+        // its XPC connection and the per-path grants that System Caches, App
+        // Launch Images, App Sounds and Call Tones use.
+        Task { [weak self] in
+            _ = await self?.ensureAccessReady()
+        }
         await rescan(showSpinner: cards.isEmpty)
         await runSelfTestIfNeeded()
         await runSamaeSelfTestIfNeeded()
-        // Open full file access in the background at launch — the same
-        // establishment Test Access performs — so tools work on first entry
-        // without a manual retry, however long after launch they're opened.
-        if !accessReady { Task { [weak self] in await self?.ensureAccessReady() } }
         if ProcessInfo.processInfo.environment["FACET_RESPRING"] != nil {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             respring()
@@ -229,8 +275,7 @@ final class AppModel: ObservableObject {
     /// Starts the Splork/MobileGestalt token race after launch. MobileGestalt
     /// reads still acquire on demand; this only makes the token ready sooner.
     private func prewarmSplorkToken() {
-        Task.detached(priority: .background) {
-            try? await Task.sleep(nanoseconds: 750_000_000)
+        Task.detached(priority: .utility) {
             let acquired = MCMExploit.acquireAutoToken()
             SamaeLog.shared.append("[access] MobileGestalt: \(MCMExploit.statusDetail)")
             if acquired {
@@ -277,8 +322,11 @@ final class AppModel: ObservableObject {
             if outcome.0 {
                 self.needsCarrier = false
             } else if TerminusAccess.isFallbackActive {
+                self.accessEstablished = false
+                self.isPreparingFallback = true
                 await self.prepareHotd0gAccess()
                 self.reportSigningMismatchIfNeeded()
+                self.isPreparingFallback = false
             }
         }
     }
@@ -290,8 +338,12 @@ final class AppModel: ObservableObject {
             carrierPath = try Hotd0g.saveCarrier(url)
             needsCarrier = false
             carrierError = nil
+            accessEstablished = false
             SamaeLog.shared.append("[access] carrier folder: \(carrierPath ?? "?")")
             SamaeLog.shared.append("[access] carrier status: \(Hotd0g.carrierStatus())")
+            Task { [weak self] in
+                _ = await self?.ensureAccessReady()
+            }
         } catch {
             needsCarrier = true
             carrierError = L("The carrier folder could not be saved: ") + error.localizedDescription
@@ -474,6 +526,9 @@ final class AppModel: ObservableObject {
                 self.terminusStatus = terminusStatus
                 self.carrierPath = carrierAtEnd
                 self.needsCarrier = needsCarrier
+                self.accessEstablished = terminusMode
+                    ? (terminusOK && readablePaths > 0)
+                    : (readablePaths > 0 || Hotd0g.isUnsandboxed)
                 self.accessTestResult = AccessCheckReport(checks: checks, summary: [routeSummary, accessSummary].joined(separator: "\n"), signing: signing)
                 self.isTestingAccess = false
             }

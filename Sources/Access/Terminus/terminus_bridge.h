@@ -30,6 +30,11 @@ bool terminus_consume_cached_tokens(void);
 // non-zero store is not safe on MTE-tagged heap objects.
 int terminus_sandbox_escape(void);
 
+// Start (or reuse) the full Terminus kernel/ANE backend for tweaks. Safe to
+// call from any thread; serialized with the same helper the Terminus tools
+// use. This is a background warm-up, not required just to consume tokens.
+bool terminus_warm_kernel_backend(void);
+
 // Root paths (typically "/" and "/private/var") whose tokens were consumed by
 // the most recent successful cached/full run. Empty before a successful run.
 NSArray<NSString *> *terminus_consumed_paths(void);
