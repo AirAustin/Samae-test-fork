@@ -3,8 +3,6 @@
 #import "CacheTokenAccess.h"
 #import "Terminus/terminus_bridge.h"
 #import "Terminus/TerminusTweaks.h"
-#import "Terminus/TerminusKernel.h"
-#import "Terminus/offsets_profile.h"
 #import "CCBitmapWriter.h"
 #import "../Core/CSStore.h"
 #import "../Core/MGQuery.h"

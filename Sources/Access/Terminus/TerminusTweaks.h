@@ -49,4 +49,35 @@ FOUNDATION_EXPORT NSInteger SamaeTerminusGetPerformanceHUD(
 FOUNDATION_EXPORT BOOL SamaeTerminusSetPerformanceHUD(
     NSInteger selection, NSString * _Nullable * _Nullable error);
 
+/// Cyanide SpringBoard tweaks driven through an open Terminus RemoteCall
+/// session. Every call starts and tears down its own SpringBoard session.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplySBCustomizer(
+    NSInteger dockIcons, NSInteger columns, NSInteger rows, BOOL hideLabels,
+    BOOL arrangePages, NSInteger firstPageIcons, NSInteger otherPageIcons,
+    BOOL autoDockApp, NSString * _Nullable dockAppBundleID,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyAppSwitcherGrid(
+    BOOL enable, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyFloatingDock(
+    BOOL enable, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyLockedPreviews(
+    BOOL enable, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyStatBar(
+    BOOL celsius, BOOL showNetwork, BOOL showCPU, BOOL showLabels,
+    BOOL networkOnly, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopStatBar(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyNSBar(
+    NSInteger position, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopNSBar(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyHideHomeBar(
+    BOOL enable, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyNiceBarLiteDefault(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopNiceBarLite(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusEnableJIT(
+    NSString *bundleID, NSString * _Nullable * _Nullable error);
+
 NS_ASSUME_NONNULL_END

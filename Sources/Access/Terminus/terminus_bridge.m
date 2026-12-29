@@ -5,9 +5,9 @@
 #import <sys/sysctl.h>
 #import <unistd.h>
 
-#import "TerminusKernel.h"
-
-extern int64_t sandbox_extension_consume(const char *token);
+#import "kexploit/terminus_backend.h"
+#import "kexploit/terminus_sbx.h"
+#import "kexploit/offsets.h"
 
 static NSArray<NSString *> *gConsumedPaths;
 static NSString *gLastStatus = @"";
@@ -26,36 +26,8 @@ static NSURL *StateURL(NSString *name) {
     return [documents URLByAppendingPathComponent:name];
 }
 
-// Sandbox tokens are bearer capabilities for this boot, so keep them out of
-// the user-visible Documents directory. Status and the crash counter stay in
-// Documents so they are easy to inspect/recover.
-static NSURL *TokenURL(void) {
-    NSFileManager *fm = NSFileManager.defaultManager;
-    NSURL *base = [fm URLsForDirectory:NSApplicationSupportDirectory
-                             inDomains:NSUserDomainMask].firstObject;
-    if (base) {
-        NSURL *directory = [base URLByAppendingPathComponent:@"Terminus"
-                                                isDirectory:YES];
-        if ([fm createDirectoryAtURL:directory withIntermediateDirectories:YES
-                          attributes:nil error:nil]) {
-            return [directory URLByAppendingPathComponent:@".terminus_tokens"];
-        }
-    }
-    return StateURL(@".terminus_tokens");
-}
-
-// Tokens are keyed to the boot they were issued in.
-static NSString *BootIdentity(void) {
-    NSString *session = SysctlString("kern.bootsessionuuid");
-    if (session.length) return session;
-    struct timeval boot = {0};
-    size_t size = sizeof boot;
-    if (sysctlbyname("kern.boottime", &boot, &size, NULL, 0) != 0) return nil;
-    return [NSString stringWithFormat:@"boot-%ld", (long)boot.tv_sec];
-}
-
-// One-line outcome in Documents/terminus_status.txt, readable from Filza
-// itself when no console is attached.
+// One-line outcome in Documents/terminus_status.txt, readable from Files or
+// Filza when no console is attached.
 static void RecordStatus(NSString *status) {
     gLastStatus = [status copy] ?: @"";
     NSLog(@"[Terminus] %@", status);
@@ -74,41 +46,28 @@ static BOOL CanWriteOutsideContainer(void) {
     return YES;
 }
 
-static BOOL ConsumeTokens(NSDictionary<NSString *, NSString *> *tokens) {
-    gConsumedPaths = nil;
-    NSMutableArray<NSString *> *consumed = [NSMutableArray array];
-    for (NSString *path in tokens) {
-        int64_t handle = sandbox_extension_consume(tokens[path].UTF8String);
-        NSLog(@"[Terminus] consume %@ -> handle %lld", path, handle);
-        if (handle >= 0) [consumed addObject:path];
-    }
-    BOOL escaped = consumed.count > 0 && CanWriteOutsideContainer();
-    if (escaped) gConsumedPaths = [consumed copy];
-    return escaped;
+static void AdoptRoots(void) {
+    gConsumedPaths = @[@"/", @"/private/var"];
 }
 
 bool terminus_os_supported(void) {
-    NSString *build = SysctlString("kern.osversion");
-    return [build hasPrefix:@"24A"] || [build hasPrefix:@"24B"];
+    // Cyanide's Terminus table is exact machine/build based. Unknown targets
+    // fall back to Samae's non-Terminus routes instead of starting an ANE
+    // chain with a guessed layout.
+    return terminus_backend_target_supported();
 }
 
 bool terminus_consume_cached_tokens(void) {
-    NSDictionary *cache =
-        [NSDictionary dictionaryWithContentsOfURL:TokenURL()];
-    NSString *boot = BootIdentity();
-    NSDictionary *tokens = cache[@"tokens"];
-    if (!boot.length || ![cache[@"boot"] isEqual:boot] ||
-        ![tokens isKindOfClass:NSDictionary.class] || !tokens.count) {
-        return false;
-    }
-    BOOL escaped = ConsumeTokens(tokens);
-    if (escaped) RecordStatus(@"OK: cached sandbox tokens consumed");
-    else NSLog(@"[Terminus] cached tokens rejected");
-    return escaped;
+    NSString *error = nil;
+    if (!terminus_sbx_escape(&error)) return false;
+    if (!CanWriteOutsideContainer()) return false;
+    AdoptRoots();
+    RecordStatus(@"OK: cached Terminus sandbox tokens consumed");
+    return YES;
 }
 
 // A run that takes the device down never reaches the cleanup below, so the
-// counter survives. After two such runs the exploit stays off until the user
+// counter survives. After two such runs Terminus stays off until the user
 // deletes Documents/.terminus_attempts.
 static const NSInteger kMaximumUnfinishedAttempts = 2;
 
@@ -116,6 +75,11 @@ int terminus_sandbox_escape(void) {
     @autoreleasepool {
         gConsumedPaths = nil;
         gLastStatus = @"";
+        if (!terminus_backend_target_supported()) {
+            RecordStatus(@"disabled: this iOS 27 build has no Cyanide Terminus target");
+            return -11;
+        }
+
         NSURL *attemptsURL = StateURL(@".terminus_attempts");
         NSInteger attempts = [[NSString stringWithContentsOfURL:attemptsURL
             encoding:NSUTF8StringEncoding error:nil] integerValue];
@@ -129,36 +93,40 @@ int terminus_sandbox_escape(void) {
             writeToURL:attemptsURL atomically:YES encoding:NSUTF8StringEncoding
                  error:nil];
 
+        // Cyanide's offsets.m sets the process, VM and thread layout fields
+        // used by its kutils/RemoteCall layer for this exact build.
+        offsets_init();
+
         NSString *backendError = nil;
-        if (!SamaeTerminusKernelBegin(&backendError)) {
+        if (!terminus_backend_is_active()) {
+            int status = terminus_backend_start();
+            if (status != 0 || !terminus_backend_is_active()) {
+                backendError = @"Terminus could not start. Check the kernelcache, network and device support.";
+            }
+        }
+
+        BOOL escaped = NO;
+        if (!backendError) {
+            NSString *failure = nil;
+            escaped = terminus_sbx_escape(&failure);
+            if (!escaped) {
+                backendError = failure.length ? failure
+                    : @"Terminus did not issue the root sandbox tokens.";
+            }
+        }
+
+        [NSFileManager.defaultManager removeItemAtURL:attemptsURL error:nil];
+        if (!escaped) {
             RecordStatus([NSString stringWithFormat:@"Terminus init failed: %@",
                 backendError ?: @"unknown error"]);
-            // A clean refusal (unsupported profile, no network for the first
-            // profile fetch, unsupported geometry, ...) is not a crash.
-            [NSFileManager.defaultManager removeItemAtURL:attemptsURL error:nil];
             return -1;
         }
 
-        NSString *failure = nil;
-        NSDictionary<NSString *, NSString *> *tokens =
-            SamaeTerminusKernelIssueTokens(@[@"/", @"/private/var"], &failure);
-        SamaeTerminusKernelEnd();
-        [NSFileManager.defaultManager removeItemAtURL:attemptsURL error:nil];
-        if (!tokens.count) {
-            RecordStatus([NSString stringWithFormat:
-                @"Terminus sandbox tokens failed: %@", failure ?: @"unknown"]);
-            return -2;
-        }
-
-        NSString *boot = BootIdentity();
-        if (boot.length) {
-            [@{@"boot": boot, @"tokens": tokens}
-                writeToURL:TokenURL() atomically:YES];
-        }
-        BOOL escaped = ConsumeTokens(tokens);
-        RecordStatus(escaped ? @"OK: Terminus sandbox tokens consumed" :
+        BOOL canWrite = CanWriteOutsideContainer();
+        AdoptRoots();
+        RecordStatus(canWrite ? @"OK: Terminus sandbox tokens consumed" :
             @"Terminus tokens issued but the sandbox is still closed");
-        return escaped ? 0 : -3;
+        return canWrite ? 0 : -3;
     }
 }
 

@@ -119,11 +119,8 @@ enum TerminusAccess {
         let cached = terminus_consume_cached_tokens()
         var ok = cached
         if !ok {
-            // Terminus's kernel backend is profile-driven. Fetch and cache the
-            // Ed25519-signed profile for this exact machine/build before the
-            // bridge starts the ANE session.
-            let profileReady = TerminusProfileUpdater.shared.ensureProfileForStartup()
-            SamaeLog.shared.append("[terminus] Terminus signed profile: \(profileReady ? "ready" : "unavailable")")
+            // Cyanide's Terminus core downloads/caches the exact kernelcache
+            // and derives the target from the live kernel and ANE geometry.
             ok = terminus_sandbox_escape() == 0
         }
         let consumed = (terminus_consumed_paths() as? [String]) ?? []

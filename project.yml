@@ -56,7 +56,14 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         HEADER_SEARCH_PATHS:
           - $(SRCROOT)/Sources/Access/Terminus
-          - $(SRCROOT)/Sources/Access/Terminus/Runtime
+          - $(SRCROOT)/Sources/Access/Terminus/kexploit
+          - $(SRCROOT)/Sources/Access/Terminus/utils
+          - $(SRCROOT)/Sources/Access/Terminus/research
+          - $(SRCROOT)/Sources/Access/Terminus/TaskRop
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/sources/krw
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/sources/kaslr
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/third_party/libgrabkernel2/include
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/third_party/partial/include
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
           - -framework

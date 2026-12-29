@@ -3,23 +3,29 @@
 //  TerminusTweaks.m
 //  Samae
 //
-//  Terminus-only actions rebased onto the working Terminus kernel stack:
-//  Terminus's signed-profile F2/ANE kernel session, its TaskRop RemoteCall for
-//  SpringBoard runtime tweaks, and its current VM-map / APFS helpers for
-//  in-place file writes and ownership changes.
+//  Terminus-only actions on Cyanide's Terminus engine. SpringBoard actions
+//  run through Cyanide's RemoteCallSession; files use Cyanide's APFS helpers
+//  and the Terminus kernel read/write backend.
 
 #import "TerminusTweaks.h"
 
-#import "TerminusKernel.h"
-#import "RemoteCall/RemoteCall.h"
-#import "RemoteCall/APFS.h"
-#import "RemoteCall/KernelBridge.h"
-#import "RemoteCall/SpringBoardActions.h"
-#import "RemoteCall/RemoteUtils.h"
-#import "RemoteCall/vm.h"
-#import "krw.h"
-#import "offsets.h"
-#import "offsets_profile.h"
+#import "kexploit/terminus_backend.h"
+#import "kexploit/offsets.h"
+#import "kexploit/kutils.h"
+#import "kexploit/terminus_sbx.h"
+#import "kexploit/kexploit_opa334.h"
+#import "TaskRop/VM.h"
+#import "tweaks/RemoteCallShim.h"
+#import "tweaks/SpringBoardActions.h"
+#import "tweaks/sbcustomizer.h"
+#import "tweaks/appswitchergrid.h"
+#import "tweaks/floatingdock.h"
+#import "tweaks/locked_previews.h"
+#import "tweaks/statbar.h"
+#import "tweaks/nsbar.h"
+#import "tweaks/hide_home_bar.h"
+#import "tweaks/nicebarlite.h"
+#import "tweaks/remote_objc.h"
 
 #import <fcntl.h>
 #import <mach/mach.h>
@@ -29,13 +35,11 @@
 #import <sys/stat.h>
 #import <unistd.h>
 
-static const uint64_t kTaskMapOffset = 0x28;
-// Terminus's vm_map_entry layout: protection bits 4..6, maxprot bits 8..11.
 static const uint64_t kEntryFlagsOffset = 0x38;
-static const uint64_t kEntryProtMask = 0x70;
-static const uint64_t kEntryMaxProtMask = 0xf00;
-static const uint64_t kVMProtRead = 0x1;
-static const uint64_t kVMProtWrite = 0x2;
+static const uint32_t kEntryProtMask = 0x70;
+static const uint32_t kEntryMaxProtMask = 0xf00;
+static const uint32_t kVMProtRead = 0x1;
+static const uint32_t kVMProtWrite = 0x2;
 
 static NSRecursiveLock *TweakLock(void) {
     static NSRecursiveLock *lock;
@@ -47,33 +51,42 @@ static NSRecursiveLock *TweakLock(void) {
     return lock;
 }
 
-static BOOL gKernelSessionPoisoned = NO;
-
 static void SetError(NSString **error, NSString *message) {
     if (error) *error = message;
 }
 
+static BOOL EnsureBackend(NSString **error) {
+    if (!terminus_backend_target_supported()) {
+        SetError(error, @"This iOS 27 build does not have a supported Terminus target.");
+        return NO;
+    }
+    offsets_init();
+    if (!terminus_backend_is_active()) {
+        if (terminus_backend_start() != 0) {
+            SetError(error, @"Terminus could not start the kernel session.");
+            return NO;
+        }
+    }
+    if (!terminus_backend_is_ready()) {
+        SetError(error, @"Terminus kernel access is not ready.");
+        return NO;
+    }
+    // Keep the legacy compatibility globals (used by RemoteCall) in step
+    // with Cyanide's kernel base and slide.
+    (void)kexploit_krw_ready();
+    return YES;
+}
+
 static BOOL BeginSession(NSString **error) {
-    if (gKernelSessionPoisoned) {
-        SetError(error, @"A previous Terminus action left unsafe state. Reboot before trying again.");
-        return NO;
-    }
     [TweakLock() lock];
-    NSString *kernelError = nil;
-    if (!SamaeTerminusKernelBegin(&kernelError)) {
+    if (!EnsureBackend(error)) {
         [TweakLock() unlock];
-        SetError(error, kernelError ?: @"Terminus could not start the kernel session.");
         return NO;
     }
-    // TaskRop's utility layer reads these offsets and the kernel base/slide
-    // globals. The kernel session is already live at this point.
-    init_offsets();
-    SamaeTerminusKernelTaskRopSyncGlobals();
     return YES;
 }
 
 static void EndSession(void) {
-    SamaeTerminusKernelEnd();
     [TweakLock() unlock];
 }
 
@@ -84,19 +97,13 @@ static BOOL RunSpringBoardAction(BOOL hideLabels, NSInteger count,
     RemoteCall *proc = [[RemoteCall alloc] initWithProcess:@"SpringBoard"
                                        useMigFilterBypass:NO];
     if (!proc) {
-        NSString *detail = [RemoteCall lastInitError];
         EndSession();
-        SetError(error, detail.length ? detail
-            : @"Terminus could not open a SpringBoard RemoteCall session.");
+        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
         return NO;
     }
 
     int result = hideLabels ? hide_icon_labels(proc)
                             : set_dock_icon_count(proc, (int)count);
-
-    // Destroying the session restores SpringBoard's exception state. Terminus's
-    // own UI calls destroy without treating a nonzero return as fatal; the
-    // kernel carrier is torn down separately below.
     (void)[proc destroyRemoteCall];
     EndSession();
 
@@ -127,10 +134,8 @@ static BOOL RunSpringBoardHandler(int (^handler)(RemoteCall *proc),
     RemoteCall *proc = [[RemoteCall alloc] initWithProcess:@"SpringBoard"
                                        useMigFilterBypass:NO];
     if (!proc) {
-        NSString *detail = [RemoteCall lastInitError];
         EndSession();
-        SetError(error, detail.length ? detail
-            : @"Terminus could not open a SpringBoard RemoteCall session.");
+        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
         return NO;
     }
 
@@ -151,7 +156,6 @@ BOOL SamaeTerminusSetStatusBarTimeFormat(NSString *format, NSString **error) {
         SetError(error, @"A date format is required.");
         return NO;
     }
-    // Keep the format string alive for the synchronous remote call.
     NSString *value = [format copy];
     return RunSpringBoardHandler(^int(RemoteCall *proc) {
         status_bar_time_format(proc, value.UTF8String);
@@ -235,14 +239,20 @@ BOOL SamaeTerminusOverwriteFile(NSString *path, NSData *data,
         return NO;
     }
 
-    uint64_t selfProc = ds_get_our_proc();
-    uint64_t selfTask = ds_get_our_task();
-    if (!selfTask && selfProc) selfTask = proc_task(selfProc);
-    if (!selfTask) selfTask = task_self();
-
-    uint64_t vmMap = selfTask ? ds_kreadptr(selfTask + kTaskMapOffset) : 0;
-    uint64_t entry = (vmMap && terminus_profile_is_kptr(vmMap))
-        ? vmmapfindentry(vmMap, (uint64_t)(uintptr_t)mapped) : 0;
+    uint64_t selfProc = proc_self();
+    uint64_t selfTask = selfProc ? proc_task(selfProc) : 0;
+    uint64_t vmMap = selfTask ? task_get_vm_map(selfTask) : 0;
+    __block uint64_t entry = 0;
+    if (vmMap) {
+        vm_map_iterate_entries(vmMap, ^(uint64_t start, uint64_t end,
+                                        uint64_t candidate, BOOL *stop) {
+            if ((uint64_t)(uintptr_t)mapped >= start &&
+                (uint64_t)(uintptr_t)mapped < end) {
+                entry = candidate;
+                *stop = YES;
+            }
+        });
+    }
     if (!entry) {
         SetError(error, @"Could not resolve the file mapping's VM map entry");
         munmap(mapped, (size_t)targetSize);
@@ -251,15 +261,31 @@ BOOL SamaeTerminusOverwriteFile(NSString *path, NSData *data,
         return NO;
     }
 
-    uint64_t flags = ds_kread64(entry + kEntryFlagsOffset);
-    uint64_t desired = (flags & ~(kEntryProtMask | kEntryMaxProtMask)) |
-        (((kVMProtRead | kVMProtWrite) & 0x7ULL) << 4) |
-        (((kVMProtRead | kVMProtWrite) & 0xfULL) << 8);
+    uint32_t flags = 0;
+    if (terminus_backend_read(entry + kEntryFlagsOffset, &flags, sizeof(flags)) != 0) {
+        SetError(error, @"Could not read the file mapping's protection");
+        munmap(mapped, (size_t)targetSize);
+        close(fd);
+        EndSession();
+        return NO;
+    }
+    uint32_t desired = (flags & ~(kEntryProtMask | kEntryMaxProtMask)) |
+        (((kVMProtRead | kVMProtWrite) & 0x7) << 4) |
+        (((kVMProtRead | kVMProtWrite) & 0xf) << 8);
     if (desired != flags) {
-        ds_kwrite64(entry + kEntryFlagsOffset, desired);
-        uint64_t readback = ds_kread64(entry + kEntryFlagsOffset);
-        if (readback != desired) {
+        if (terminus_backend_write(entry + kEntryFlagsOffset, &desired,
+                                   sizeof(desired)) != 0) {
             SetError(error, @"Could not mark the file mapping writable");
+            munmap(mapped, (size_t)targetSize);
+            close(fd);
+            EndSession();
+            return NO;
+        }
+        uint32_t readback = 0;
+        if (terminus_backend_read(entry + kEntryFlagsOffset, &readback,
+                                  sizeof(readback)) != 0 ||
+            readback != desired) {
+            SetError(error, @"The file mapping protection did not stick");
             munmap(mapped, (size_t)targetSize);
             close(fd);
             EndSession();
@@ -300,12 +326,199 @@ BOOL SamaeTerminusSetFileOwner(NSString *path, uid_t uid, gid_t gid,
         return NO;
     }
     if (!BeginSession(error)) return NO;
-
-    int result = apfs_own(path.fileSystemRepresentation, uid, gid);
+    int result = terminus_apfs_chown(path.fileSystemRepresentation, uid, gid);
     EndSession();
     if (result != 0) {
         SetError(error, @"Could not update the file's ownership record");
         return NO;
     }
     return YES;
+}
+
+// MARK: - Cyanide SpringBoard tweaks
+
+static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
+    if (!BeginSession(error)) return NO;
+    RemoteCallSession *session = [[RemoteCallSession alloc]
+        initWithProcess:@"SpringBoard" useMigFilterBypass:NO];
+    if (!session) {
+        EndSession();
+        SetError(error, @"Terminus could not open a SpringBoard RemoteCall session.");
+        return NO;
+    }
+    __block BOOL ok = NO;
+    remote_call_with_session(session, ^{
+        ok = work();
+    });
+    (void)[session destroyRemoteCall];
+    EndSession();
+    if (!ok) SetError(error, @"SpringBoard did not accept the tweak.");
+    return ok;
+}
+
+BOOL SamaeTerminusApplySBCustomizer(
+    NSInteger dockIcons, NSInteger columns, NSInteger rows, BOOL hideLabels,
+    BOOL arrangePages, NSInteger firstPageIcons, NSInteger otherPageIcons,
+    BOOL autoDockApp, NSString *dockAppBundleID, NSString **error) {
+    NSString *bundleID = [dockAppBundleID copy];
+    return RunSpringBoardSession(^BOOL {
+        return sbcustomizer_apply_in_session((int)dockIcons, (int)columns,
+            (int)rows, hideLabels, arrangePages, (int)firstPageIcons,
+            (int)otherPageIcons, autoDockApp, bundleID.UTF8String);
+    }, error);
+}
+
+BOOL SamaeTerminusApplyAppSwitcherGrid(BOOL enable, NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return enable ? appswitchergrid_apply_in_session()
+                      : appswitchergrid_stop_in_session();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyFloatingDock(BOOL enable, NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return enable ? floatingdock_apply_in_session()
+                      : floatingdock_stop_in_session();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyLockedPreviews(BOOL enable, NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return enable ? lockedpreviews_apply_in_session()
+                      : lockedpreviews_stop_in_session();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyStatBar(BOOL celsius, BOOL showNetwork, BOOL showCPU,
+                               BOOL showLabels, BOOL networkOnly,
+                               NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return statbar_apply_in_session(celsius, showNetwork, showCPU,
+                                        showLabels, networkOnly);
+    }, error);
+}
+
+BOOL SamaeTerminusStopStatBar(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return statbar_stop_in_session();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyNSBar(NSInteger position, NSString **error) {
+    NSBarPosition pos = NSBarPositionTopLeft;
+    switch (position) {
+        case 1: pos = NSBarPositionBottomLeft; break;
+        case 2: pos = NSBarPositionTopRight; break;
+        case 3: pos = NSBarPositionBottomRight; break;
+        case 4: pos = NSBarPositionCenter; break;
+        default: break;
+    }
+    return RunSpringBoardSession(^BOOL {
+        return nsbar_apply_in_session(pos);
+    }, error);
+}
+
+BOOL SamaeTerminusStopNSBar(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return nsbar_stop_in_session();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyHideHomeBar(BOOL enable, NSString **error) {
+    if (!BeginSession(error)) return NO;
+    BOOL ok = enable ? hide_home_bar_apply() : hide_home_bar_restore();
+    EndSession();
+    if (!ok) {
+        SetError(error, enable ? @"The Home Bar asset page could not be changed."
+                               : @"The Home Bar restore could not be prepared.");
+        return NO;
+    }
+    return YES;
+}
+
+BOOL SamaeTerminusApplyNiceBarLiteDefault(NSString **error) {
+    NiceBarLiteConfig cfg;
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.celsius = true;
+    cfg.updateMask = UINT32_MAX;
+    for (int i = 0; i < NiceBarLiteSlotCount; i++) {
+        cfg.slots[i].customText = "";
+        cfg.slots[i].timeFormat = "HH:mm";
+        cfg.slots[i].weatherText = "Weather --";
+        cfg.slots[i].systemLanguage = "en";
+    }
+    cfg.slots[NiceBarLiteSlotTopLeft].kind = NiceBarLiteContentTimeFormat;
+    cfg.slots[NiceBarLiteSlotTopRight].kind = NiceBarLiteContentSystem;
+    cfg.slots[NiceBarLiteSlotTopRight].systemItem = NiceBarLiteSystemBatteryPercent;
+    cfg.slots[NiceBarLiteSlotBottomLeft].kind = NiceBarLiteContentSystem;
+    cfg.slots[NiceBarLiteSlotBottomLeft].systemItem = NiceBarLiteSystemFreeRAM;
+    return RunSpringBoardSession(^BOOL {
+        return nicebarlite_apply_in_session(cfg);
+    }, error);
+}
+
+BOOL SamaeTerminusStopNiceBarLite(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return nicebarlite_stop_in_session();
+    }, error);
+}
+
+static int JITPIDForBundleString(uint64_t bundleString) {
+    uint64_t predicateClass = r_class("RBSProcessPredicate");
+    uint64_t handleClass = r_class("RBSProcessHandle");
+    if (!r_is_objc_ptr(predicateClass) || !r_is_objc_ptr(handleClass)) return 0;
+    uint64_t predicate = r_msg2(predicateClass,
+        "predicateMatchingBundleIdentifier:", bundleString, 0, 0, 0);
+    if (!r_is_objc_ptr(predicate)) return 0;
+    uint64_t handle = r_msg2(handleClass, "handleForPredicate:error:",
+                             predicate, 0, 0, 0);
+    if (!r_is_objc_ptr(handle)) return 0;
+    return (int)(r_msg2(handle, "rbs_pid", 0, 0, 0, 0) & 0xffffffffULL);
+}
+
+BOOL SamaeTerminusEnableJIT(NSString *bundleID, NSString **error) {
+    if (!bundleID.length) {
+        SetError(error, @"Choose an app to enable JIT for.");
+        return NO;
+    }
+    NSString *identifier = [bundleID copy];
+    __block int status = 0;
+    BOOL ran = RunSpringBoardSession(^BOOL {
+        uint64_t bundleString = r_cfstr(identifier.UTF8String);
+        if (!bundleString) { status = ENOMEM; return NO; }
+        int pid = JITPIDForBundleString(bundleString);
+        uint64_t workspaceClass = r_class("LSApplicationWorkspace");
+        uint64_t workspace = r_is_objc_ptr(workspaceClass)
+            ? r_msg2(workspaceClass, "defaultWorkspace", 0, 0, 0, 0) : 0;
+        if (pid <= 0) {
+            if (!r_is_objc_ptr(workspace)) { status = ESRCH; return NO; }
+            r_msg2_main(workspace, "openApplicationWithBundleID:",
+                        bundleString, 0, 0, 0);
+            for (int i = 0; i < 25 && pid <= 0; i++) {
+                usleep(200000);
+                pid = JITPIDForBundleString(bundleString);
+            }
+            if (pid <= 0) { status = ESRCH; return NO; }
+        }
+        if (pid == getpid()) { status = EPERM; return NO; }
+        int rc = (int)r_dlsym_call(R_TIMEOUT, "ptrace", 14 /* PT_ATTACHEXC */,
+                                   (uint64_t)pid, 0, 0, 0, 0, 0, 0);
+        if (rc == -1 || !r_last_call_ok()) { status = EPERM; return NO; }
+        usleep(100000);
+        rc = (int)r_dlsym_call(R_TIMEOUT, "ptrace", 11 /* PT_DETACH */,
+                               (uint64_t)pid, 0, 0, 0, 0, 0, 0);
+        if (rc == -1 || !r_last_call_ok()) { status = EIO; return NO; }
+        if (r_is_objc_ptr(workspace)) {
+            r_msg2_main(workspace, "openApplicationWithBundleID:",
+                        bundleString, 0, 0, 0);
+        }
+        return YES;
+    }, error);
+    if (!ran) {
+        if (status != 0 && error) {
+            SetError(error, [NSString stringWithFormat:
+                @"JIT could not be enabled (error %d). The app must be signed with get-task-allow.", status]);
+        }
+    }
+    return ran;
 }

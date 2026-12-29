@@ -119,6 +119,9 @@ struct ToolsView: View {
                     ToolDef(icon: "wrench.and.screwdriver.fill", tint: .indigo,
                             title: L("Terminus Remote Tweaks"), detail: L("Clock format, grid, rotation and HUD"),
                             destination: AnyView(TerminusRemoteTweaksTool())),
+                    ToolDef(icon: "square.stack.3d.up.fill", tint: .teal,
+                            title: L("Terminus Extras"), detail: L("SBCustomizer, StatBar, NSBar and more"),
+                            destination: AnyView(TerminusExtrasTool())),
                 ]),
                 ToolGroup(title: "App Tweaks", tools: [
                     ToolDef(icon: "app.badge.checkmark", tint: .green,

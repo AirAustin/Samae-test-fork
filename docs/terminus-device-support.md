@@ -1,50 +1,47 @@
 # Terminus device support
 
-Terminus has one kernel backend, in `Sources/Access/Terminus`. It uses a
-profile-driven F2/ANE kernel read/write stack and no longer includes the old
-KPF/libgrabkernel engine or a duplicate SpringBoard demo.
+Terminus now runs the upstream Terminus ANE core as integrated by Cyanide. It
+is one engine under `Sources/Access/Terminus`: `Engine/` contains the upstream
+core and sealed templates, `TaskRop/` contains RemoteCall, and `kexploit/`
+contains Cyanide's Terminus adapter, target table and sandbox helpers.
 
-## Signed offset profiles
+## Target selection
 
-- Terminus downloads an Ed25519-signed profile for the exact `hw.machine` and
-  build (`<machine>-<build>.signed.v4.json`) from the upstream profile service.
-- The profile is verified with the embedded public key and cached under
-  `Library/Caches/offsets_profiles`. Unsigned, invalid, or mismatched profiles
-  are rejected and never overwrite a valid cache.
-- There is no bundled or hardcoded offset table. A machine/build pair works
-  when the upstream service publishes a signed profile for it, so support
-  tracks the published profiles rather than a fixed list in Samae.
-- The first run for a new machine/build needs network access to fetch the
-  profile. Later runs use the verified cache.
+- Cyanide's exact machine/build table in `kexploit/terminus_backend.m` is the
+  gate. An iPhone is admitted only when both its kernel offsets and its
+  RemoteCall/ANE geometry were ported for that exact build.
+- The first run downloads and caches the exact kernelcache with libgrabkernel2.
+  It derives the target layout and KASLR slide from the kernelcache and the
+  live kernel/ANE geometry. There is no bundled or hardcoded offset profile.
+- iOS 27.0 through 27.2.1 are supported. iOS 27.3 fixed the ANE parser bug and
+  the KASLR disclosure; those builds fall back to hotd0g/Splork.
+- A13 targets (iPhone 11 family and iPhone SE 2) use the 39-bit Legacy
+  RemoteCall path. Newer targets use the 42-bit Duo session path.
+- Unknown devices or builds fail before the ANE chain starts.
 
-## What is included
+## Bundled pieces
 
-- The F2 ANE kernel read/write stack, its Terminus runtime, and the
-  signed-profile loader.
-- All 30 `.hwx` templates in `Sources/Access/Terminus/Templates`.
-- A task-ROP RemoteCall layer, the SpringBoard runtime actions used by the
-  Terminus-only tools, and the APFS ownership and VM-map file-write helpers.
-- The upstream-derived kernel files are AGPL-3.0-only and are marked with
-  SPDX headers. See the credits in the repository README.
-
-## Kernel safety behavior
-
-- The real Terminus ANE-direct/bulk runtime is only selected for verified
-  non-hybrid profiles. Unsafe profiles, 27.3 fixed-kext hybrid geometries,
-  wide-VA, and MTE targets fall back to the legacy F2 ANE path.
-- `h12` hardware selects the `h12` family with an `h17` fallback; MLIR clone
-  decoding and ANE model lookups have null guards.
-- Kernel self-tests on wide-VA/MTE targets perform read-only checks and skip
-  destructive scratch writes.
+- The Terminus core in `Engine/`: ANE read/write, socket carrier, KASLR
+  resolver, exact kernelcache loader, target profiles and the 12 sealed `.hwx`
+  templates.
+- Cyanide's Terminus adapter: kernel base/slide, read/write, kmax/exact writes,
+  helper-process interface (disabled in Samae), 39-bit A13 session and the
+  sandbox-extension/APFS ownership helpers.
+- RemoteCall: the 42-bit session, A13 legacy session, PAC and exception setup,
+  and Cyanide's remote Objective-C helpers.
+- The Terminus kernel core is GPL-3.0. The adapted Cyanide and lara-f2 tweak
+  sources are AGPL-3.0-only; see the credits and license notes in the README.
 
 ## Samae integration
 
-- `TerminusAccess` fetches and verifies the profile before starting the kernel
-  session, then issues the same `/` and `/private/var` sandbox tokens Samae
-  already used. Token caching and the per-boot attempt guard are unchanged.
+- `TerminusAccess` starts the Cyanide Terminus backend, then uses
+  `terminus_sbx_escape()` to issue and consume read-write sandbox tokens for
+  `/` and `/private/var`. Tokens are cached per boot by that helper.
 - The Terminus-only tool groups are shown only while Terminus access is actually
   active. They disappear after a Terminus failure or hotd0g/Splork fallback.
-- SpringBoard runtime actions open a short Terminus kernel + RemoteCall session
-  per action. Font Overwrite uses the current vm_map_entry layout; 3 App
-  Bypass uses the APFS fsnode ownership helper.
+- SpringBoard actions open a short RemoteCall session per action. The Terminus
+  Extras page adds Cyanide's SBCustomizer, App Switcher Grid, iPad Dock, Locked
+  App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and JIT Enabler.
+- 3 App Bypass uses Cyanide's APFS ownership helper. Font Overwrite uses the
+  Terminus kernel write path and keeps a backup of the original font.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
