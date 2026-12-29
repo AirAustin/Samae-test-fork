@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "3.1",
+          "date": "2026-12-29",
+          "localizedDescription": "• Block updates with an Apple TV profile — the OTA tool can point MobileAsset at a tvOS seed catalog so iOS finds no update, and all the related keys (MobileAsset audience and server URLs, seed group and program, Feedback Assistant) are now in the Software Updates section\n• New Control Center tool — arrange controls, use presets, and adjust module options, with a live layout preview and the legacy module list\n• Home Screen layout & sorting — sort and preview your Home Screen, now with real app icons and WebClips shown by name and icon instead of folder IDs\n• System Caches — free up space from system cache folders, with re-downloadable/re-indexable folders flagged before you clean\n• WebClips fixes — resolved by title and icon; Icon Themes renews the WebClips grant and retries a denied create; storage-class paths requested from the Terminus helper\n• Everything applies live — every Apply and Restore now refreshes cfprefsd and notifies the owning daemon, so changes take effect without a reboot; UIKit apply refreshes cfprefsd and adds a Refresh SpringBoard button\n• Full localization — every screen and message is now translated across all 14 languages\n• Terminus access engine reworked and expanded with new device support; the in-app update checker was removed\n• Launch Images, the Cloud gallery, and the Morph/Video editors and Vault received fixes and polish",
+          "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/3.1/Samae_3.1.ipa",
+          "size": 17634007,
+          "minOSVersion": "26.0",
+          "maxOSVersion": "27.9"
+        },
+        {
           "version": "3.0.4",
           "date": "2026-12-28",
           "localizedDescription": "• Italian added — Samae is now fully localized in Italian across the app and the widget (14 languages)\n• Every language back in sync: the status-bar hide toggles and dialer-import strings are now translated in all of them\n• Status bar: new hide toggles for the Wi-Fi, Cellular, Battery, Clock and Personal Hotspot icons\n• Dialer themes now take separate Light and Dark key artwork, detected automatically on import\n• Dialer/Passcode import accepts a .passthm, a ZIP, or a folder of key images\n• Added Software Update settings keys (Coming Soon tip, update UI state, advanced & testing) and a Screen longevity dim interval control under Power\n• UIKit options reorganized into a global section and a per-app section, with 12 new keys\n• New SpringBoard keys: large Home Screen icons, idle-sleep & auto-dim, ringer state, display darkening, App Library in the dock, and more\n• iOS 27.3: 18 Liquid Glass tuning keys, Control Center icon alignment/offset/weight, and lock-screen widget data (experimental)",
@@ -90,6 +99,16 @@
     }
   ],
   "news": [
+    {
+      "appID": "com.hitori.samae",
+      "title": "Samae 3.1 is out ✨",
+      "identifier": "samae-3.1",
+      "caption": "Samae 3.1 — block OS updates with an Apple TV profile, a new Control Center tool, Home Screen layout sorting with real icons, a System Caches cleaner, and WebClips fixes. Every Apply now takes effect live (cfprefsd refresh), UIKit gets a Refresh SpringBoard button, the whole app is localized in all 14 languages, and the Terminus engine was reworked.",
+      "date": "2026-12-29",
+      "tintColor": "C9A227",
+      "notify": true,
+      "url": "https://github.com/Mikasa-san/Samae/releases/tag/3.1"
+    },
     {
       "appID": "com.hitori.samae",
       "title": "Samae 3.0.4 is out ✨",

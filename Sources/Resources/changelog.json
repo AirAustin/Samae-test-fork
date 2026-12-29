@@ -1,6 +1,53 @@
 {
   "versions": [
     {
+      "version": "3.1",
+      "date": "2026-12-29",
+      "notes": "# Samae 3.1\n\nBlock OS updates with an Apple TV profile, a new Control Center tool, Home Screen layout sorting with real icons, a System Caches cleaner, and WebClips fixes — plus a reliability pass so every change applies live, full localization across all 14 languages, and a reworked Terminus engine.\n\n## Software Updates\n- **Block updates with an Apple TV profile** — the OTA tool can point MobileAsset at a tvOS seed catalog (with the matching seed and audience keys) so iOS finds no applicable update.\n- Every key in the profile — MobileAsset audience, the four asset server URLs, seed group, seed program and the Feedback Assistant flag — is now individually editable in the Software Updates section.\n\n## Control Center\n- New **Control Center** tool: arrange controls, try presets, and adjust module options, with a live layout preview and the legacy module list.\n\n## Home Screen\n- New **Layout & Sorting**: sort and preview your Home Screen pages. The preview now shows **real app icons**, and **WebClips appear by name with their icon** instead of a hex folder ID.\n\n## Maintenance\n- New **System Caches** cleaner frees space from system cache folders, with re-downloadable or re-indexable folders flagged before you clean.\n\n## WebClips\n- WebClips are resolved by their title and icon. **Icon Themes** renews the WebClips grant and retries a denied create, and storage-class paths are requested from the Terminus helper service.\n\n## Reliability\n- **Everything applies live.** Every Apply and Restore now flushes cfprefsd and posts the domain's reload notifications, so changes take effect without a reboot.\n- **UIKit** apply now refreshes cfprefsd too and offers a **Refresh SpringBoard** button.\n\n## Languages\n- **Full localization** — every screen and message across the app is now translated in all **14 languages**.\n\n## Under the hood\n- The **Terminus** access engine was reorganized and expanded with new device support.\n- Removed the in-app update checker.\n- Launch Images, the Cloud gallery, and the Morph/Video editors and Vault received fixes and polish.",
+      "items": [
+        {
+          "icon": "tv",
+          "title": "Block updates with an Apple TV profile",
+          "detail": "The OTA tool points MobileAsset at a tvOS seed so iOS finds no update — and all the keys live in Software Updates."
+        },
+        {
+          "icon": "slider.horizontal.3",
+          "title": "Control Center tool",
+          "detail": "Arrange controls, use presets, and adjust module options with a live layout preview."
+        },
+        {
+          "icon": "square.grid.3x3",
+          "title": "Home Screen layout & sorting",
+          "detail": "Sort and preview your Home Screen — now with real app icons and WebClips shown by name."
+        },
+        {
+          "icon": "trash",
+          "title": "System Caches cleaner",
+          "detail": "Free space from system cache folders, with sensitive folders flagged before you clean."
+        },
+        {
+          "icon": "arrow.clockwise",
+          "title": "Everything applies live",
+          "detail": "Apply and Restore refresh cfprefsd so changes take effect without a reboot; UIKit adds a Refresh SpringBoard button."
+        },
+        {
+          "icon": "safari",
+          "title": "WebClips fixes",
+          "detail": "Resolved by title and icon; Icon Themes renews the grant and retries denied creates."
+        },
+        {
+          "icon": "globe",
+          "title": "Full localization",
+          "detail": "Every screen and message is now translated across all 14 languages."
+        },
+        {
+          "icon": "wrench.and.screwdriver",
+          "title": "Terminus & cleanup",
+          "detail": "Reworked Terminus engine with new device support; the in-app update checker was removed."
+        }
+      ]
+    },
+    {
       "version": "3.0.4",
       "date": "2026-12-28",
       "notes": "# Samae 3.0.4\n\nItalian localization, every language brought fully in sync, new UIKit, SpringBoard and iOS 27.3 Liquid Glass / Control Center keys, and extra status-bar and dialer controls.\n\n## Languages\n- **Italian** is now a fully supported language across the app and the widget — Samae ships in 14 languages.\n- Every language is back in sync: the status-bar hide toggles and the dialer-import strings are now translated in all of them.\n\n## Status Bar\n- New hide toggles for the **Wi-Fi**, **Cellular**, **Battery**, **Clock** and **Personal Hotspot** icons, alongside the existing Bluetooth toggle.\n\n## Dialer & Passcode Themes\n- Dialer themes now take separate **Light and Dark** key artwork, detected automatically on import.\n- Importing accepts a **.passthm, a ZIP, or a folder** of key images, and the same import fix was applied to Passcode themes.\n\n## Tweaks\n- Added **Software Update** settings keys (Coming Soon tip, update UI state, advanced & testing) and a **Screen longevity dim interval** control under Power.\n\n## UIKit\n- UIKit options are now split into **All apps (global)** for `com.apple.UIKit` keys and a per-**app** section with its own picker, so global switches and app-specific ones no longer mix.\n- Added 12 new UIKit keys across both scopes.\n\n## SpringBoard\n- New **Home Screen** keys: large icons, disable Live Icons, wallpaper dimming, pinned sidebar, and App Library in the dock.\n- New **Power** keys: disable idle sleep, allow screen-longevity auto-dim, and a low-battery level slider.\n- **Status bar** can show the ringer state, and **Display** gets a main-display darkening slider.\n\n## Liquid Glass & Control Center (iOS 27.3)\n- **18 new Liquid Glass tuning keys** — display-angle reflections, outer refraction, tint mask, enhanced speculars, diffusion, hierarchical style, clearer and larger refraction, luma tracking, perceptual backdrop, low-memory path, sidebar accent opacity, and camera & keyboard glass styles.\n- **Control Center:** icon baseline and text-line alignment, vertical offset, and font weight, plus a subdued widget-rendering toggle.\n- **Lock Screen:** show Control Center and widget complication data even while the device is passcode-locked.\n- These are experimental iOS 27.3 DesignLibrary keys; some may have no visible effect depending on your build.",
