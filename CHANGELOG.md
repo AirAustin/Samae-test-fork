@@ -1,5 +1,69 @@
 # Samae changelog
 
+## 3.2 (2026-12-29)
+
+A Terminus reliability release: Cyanide's Test 2 engine, SpringBoard tweaks that hand SpringBoard back as soon as they finish, and kernel-access cleanup before the app leaves the foreground.
+
+## Terminus engine
+
+- Synced with Cyanide **test/beta-6-test2** (commit `599427b`, including **test/beta-6-test1** at `8fc7264`): full exploit entry point, persistence, device prober, live PID-hash process lookup, RemoteCall and A13 session code, all 108 exact target rows and 13 sealed HWX templates.
+- **iPhone 16 / 16 Plus / 16e** KASLR memory holds are capped at 2560 MB, memory is released faster under pressure, and iPhone 16 on iOS 27.2.1 uses the corrected two-map zero carrier.
+- **iPhone 15 Pro on iOS 27.2.1** offsets and **iPad Air 5 / M1** Terminus and RemoteCall support, including the iPadOS 27.0 `24A437` profile.
+- iOS 27.0–27.2 **beta iPhones** get kernel access and file tools only; SpringBoard tweaks remain unavailable and say why.
+- **Run Terminus** on A18, A18 Pro and M4 always starts a fresh backend, even when cached sandbox tokens already exist. Automatic starts still never open a fresh chain on those chips.
+- **Arrange Pages** removes trailing empty Home Screen pages.
+
+## SpringBoard freeze fix
+
+- **5 App Dock**, Hide Labels and the other one-shot SpringBoard actions now release the Duo SpringBoard session as soon as the action finishes. The open session had left SpringBoard's main thread held, freezing the device a second or two after the tweak applied.
+- Terminus's Duo worker allows one session per process, so **reopen Samae before running another SpringBoard tweak**. Applied tweaks persist after the session closes.
+
+## Socket-carrier cleanup
+
+- Samae stops the active Duo or A13 SpringBoard session and releases the Terminus ANE/KRW socket carrier **synchronously on termination**, and about **10 seconds after entering the background**. This mirrors Cyanide's `2a79990` fix for the `sbflush` (`uipc_socket2.c`) kernel panic when the app exits with the socket carrier open.
+- Cached file-access tokens keep working after the kernel session is released, and **Run Terminus** starts a fresh backend when needed.
+
+## Device safety and diagnostics
+
+- **iPhone Duo (`iPhone19,4`)**: MobileGestalt's **Enable iPadOS UI** is disabled because enabling it can boot-loop this model. The switch cannot be re-enabled, and Apply removes an existing iPadOS UI override.
+- Session logs name the real model, for example **iPhone 16 (iPhone17,3)**, instead of just “iPhone”.
+
+## Build
+
+- Version **3.2 (14)**, arm64e.
+
+## 3.1 (2026-12-29)
+
+Block OS updates with an Apple TV profile, a new Control Center tool, Home Screen layout sorting with real icons, a System Caches cleaner, and WebClips fixes — plus a reliability pass so every change applies live, full localization across all 14 languages, and a reworked Terminus engine.
+
+## Software Updates
+- **Block updates with an Apple TV profile** — the OTA tool can point MobileAsset at a tvOS seed catalog (with the matching seed and audience keys) so iOS finds no applicable update.
+- Every key in the profile — MobileAsset audience, the four asset server URLs, seed group, seed program and the Feedback Assistant flag — is now individually editable in the Software Updates section.
+
+## Control Center
+- New **Control Center** tool: arrange controls, try presets, and adjust module options, with a live layout preview and the legacy module list.
+
+## Home Screen
+- New **Layout & Sorting**: sort and preview your Home Screen pages. The preview now shows **real app icons**, and **WebClips appear by name with their icon** instead of a hex folder ID.
+
+## Maintenance
+- New **System Caches** cleaner frees space from system cache folders, with re-downloadable or re-indexable folders flagged before you clean.
+
+## WebClips
+- WebClips are resolved by their title and icon. **Icon Themes** renews the WebClips grant and retries a denied create, and storage-class paths are requested from the Terminus helper service.
+
+## Reliability
+- **Everything applies live.** Every Apply and Restore now flushes cfprefsd and posts the domain's reload notifications, so changes take effect without a reboot.
+- **UIKit** apply now refreshes cfprefsd too and offers a **Refresh SpringBoard** button.
+
+## Languages
+- **Full localization** — every screen and message across the app is now translated in all **14 languages**.
+
+## Under the hood
+- The **Terminus** access engine was reorganized and expanded with new device support.
+- Removed the in-app update checker.
+- Launch Images, the Cloud gallery, and the Morph/Video editors and Vault received fixes and polish.
+
 ## 3.0.4 (2026-12-28)
 
 ### Languages

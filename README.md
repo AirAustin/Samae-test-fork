@@ -189,10 +189,10 @@ GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It use
 
 1. Open **Actions → Build IPA → Run workflow**.
 2. Pick the branch, tag, or commit to build.
-3. Enter a **Version** such as `3.1.0` (blank uses `project.yml`).
+3. Enter a **Version** such as `3.2.0` (blank uses `project.yml`).
 4. Check **Create or update GitHub Release** to create the `<version>` tag and release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`. Leave it unchecked to build only the workflow artifact **Samae-<version>**.
 
-Pushing a version tag such as `3.1.0` or `v3.1.0` does the same automatically and takes the app version from the tag. Manual release runs use the version number as the tag, matching existing releases such as `2.7.1`; `v`-prefixed tags are supported too.
+Pushing a version tag such as `3.2.0` or `v3.2.0` does the same automatically and takes the app version from the tag. Manual release runs use the version number as the tag, matching existing releases such as `2.7.1`; `v`-prefixed tags are supported too.
 
 Builds are available from the repository’s [Actions tab](https://github.com/Mikasa-san/Samae/actions/workflows/build.yml), and published IPAs from [Releases](https://github.com/Mikasa-san/Samae/releases).
 
