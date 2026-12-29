@@ -11,8 +11,13 @@ contains Cyanide's Terminus adapter, target table and sandbox helpers.
   gate. An iPhone is admitted only when both its kernel offsets and its
   RemoteCall/ANE geometry were ported for that exact build.
 - The first run downloads and caches the exact kernelcache with libgrabkernel2.
-  It derives the target layout and KASLR slide from the kernelcache and the
-  live kernel/ANE geometry. There is no bundled or hardcoded offset profile.
+  Terminus derives its carrier plan and KASLR slide from that kernelcache and
+  the live kernel/ANE geometry; Cyanide still gates its fixed offset and
+  RemoteCall rows by the exact machine/build.
+- `iPhone17,3` (iPhone 16) on 27.0.1 / `24A446` is in Cyanide's manifest and
+  shares the `iPhone17,1`/`iPhone17,2` kernelcache and RemoteCall layout.
+  Cyanide's validation notes mark the profile as field-matched but not yet
+  run on an iPhone 16 specifically.
 - iOS 27.0 through 27.2.1 are supported. iOS 27.3 fixed the ANE parser bug and
   the KASLR disclosure; those builds fall back to hotd0g/Splork.
 - A13 targets (iPhone 11 family and iPhone SE 2) use the 39-bit Legacy
@@ -45,3 +50,6 @@ contains Cyanide's Terminus adapter, target table and sandbox helpers.
 - 3 App Bypass uses Cyanide's APFS ownership helper. Font Overwrite uses the
   Terminus kernel write path and keeps a backup of the original font.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
+- If two Terminus starts in one app build are interrupted, automatic starts
+  pause instead of repeating a possible kernel crash. **Test Access** clears
+  that guard and retries; a new app build also starts with a clean slate.

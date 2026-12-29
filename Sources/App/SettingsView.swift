@@ -12,6 +12,8 @@ import PhotosUI
 private struct AccessCheckView: View {
     let report: AccessCheckReport
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var log = SamaeLog.shared
+    @State private var export: TemporaryExport?
 
     var body: some View {
         NavigationStack {
@@ -53,17 +55,57 @@ private struct AccessCheckView: View {
                 } header: {
                     Text(L("Signing"))
                 } footer: {
-                    Text(L("Details are available in Session Log."))
+                    Text(L("Details are also available in Session Log. Use Share Logs to send this report with the session log."))
                 }
             }
             .navigationTitle(L("Access Check"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { shareLogs() } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(L("Share Logs"))
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("Done")) { dismiss() }
                 }
             }
+            .sheet(item: $export) { ShareSheet(export: $0) }
         }
+    }
+
+    private func shareLogs() {
+        var text = "Samae Test Access Report\n"
+        text += "Generated: \(ISO8601DateFormatter().string(from: Date()))\n"
+        text += "App: \(Brand.version) (\(Brand.build))\n"
+        text += "Device: \(SamaeDevice.effectiveModelIdentifier), iOS \(SamaeDevice.osVersionString) (\(SamaeDevice.buildNumber))\n\n"
+        text += "=== Summary ===\n\(report.summary)\n\n"
+        text += "=== Signing ===\n\(report.signing)\n\n"
+        text += "=== Access Checks ===\n"
+        for check in report.checks {
+            text += "\(check.status.emoji) \(check.title): \(check.status.label)\n"
+            if !check.detail.isEmpty {
+                text += "    \(check.detail)\n"
+            }
+        }
+
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        for (label, filename) in [("Saved Terminus status", "terminus_status.txt"),
+                                  ("Unfinished-attempt state", ".terminus_attempts")] {
+            guard let documents,
+                  let data = try? String(contentsOf: documents.appendingPathComponent(filename),
+                                         encoding: .utf8),
+                  !data.isEmpty else { continue }
+            text += "\n=== \(label) ===\n\(data)"
+            if !data.hasSuffix("\n") { text += "\n" }
+        }
+
+        text += "\n=== Session Log ===\n"
+        text += log.lines.isEmpty ? "(empty)\n" : log.text
+
+        let filename = "Samae-TestAccess-\(Int(Date.now.timeIntervalSince1970)).log"
+        export = try? TemporaryExport(data: Data(text.utf8), name: filename)
     }
 
     private func statusColor(_ status: AccessCheckReport.Status) -> Color {

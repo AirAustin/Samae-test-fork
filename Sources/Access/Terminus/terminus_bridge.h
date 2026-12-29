@@ -30,6 +30,9 @@ bool terminus_consume_cached_tokens(void);
 // non-zero store is not safe on MTE-tagged heap objects.
 int terminus_sandbox_escape(void);
 
+// Clear the unfinished-run safeguard so an explicit retry can start Terminus.
+void terminus_reset_unfinished_attempts(void);
+
 // Start (or reuse) the full Terminus kernel/ANE backend for tweaks. Safe to
 // call from any thread; serialized with the same helper the Terminus tools
 // use. This is a background warm-up, not required just to consume tokens.

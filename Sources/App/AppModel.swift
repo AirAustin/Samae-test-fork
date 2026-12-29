@@ -302,6 +302,7 @@ final class AppModel: ObservableObject {
     func startTerminus(retry: Bool = false) {
         guard TerminusAccess.isSupported else { return }
         if isStartingTerminus { return }
+        if retry { TerminusAccess.resetUnfinishedAttempts() }
         if TerminusAccess.isActive && !retry {
             terminusActive = true
             terminusStatus = TerminusAccess.statusText
@@ -362,6 +363,7 @@ final class AppModel: ObservableObject {
             var terminusOK = false
             var terminusStatus = ""
             if terminusBuild {
+                TerminusAccess.resetUnfinishedAttempts()
                 terminusOK = TerminusAccess.ensureAccess(retry: true)
                 terminusStatus = TerminusAccess.statusText
             }

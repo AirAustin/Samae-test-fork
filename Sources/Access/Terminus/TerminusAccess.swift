@@ -58,6 +58,11 @@ enum TerminusAccess {
         return roots
     }
 
+    /// Clear the unfinished-run guard after an explicit user retry.
+    static func resetUnfinishedAttempts() {
+        terminus_reset_unfinished_attempts()
+    }
+
     /// Run cached-token consumption, then Terminus itself if needed. The full
     /// exploit can take seconds and may download the exact kernelcache, so call
     /// this off the main actor. Serialized: concurrent callers wait for one run.

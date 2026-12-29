@@ -29,6 +29,55 @@ static NSURL *StateURL(NSString *name) {
     return [documents URLByAppendingPathComponent:name];
 }
 
+static NSString *AttemptBuildTag(void) {
+    NSBundle *bundle = [NSBundle mainBundle];
+    NSString *version = [bundle objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"?";
+    NSString *build = [bundle objectForInfoDictionaryKey:@"CFBundleVersion"] ?: @"?";
+    return [NSString stringWithFormat:@"%@(%@)", version, build];
+}
+
+// The unfinished-run guard is scoped to this app build. A real Terminus crash
+// should not auto-repeat after a reboot; an app update starts with a clean
+// slate, and an explicit Test Access retry clears it as well. Older builds
+// wrote a bare integer here, so that stale format is retired once.
+static NSInteger CurrentUnfinishedAttempts(NSURL *url) {
+    NSData *data = [NSData dataWithContentsOfURL:url];
+    if (data.length == 0) return 0;
+    id plist = [NSPropertyListSerialization propertyListWithData:data
+        options:0 format:NULL error:NULL];
+    if ([plist isKindOfClass:NSDictionary.class]) {
+        NSDictionary *state = plist;
+        NSString *build = state[@"build"];
+        if ([build isKindOfClass:NSString.class] &&
+            [build isEqualToString:AttemptBuildTag()]) {
+            return [state[@"attempts"] integerValue];
+        }
+        NSLog(@"[Terminus] retiring unfinished-attempt state from another app build");
+    } else {
+        NSLog(@"[Terminus] retiring legacy unfinished-attempt counter");
+    }
+    [NSFileManager.defaultManager removeItemAtURL:url error:nil];
+    return 0;
+}
+
+static void WriteUnfinishedAttempts(NSURL *url, NSInteger attempts) {
+    NSDictionary *state = @{
+        @"attempts": @(attempts),
+        @"build": AttemptBuildTag(),
+    };
+    NSData *data = [NSPropertyListSerialization dataWithPropertyList:state
+        format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
+    [data writeToURL:url atomically:YES];
+}
+
+void terminus_reset_unfinished_attempts(void) {
+    NSURL *url = StateURL(@".terminus_attempts");
+    if ([[NSFileManager defaultManager] fileExistsAtPath:url.path]) {
+        [NSFileManager.defaultManager removeItemAtURL:url error:nil];
+        NSLog(@"[Terminus] cleared unfinished-attempt state for an explicit retry");
+    }
+}
+
 // One-line outcome in Documents/terminus_status.txt, readable from Files or
 // Filza when no console is attached.
 static void RecordStatus(NSString *status) {
@@ -81,9 +130,9 @@ bool terminus_consume_cached_tokens(void) {
     return YES;
 }
 
-// A run that takes the device down never reaches the cleanup below, so the
-// counter survives. After two such runs Terminus stays off until the user
-// deletes Documents/.terminus_attempts.
+// A run that takes the app or device down never reaches the cleanup below, so
+// the counter survives. After two such runs in the same app build Terminus
+// waits for an explicit retry (Test Access) or the next app update.
 static const NSInteger kMaximumUnfinishedAttempts = 2;
 
 int terminus_sandbox_escape(void) {
@@ -96,21 +145,22 @@ int terminus_sandbox_escape(void) {
         }
 
         NSURL *attemptsURL = StateURL(@".terminus_attempts");
-        NSInteger attempts = [[NSString stringWithContentsOfURL:attemptsURL
-            encoding:NSUTF8StringEncoding error:nil] integerValue];
+        NSInteger attempts = CurrentUnfinishedAttempts(attemptsURL);
         if (attempts >= kMaximumUnfinishedAttempts) {
             RecordStatus([NSString stringWithFormat:
-                @"disabled: %ld earlier runs did not finish. Delete "
-                @"Documents/.terminus_attempts to try again.", (long)attempts]);
+                @"disabled: %ld earlier runs did not finish with this app build. "
+                @"Tap Test Access to retry.", (long)attempts]);
             return -10;
         }
-        [[NSString stringWithFormat:@"%ld\n", (long)attempts + 1]
-            writeToURL:attemptsURL atomically:YES encoding:NSUTF8StringEncoding
-                 error:nil];
+        WriteUnfinishedAttempts(attemptsURL, attempts + 1);
 
         NSString *backendError = nil;
         if (!terminus_warm_kernel_backend()) {
             backendError = @"Terminus could not start. Check the kernelcache, network and device support.";
+        } else {
+            // Kernel bring-up is the risky part. Once the backend is ready, an
+            // app termination while issuing tokens is not a failed run.
+            [NSFileManager.defaultManager removeItemAtURL:attemptsURL error:nil];
         }
 
         BOOL escaped = NO;
