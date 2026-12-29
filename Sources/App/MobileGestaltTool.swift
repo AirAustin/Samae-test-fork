@@ -64,6 +64,11 @@ final class MGModel: ObservableObject {
     func binding(for key: String) -> Binding<Bool> {
         Binding(get: { self.enabled[key] ?? false },
                 set: { value in
+                    // iPhone Duo can boot-loop with the iPadOS UI capabilities.
+                    // Keep the switch off and never let it re-enable them.
+                    if key == MobileGestalt.ipad && DeviceIdentity.isIPhoneDuo {
+                        return
+                    }
                     self.enabled[key] = value
                     self.touchedKeys.insert(key)
                     if key == MobileGestalt.stageMgr {
@@ -133,8 +138,14 @@ final class MGModel: ObservableObject {
                 en[t.key] = MobileGestalt.overrideEnabled(t, extra: extra)
             }
         }
+        let loadedValues = en
+        if DeviceIdentity.isIPhoneDuo {
+            en[MobileGestalt.ipad] = false
+        }
         enabled = en
-        loadedEnabled = en
+        // Keep the real loaded value so Apply removes a pre-existing iPadOS UI
+        // override on iPhone Duo instead of leaving it behind.
+        loadedEnabled = loadedValues
         touchedKeys = []
         if en[MobileGestalt.ipad] == true {
             independentStageManager = UserDefaults.standard.bool(forKey: Self.stageManagerIntentKey)
@@ -184,7 +195,11 @@ final class MGModel: ObservableObject {
     func apply() async {
         guard !busy else { return }
         busy = true; log = []; offerRespring = false
-        let en = enabled, rid = regionID, pt = prodType, mn = modelNumber
+        var effective = enabled
+        if DeviceIdentity.isIPhoneDuo {
+            effective[MobileGestalt.ipad] = false
+        }
+        let en = effective, rid = regionID, pt = prodType, mn = modelNumber
         let identity = loadedIdentity
         let aiID = aiSpoofID, pvIn = productVersion, bvIn = buildVersion
         let subtype = artworkSubtype, curSubtype = currentSubtype
@@ -449,10 +464,15 @@ struct MobileGestaltTool: View {
                                     }
                                     Text(L(tweak.detailKey))
                                         .font(.caption).foregroundStyle(.secondary)
+                                    if tweak.key == MobileGestalt.ipad && DeviceIdentity.isIPhoneDuo {
+                                        Text(L("Disabled on iPhone Duo because enabling iPadOS UI can boot-loop this model. Apply removes any existing override."))
+                                            .font(.caption2).foregroundStyle(.orange)
+                                    }
                                 }
                             }
                             .disabled(model.busy || !model.loaded ||
                                 (tweak.key == MobileGestalt.stageMgr && model.enabled[MobileGestalt.ipad] == true) ||
+                                (tweak.key == MobileGestalt.ipad && DeviceIdentity.isIPhoneDuo) ||
                                 ([MobileGestalt.intStorage, MobileGestalt.intInstall].contains(tweak.key) &&
                                  model.enabled[MobileGestalt.appIntell] == true))
                         }

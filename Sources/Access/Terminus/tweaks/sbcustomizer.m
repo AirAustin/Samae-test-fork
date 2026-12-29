@@ -2084,6 +2084,85 @@ static int rebalance_page_models(uint64_t rootFolder, uint64_t count,
     return moved + returned;
 }
 
+// ---- Empty pages at the end --------------------------------------------------
+//
+// A bigger grid needs fewer pages. The arrange moves icons forward, which left
+// the pages it emptied at the end of the Home Screen (Dec 2026 log: 12 pages,
+// the last five empty). -[SBFolder removeList:] is SpringBoard's own way to
+// drop a page: it takes the page's list model and removes its view with it.
+//
+// Only pages behind the last one with an icon are removed, each one read as
+// empty right before. The first page always stays. Anything unreadable or
+// unexpected ends the cleanup; an extra empty page does no harm.
+// Returns the number of pages left.
+static uint64_t remove_trailing_empty_pages(uint64_t mgr, uint64_t rootFC, uint64_t count)
+{
+    if (!r_is_objc_ptr(mgr) || !r_is_objc_ptr(rootFC) ||
+        count < 2 || count > SBC_PAGE_VIEW_CACHE_MAX) return count;
+    reset_page_view_cache(rootFC);
+    uint64_t keep = count;
+    while (keep > 1 && icon_array_count_transient(page_model_at(rootFC, keep - 1)) == 0) keep--;
+    if (keep == count) return count;
+
+    // An empty page belongs there while the user is editing.
+    if (!r_responds(mgr, "rootFolder") || !r_responds(mgr, "isEditing") ||
+        (r_msg2_main(mgr, "isEditing", 0, 0, 0, 0) & 0xff) != 0 || !r_last_main_ok()) {
+        printf("[SBC:ARRANGE] %llu empty page(s) at the end left alone: editing or unknown\n", count - keep);
+        return count;
+    }
+    uint64_t folder = r_msg2_main(mgr, "rootFolder", 0, 0, 0, 0);
+    if (!r_last_main_ok() || !r_is_objc_ptr(folder) ||
+        !r_responds(folder, "removeList:") || !r_responds(folder, "indexOfList:") ||
+        !r_responds(rootFC, "currentPageIndex") || !r_responds(rootFC, "defaultPageIndex") ||
+        !r_responds(rootFC, "setCurrentPageIndex:animated:")) {
+        printf("[SBC:ARRANGE] page removal unavailable; %llu empty page(s) stay at the end\n", count - keep);
+        return count;
+    }
+
+    // Leave a page that is about to go. Page indexes count the Today View too;
+    // the default one is the first page of icons.
+    int64_t current = (int64_t)r_msg2_main(rootFC, "currentPageIndex", 0, 0, 0, 0);
+    bool pageOK = r_last_main_ok();
+    int64_t firstPage = (int64_t)r_msg2_main(rootFC, "defaultPageIndex", 0, 0, 0, 0);
+    if (!pageOK || !r_last_main_ok()) return count;
+    if (current >= firstPage + (int64_t)keep) {
+        r_msg2_main(rootFC, "setCurrentPageIndex:animated:", (uint64_t)firstPage, 0, 0, 0);
+        current = (int64_t)r_msg2_main(rootFC, "currentPageIndex", 0, 0, 0, 0);
+        if (!r_last_main_ok() || current >= firstPage + (int64_t)keep) {
+            printf("[SBC:ARRANGE] could not leave the empty page on screen; empty pages stay\n");
+            return count;
+        }
+    }
+
+    uint64_t left = count;
+    while (left > keep) {
+        uint64_t model = page_model_at(rootFC, left - 1);
+        if (icon_array_count_transient(model) != 0) break;
+        // A page hidden in Edit Pages is the user's choice.
+        if (r_responds(model, "isHidden") &&
+            ((r_msg2_main(model, "isHidden", 0, 0, 0, 0) & 0xff) != 0 || !r_last_main_ok())) break;
+        uint64_t index = r_msg2_main(folder, "indexOfList:", model, 0, 0, 0);
+        if (!r_last_main_ok() || index == (uint64_t)NSNotFound) break;
+        r_msg2_main(folder, "removeList:", model, 0, 0, 0);
+        // The page count decides, also when the reply was lost.
+        uint64_t now = UINT64_MAX;
+        for (int attempt = 0; attempt < 5; attempt++) {
+            now = r_msg2_main(rootFC, "iconListViewCount", 0, 0, 0, 0);
+            if (r_last_main_ok() && now == left - 1) break;
+            usleep(20000);
+        }
+        reset_page_view_cache(rootFC);
+        if (now != left - 1) {
+            printf("[SBC:ARRANGE] removing empty page[%llu] unconfirmed (pages=%llu); stopping\n",
+                   left - 1, now);
+            break;
+        }
+        left = now;
+    }
+    printf("[SBC:ARRANGE] removed %llu empty page(s) at the end; %llu left\n", count - left, left);
+    return left;
+}
+
 static bool arrange_homescreen_pages(uint64_t iconCtrl, int preferredCols,
                                      int firstPageIcons, int otherPageIcons)
 {
@@ -2169,6 +2248,7 @@ static bool arrange_homescreen_pages(uint64_t iconCtrl, int preferredCols,
     mgr = try_msg0(iconCtrl, "iconManager");
     rootFolder = try_msg0(mgr, "rootFolderController");
     if (r_is_objc_ptr(rootFolder)) {
+        if (moved >= 0 && count == limit) remove_trailing_empty_pages(mgr, rootFolder, count);
         uint64_t refreshedCount = r_msg2_main(
             rootFolder, "iconListViewCount", 0, 0, 0, 0);
         uint64_t refreshedLimit = refreshedCount < 64 ? refreshedCount : 64;

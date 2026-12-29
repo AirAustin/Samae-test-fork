@@ -1,10 +1,12 @@
 # Terminus device support
 
-Terminus now runs the complete Cyanide 2.0.7 Terminus integration. Everything
-is under `Sources/Access/Terminus`: `Engine/` contains the upstream ANE core,
-`Templates/` holds the sealed model files, `TaskRop/` contains RemoteCall, and
-`kexploit/` contains Cyanide's full exploit entry point, adapter, persistence,
-device prober, target table and sandbox helpers.
+Terminus now runs the Terminus integration from Cyanide's
+`test/beta-6-test2` (commit `599427b`, which includes `test/beta-6-test1` at
+`8fc7264`). Everything is under `Sources/Access/Terminus`: `Engine/` contains
+the upstream ANE core, `Engine/resources/` holds the sealed model files,
+`TaskRop/` contains RemoteCall, and `kexploit/` contains Cyanide's full exploit
+entry point, adapter, persistence, device prober, target table and sandbox
+helpers.
 
 ## Target selection
 
@@ -18,9 +20,21 @@ device prober, target table and sandbox helpers.
 - `iPhone17,3` (iPhone 16) on 27.0.1 / `24A446` is in Cyanide's manifest and
   shares the `iPhone17,1`/`iPhone17,2` kernelcache and RemoteCall layout.
   Cyanide's validation notes mark the profile as field-matched but not yet
-  run on an iPhone 16 specifically.
+  run on an iPhone 16 specifically. The test branch caps this model's KASLR
+  memory hold at 2560 MB and uses the corrected two-map zero carrier for
+  `iPhone17,3` on 27.2.1 / `24B156`.
+- `test/beta-6-test1` adds live PID-hash process lookup. Samae finds itself,
+  SpringBoard and other processes through the kernel's process table first;
+  recorded allproc/kernproc addresses remain a fallback. This fixes process
+  resolution on targets without a usable recorded address.
+- The branch also adds iPad Air 5 (M1) Terminus/RemoteCall profiles and the
+  iPadOS 27.0 `24A437` alias. Samae carries those runtime files and profiles;
+  its shipping app target remains iPhone-only.
 - iOS 27.0 through 27.2.1 are supported. iOS 27.3 fixed the ANE parser bug and
   the KASLR disclosure; those builds fall back to hotd0g/Splork.
+- iOS 27.0 through 27.2 **beta** iPhone builds get kernel access and file
+  tools only, matching Cyanide. They are admitted without using final-build
+  offsets; SpringBoard tweaks stay unavailable and report that clearly.
 - Device builds must be **arm64e**, matching Cyanide. `project.yml` and
   `scripts/build-ipa.sh` enforce that architecture because Cyanide's Terminus
   and RemoteCall code uses arm64e/PAC paths.
@@ -38,11 +52,13 @@ device prober, target table and sandbox helpers.
 ## Bundled pieces
 
 - The Terminus core in `Engine/`: ANE read/write, socket carrier, KASLR
-  resolver, exact kernelcache loader and target profiles. The 12 sealed `.hwx`
-  templates live in `Templates/` and match Cyanide byte-for-byte.
+  resolver, exact kernelcache loader and target profiles. The 13 sealed `.hwx`
+  templates live in `Engine/resources/` and match Cyanide byte-for-byte.
 - Cyanide's complete exploit layer in `kexploit/`: `kexploit_opa334.m`,
-  `persistence.m`, `terminus_backend.m`, process and kernel helpers, the exact
-  profile manifest and the sandbox-extension/APFS ownership helpers.
+  `persistence.m`, `terminus_backend.m`, the live PID-hash lookup
+  (`terminus_proc_lookup.h`), beta-build gate (`terminus_beta_build.h`),
+  process and kernel helpers, the exact profile manifest and the
+  sandbox-extension/APFS ownership helpers.
 - Cyanide's device prober in `kexploit/terminus_prober.{h,m}` and the
   `machine_info.h` CPU-family names.
 - Terminus's analysis tooling, including all 93 device-profile JSON records, in
@@ -70,6 +86,12 @@ device prober, target table and sandbox helpers.
 - The Terminus Extras page adds Cyanide's SBCustomizer, App Switcher Grid, iPad
   Dock, Locked App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and
   JIT Enabler.
+- The KASLR search now caps iPhone 16/16 Plus/16e at 2560 MB, caps other 8 GB
+  phones at 5 GB where no explicit limit exists, and releases up to 256 MB
+  faster under memory pressure. The iPhone 16 27.2.1 target uses the two-map
+  zero carrier from PR #156.
+- Arrange Pages removes empty trailing Home Screen pages after redistributing
+  icons, as in Cyanide `c38c2e2`.
 - 3 App Bypass uses Cyanide's APFS ownership helper. Font Overwrite uses the
   Terminus kernel write path and keeps a backup of the original font.
 - Samae's automatic hotd0g/Splork fallback remains in place if Terminus fails.
@@ -80,5 +102,5 @@ device prober, target table and sandbox helpers.
   pause instead of repeating a possible kernel crash. **Run Terminus** or
   **Test Access** clears that guard (with confirmation on A18/M4); a new app
   build also starts with a clean slate.
-- `tests/terminus-profiles/test_profiles.py` verifies all 12 template hashes
+- `tests/terminus-profiles/test_profiles.py` verifies all 13 template hashes
   and all 108 exact machine/build identity rows.

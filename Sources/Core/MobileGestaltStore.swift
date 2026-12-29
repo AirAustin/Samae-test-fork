@@ -12,7 +12,7 @@
 import Foundation
 
 enum MobileGestaltError: LocalizedError {
-    case notFound, parse, noBackup, access(String), unsupportedCacheData
+    case notFound, parse, noBackup, access(String), unsupportedCacheData, ipadUIBlockedOnDuo
     var errorDescription: String? {
         switch self {
         case .notFound: return L("MobileGestalt cache not found.")
@@ -20,6 +20,7 @@ enum MobileGestaltError: LocalizedError {
         case .noBackup: return L("No MobileGestalt backup found.")
         case .access(let detail): return L("Could not access MobileGestalt: ") + detail
         case .unsupportedCacheData: return L("This device's CacheData layout is not recognized. The iPadOS change was not written.")
+        case .ipadUIBlockedOnDuo: return L("Enable iPadOS UI is disabled on iPhone Duo because it can boot-loop this model.")
         }
     }
 }
@@ -124,6 +125,11 @@ enum MobileGestaltStore {
     /// Throws on access/IO failure.
     static func apply(set: [String: Any], remove: Set<String>, ipadUI: Bool? = nil, log: (String) -> Void) throws -> Bool {
         guard MCMExploit.acquireAutoToken() else { throw MobileGestaltError.access(MCMExploit.statusDetail) }
+        // Defense in depth for the UI guard: never enable iPadOS UI on iPhone
+        // Duo. Disabling a previously written value is still allowed.
+        if ipadUI == true && DeviceIdentity.isIPhoneDuo {
+            throw MobileGestaltError.ipadUIBlockedOnDuo
+        }
         try captureBackupIfNeeded(log: log)
         var root = try readRoot()
         var extra = root[cacheExtraKey] as? [String: Any] ?? [:]

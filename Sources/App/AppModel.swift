@@ -218,7 +218,7 @@ final class AppModel: ObservableObject {
     func bootstrap() async {
         guard cards.isEmpty else { return }
         Hotd0g.installLogger()
-        SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(UIDevice.current.model)")
+        SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(DeviceIdentity.displayName)")
         SamaeLog.shared.append("[app] signing: " + Hotd0g.signingSummary())
         if TerminusAccess.shouldUseTerminus {
             SamaeLog.shared.append("[access] Terminus preferred (iOS 27.0–27.2.1, build 24A/24B); automatic hotd0g/Splork fallback is enabled")

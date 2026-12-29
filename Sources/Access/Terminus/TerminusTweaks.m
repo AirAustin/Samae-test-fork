@@ -104,6 +104,11 @@ static BOOL EnsureDuoSpringBoardSession(NSString **error) {
 }
 
 static RemoteCall *OpenSpringBoardCall(NSString **error) {
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta "
+            @"builds. Terminus still provides file access.");
+        return nil;
+    }
     if (TerminusDuoRemoteCallSupported()) {
         if (!EnsureDuoSpringBoardSession(error)) return nil;
         return [RemoteCall duoSessionCall];
@@ -369,6 +374,11 @@ BOOL SamaeTerminusSetFileOwner(NSString *path, uid_t uid, gid_t gid,
 // MARK: - Cyanide SpringBoard tweaks
 
 static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta "
+            @"builds. Terminus still provides file access.");
+        return NO;
+    }
     if (!BeginSession(error)) return NO;
     if (TerminusDuoRemoteCallSupported()) {
         if (!EnsureDuoSpringBoardSession(error)) {

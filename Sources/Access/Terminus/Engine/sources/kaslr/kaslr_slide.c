@@ -499,6 +499,15 @@ static size_t sq_app_margin = SQ_APP_MARGIN;
  * run by their authors on the phones. 0 = no cap, fill to the margin. */
 #define SQ_CAPPED_HOLD (2ull << 30)
 #define SQ_CAPPED_MARGIN (640ull << 20)
+/* The iPhone 16 (iPhone17,3) was killed at 5.7 GiB on 24B156, and recovered
+ * the slide in 1.0 s with 2560 MiB held (Cyanide issue #92). */
+#define SQ_A18_HOLD (2560ull << 20)
+/* Every other phone with 8 GB: upstream's bound (Terminus #60). Phones with
+ * more memory keep filling to the margin; an iPhone 18 Pro Max recovers the
+ * slide with 6 GiB held. */
+#define SQ_HOLD_MAX (5ull << 30)
+#define SQ_8GB_RAM (8ull << 30)
+#define SQ_EMERGENCY_RELEASE_CHUNKS 16
 static size_t sq_hold_max;
 static void **sq;
 static volatile int sq_n;
@@ -560,9 +569,8 @@ static void sq_fill(uint64_t *p, uint64_t x)
 /* The cap for this phone. A file named kslide_hold_mb in the app's Documents
  * folder overrides it (256..4096), to retune a capped phone without a rebuild:
  * iPhone17,1 on 24A437 needed 4096 (Terminus PR #46). */
-static size_t capped_hold(void)
+static size_t capped_hold(size_t cap)
 {
-	size_t cap = SQ_CAPPED_HOLD;
 	const char *home = getenv("HOME");
 	if (home && *home) {
 		char knob[1024];
@@ -578,30 +586,51 @@ static size_t capped_hold(void)
 	return cap;
 }
 
+/* How much memory this phone may hold: the headroom to leave, and the cap
+ * (0 = fill to the headroom). */
+static void squeeze_policy(const char *machine, uint64_t ram, size_t avail,
+			   size_t *margin, size_t *cap)
+{
+	*margin = SQ_APP_MARGIN;
+	*cap = 0;
+	/* iPhone16,1 (15 Pro) was jetsammed near 5.4 GiB resident during the
+	 * initial fill (Terminus PR #33); keep more headroom on it. iPhone17,2
+	 * has the RAM and kernel layout of iPhone17,1 but no test report. */
+	if (strcmp(machine, "iPhone16,1") == 0) {
+		*margin = 1536ull << 20;
+	} else if (strcmp(machine, "iPhone17,1") == 0 ||
+		   strcmp(machine, "iPhone17,2") == 0 ||
+		   strcmp(machine, "iPhone18,3") == 0) {
+		*margin = SQ_CAPPED_MARGIN;
+		*cap = SQ_CAPPED_HOLD;
+	} else if (strcmp(machine, "iPhone17,3") == 0 ||
+		   strcmp(machine, "iPhone17,4") == 0 ||
+		   strcmp(machine, "iPhone17,5") == 0) {
+		*margin = SQ_CAPPED_MARGIN;
+		*cap = SQ_A18_HOLD;
+	} else if (ram && ram <= SQ_8GB_RAM && avail > SQ_HOLD_MAX &&
+		   avail - SQ_HOLD_MAX > SQ_APP_MARGIN) {
+		*margin = avail - SQ_HOLD_MAX;
+	}
+}
+
 /* Returns the MB held. */
 static size_t squeeze(void)
 {
 	size_t avail = os_proc_available_memory();
 	if (!avail)
 		return 0;
-	/* iPhone16,1 (15 Pro) was jetsammed near 5.4 GiB resident during the
-	 * initial fill (Terminus PR #33); keep more headroom on it. iPhone17,2
-	 * has the RAM and kernel layout of iPhone17,1 but no test report. Other
-	 * targets keep the 384 MiB default. */
 	char machine[32] = {0};
 	size_t mlen = sizeof machine;
-	sq_app_margin = SQ_APP_MARGIN;
-	sq_hold_max = 0;
-	if (sysctlbyname("hw.machine", machine, &mlen, NULL, 0) == 0) {
-		if (strcmp(machine, "iPhone16,1") == 0) {
-			sq_app_margin = 1536ull << 20;
-		} else if (strcmp(machine, "iPhone17,1") == 0 ||
-			   strcmp(machine, "iPhone17,2") == 0 ||
-			   strcmp(machine, "iPhone18,3") == 0) {
-			sq_app_margin = SQ_CAPPED_MARGIN;
-			sq_hold_max = capped_hold();
-		}
-	}
+	uint64_t ram = 0;
+	size_t rlen = sizeof ram;
+	if (sysctlbyname("hw.machine", machine, &mlen, NULL, 0) != 0)
+		machine[0] = 0;
+	if (sysctlbyname("hw.memsize", &ram, &rlen, NULL, 0) != 0)
+		ram = 0;
+	squeeze_policy(machine, ram, avail, &sq_app_margin, &sq_hold_max);
+	if (sq_hold_max)
+		sq_hold_max = capped_hold(sq_hold_max);
 	sq_cap = (int)(avail / SQ_CHUNK) + 1;
 	if (sq_hold_max && sq_cap > (int)(sq_hold_max / SQ_CHUNK))
 		sq_cap = (int)(sq_hold_max / SQ_CHUNK);
@@ -622,6 +651,10 @@ static size_t squeeze(void)
 		printf("[*] hold: %zu MB, capped at %zu MB (%zu MB still available)\n",
 		       (size_t)sq_n * (SQ_CHUNK >> 20), sq_hold_max >> 20,
 		       os_proc_available_memory() >> 20);
+	else
+		printf("[*] hold: %zu MB, %zu MB headroom (%zu MB still available)\n",
+		       (size_t)sq_n * (SQ_CHUNK >> 20), sq_app_margin >> 20,
+		       os_proc_available_memory() >> 20);
 	return (size_t)sq_n * (SQ_CHUNK >> 20);
 }
 
@@ -634,10 +667,21 @@ static void squeeze_hold(void)
 		return;
 	size_t avail = os_proc_available_memory();
 	if (avail < sq_app_margin / 2 && sq_n > 0) {
-		pthread_mutex_lock(&sq_lock);
-		munmap(sq[--sq_n], SQ_CHUNK);
-		sq[sq_n] = NULL;
-		pthread_mutex_unlock(&sq_lock);
+		/* One 16 MiB chunk per 50 ms tick is too slow when another process
+		 * takes the headroom. Release up to 256 MiB, and recheck after each
+		 * chunk so a late update doesn't drop the whole hold (Terminus #60). */
+		int released = 0;
+		do {
+			pthread_mutex_lock(&sq_lock);
+			munmap(sq[--sq_n], SQ_CHUNK);
+			sq[sq_n] = NULL;
+			pthread_mutex_unlock(&sq_lock);
+			released++;
+			avail = os_proc_available_memory();
+		} while (avail < sq_app_margin / 2 && sq_n > 0 &&
+			 released < SQ_EMERGENCY_RELEASE_CHUNKS);
+		printf("[*] hold: released %d MB under memory pressure (%zu MB available)\n",
+		       released * (int)(SQ_CHUNK >> 20), avail >> 20);
 	} else if (avail > sq_app_margin + SQ_CHUNK && sq_n < sq_cap) {
 		uint64_t *p = mmap(NULL, SQ_CHUNK, PROT_READ | PROT_WRITE,
 				   MAP_PRIVATE | MAP_ANON, -1, 0);
