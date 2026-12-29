@@ -192,6 +192,7 @@ struct SnowBoardThemeTool: View {
     @State private var alertMessage: String?
     @State private var showZipPicker = false
     @State private var showFolderPicker = false
+    @State private var previewIcon: IconImport?
 
     var body: some View {
         List {
@@ -287,6 +288,29 @@ struct SnowBoardThemeTool: View {
             }
             .ignoresSafeArea()
         }
+        .sheet(item: $previewIcon) { icon in
+            ScrollView {
+                VStack(spacing: 16) {
+                    if let image = UIImage(data: icon.png) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 160, maxHeight: 160)
+                            .clipShape(.rect(cornerRadius: 32))
+                            .accessibilityHidden(true)
+                    }
+                    Text(icon.title)
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(L("Done")) { previewIcon = nil }
+                        .buttonStyle(SamaeActionStyle())
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity)
+            }
+            .samaeScreen()
+        }
         .overlay {
             if iconTheme.busy {
                 BusyOverlay(title: iconTheme.busyTitle, log: iconTheme.log)
@@ -312,12 +336,17 @@ struct SnowBoardThemeTool: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: size), spacing: 10)], spacing: 10) {
             ForEach(sample) { icon in
                 if let image = UIImage(data: icon.png) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: size, height: size)
-                        .clipShape(RoundedRectangle(cornerRadius: size * 0.24))
-                        .accessibilityLabel(icon.title)
+                    Button {
+                        previewIcon = icon
+                    } label: {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: size, height: size)
+                            .clipShape(.rect(cornerRadius: size * 0.24))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(icon.title)
                 }
             }
         }

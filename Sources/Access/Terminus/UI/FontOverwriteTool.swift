@@ -9,6 +9,7 @@
 //  changing its permissions.
 
 import SwiftUI
+import CoreText
 import UniformTypeIdentifiers
 import Foundation
 
@@ -331,6 +332,7 @@ struct FontOverwriteTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = FontOverwriteModel()
     @State private var showImporter = false
+    @State private var previewFont: ImportedFont?
 
     var body: some View {
         List {
@@ -379,12 +381,12 @@ struct FontOverwriteTool: View {
                 } else {
                     ForEach(model.fonts) { font in
                         Button {
-                            Task { await model.apply(font) }
+                            previewFont = font
                         } label: {
-                            ToolRow(icon: "textformat", tint: .purple, title: font.name, detail: "")
+                            ToolRow(icon: "textformat", tint: .purple, title: font.name, detail: L("Preview"))
                         }
                         .buttonStyle(.plain)
-                        .disabled(model.busy || !app.isTerminusUser)
+                        .disabled(model.busy)
                     }
                 }
                 Button {
@@ -396,7 +398,7 @@ struct FontOverwriteTool: View {
             } header: {
                 Text(L("Fonts"))
             } footer: {
-                Text(L("Tap a font to write it to the selected target. Some fonts may not work for app icons or system text. Emoji requires a .ttc file."))
+                Text(L("Tap an imported font to preview it. Emoji requires a .ttc file."))
             }
             .themedCard()
 
@@ -475,6 +477,12 @@ struct FontOverwriteTool: View {
         .navigationTitle(L("Font Overwrite"))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
+        .sheet(item: $previewFont) { font in
+            ImportedFontPreview(font: font, target: model.target.title, canApply: app.isTerminusUser && !model.busy) {
+                previewFont = nil
+                Task { await model.apply(font) }
+            }
+        }
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: [.font],
                       allowsMultipleSelection: false) { result in
@@ -503,6 +511,76 @@ struct FontOverwriteTool: View {
             Button(L("OK")) { model.alertMessage = nil }
         } message: {
             Text(model.alertMessage ?? "")
+        }
+    }
+}
+
+private struct ImportedFontPreview: View {
+    let font: ImportedFont
+    let target: String
+    let canApply: Bool
+    let apply: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @ScaledMetric(relativeTo: .title) private var sampleSize = 36
+    @State private var sample = ""
+    @State private var graphicsFont: CGFont?
+    @State private var loading = true
+
+    private var previewFace: Font? {
+        guard let graphicsFont else { return nil }
+        return Font(CTFontCreateWithGraphicsFont(graphicsFont, sampleSize, nil, nil))
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(font.name)
+                        .font(.title2.bold())
+                        .fixedSize(horizontal: false, vertical: true)
+                    if loading {
+                        ProgressView(L("Loading…"))
+                    } else if let previewFace {
+                        Text(sample.isEmpty ? "Aa Bb Cc\n1234567890" : sample)
+                            .font(previewFace)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .samaePanel()
+                        TextField(L("Preview"), text: $sample, axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                    } else {
+                        Label(L("Preview unavailable"), systemImage: "textformat")
+                            .foregroundStyle(.secondary)
+                    }
+                    LabeledContent(L("Target"), value: target)
+                    Button(action: apply) {
+                        Label(L("Apply"), systemImage: "checkmark")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SamaeActionStyle(prominent: true))
+                    .disabled(!canApply)
+                }
+                .padding(20)
+            }
+            .samaeScreen()
+            .navigationTitle(L("Preview"))
+            .navigationBarTitleDisplayMode(.inline)
+            .task(id: font.url) {
+                let url = font.url
+                let face = await Task.detached(priority: .utility) {
+                    CGDataProvider(url: url as CFURL).flatMap(CGFont.init)
+                }.value
+                guard !Task.isCancelled else { return }
+                graphicsFont = face
+                loading = false
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("Done")) { dismiss() }
+                }
+            }
         }
     }
 }

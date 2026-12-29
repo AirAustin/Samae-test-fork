@@ -216,12 +216,13 @@ struct TerminusExtrasTool: View {
             }
             .samaeBannerRow()
 
-            if !app.isTerminusUser {
+            TerminusAccessNotice(isActive: app.isTerminusUser)
+
+            if !model.status.isEmpty {
                 Section {
-                    Label(L("These tweaks are available only while Terminus access is active."),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                    ToolRow(icon: "info.circle", tint: .indigo, title: L("Status"), detail: model.status)
                 }
+                .themedCard()
             }
 
             Section {
@@ -235,6 +236,8 @@ struct TerminusExtrasTool: View {
                     LabeledContent(L("Home Screen rows"), value: "\(rows)")
                 }
                 Toggle(L("Hide Home Screen labels"), isOn: $hideLabels)
+                TerminusHomeGridPreview(columns: columns, rows: rows, dockIcons: dockIcons, hideLabels: hideLabels)
+                    .listRowSeparator(.hidden)
                 Toggle(L("Arrange pages"), isOn: $arrangePages)
                 if arrangePages {
                     Stepper(value: $firstPageIcons, in: 1...10) {
@@ -418,13 +421,6 @@ struct TerminusExtrasTool: View {
             }
             .themedCard()
 
-            if !model.status.isEmpty {
-                Section {
-                    Label(model.status, systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                }
-                .themedCard()
-            }
         }
         .navigationTitle(L("Terminus Extras"))
         .navigationBarTitleDisplayMode(.inline)
@@ -441,5 +437,48 @@ struct TerminusExtrasTool: View {
         } message: {
             Text(model.alertMessage ?? "")
         }
+    }
+}
+
+private struct TerminusHomeGridPreview: View {
+    let columns: Int
+    let rows: Int
+    let dockIcons: Int
+    let hideLabels: Bool
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L("Preview")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 4), count: columns), spacing: 5) {
+                ForEach(0..<(rows * columns), id: \.self) { index in
+                    VStack(spacing: 3) {
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(index.isMultiple(of: 2) ? Color.indigo.opacity(0.42) : Color.cyan.opacity(0.42))
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: 24)
+                        if !hideLabels {
+                            Capsule().fill(Color.secondary.opacity(0.45)).frame(width: 8, height: 2)
+                        }
+                    }
+                }
+            }
+            HStack(spacing: 5) {
+                ForEach(0..<dockIcons, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(index.isMultiple(of: 2) ? Color.indigo.opacity(0.55) : Color.cyan.opacity(0.55))
+                        .frame(maxWidth: 24, minHeight: 18, maxHeight: 18)
+                }
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .frame(maxWidth: interfaceSize.points(238))
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .samaePanel()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Layout Preview"))
     }
 }
