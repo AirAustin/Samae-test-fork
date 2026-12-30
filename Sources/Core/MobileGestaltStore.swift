@@ -12,7 +12,7 @@
 import Foundation
 
 enum MobileGestaltError: LocalizedError {
-    case notFound, parse, noBackup, access(String), unsupportedCacheData, ipadUIBlockedOnDuo
+    case notFound, parse, noBackup, access(String), unsupportedCacheData, ipadUIBlockedOnDuo, write(String)
     var errorDescription: String? {
         switch self {
         case .notFound: return L("MobileGestalt cache not found.")
@@ -21,6 +21,7 @@ enum MobileGestaltError: LocalizedError {
         case .access(let detail): return L("Could not access MobileGestalt: ") + detail
         case .unsupportedCacheData: return L("This device's CacheData layout is not recognized. The iPadOS change was not written.")
         case .ipadUIBlockedOnDuo: return L("Enable iPadOS UI is disabled on iPhone Duo because it can boot-loop this model.")
+        case .write(let detail): return L("Could not write MobileGestalt: ") + detail
         }
     }
 }
@@ -71,6 +72,24 @@ enum MobileGestaltStore {
     /// Current CacheExtra dictionary (empty if unreadable). Call off the main thread.
     static func cacheExtra() -> [String: Any] {
         ((try? readRoot())?[cacheExtraKey] as? [String: Any]) ?? [:]
+    }
+
+    /// Writes the cache. On the Terminus route this uses the shared file
+    /// backend, which first requests the exact SystemGroup sandbox extension
+    /// and then uses the APFS ownership helper only when the cache is not
+    /// writable by this process. The helper restores the original owner and
+    /// lock flags so the cache keeps its normal system metadata.
+    private static func writeCacheData(_ data: Data, log: (String) -> Void) throws {
+        if SamaeTerminusAccess.shouldUseTerminus {
+            let result = SamaeTerminusFileBackend.shared.stageOrWrite(
+                data: data, targetPath: path, label: "MobileGestalt cache")
+            guard result.ok else {
+                throw MobileGestaltError.write(result.message)
+            }
+            log("Terminus write: " + result.message)
+        } else {
+            try Hotd0g.write(path, data)
+        }
     }
 
     private static func plistEqual(_ a: Any?, _ b: Any?) -> Bool {
@@ -145,7 +164,7 @@ enum MobileGestaltStore {
             root["CacheData"] = updated
         }
         let out = try PropertyListSerialization.data(fromPropertyList: root, format: .binary, options: 0)
-        try Hotd0g.write(path, out)
+        try writeCacheData(out, log: log)
         log("wrote \(out.count) bytes; +\(set.count) / -\(remove.count) keys")
 
         guard let back = try Hotd0g.readOptional(path),
@@ -186,7 +205,7 @@ enum MobileGestaltStore {
             root["CacheData"] = try Data(contentsOf: cacheDataBackupURL)
         }
         let out = try PropertyListSerialization.data(fromPropertyList: root, format: .binary, options: 0)
-        try Hotd0g.write(path, out)
+        try writeCacheData(out, log: log)
         log("restored CacheExtra: \(originalExtra.count) keys from backup")
 
         guard let back = try Hotd0g.readOptional(path),

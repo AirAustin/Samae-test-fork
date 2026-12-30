@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.7.1-blue" alt="Source version 3.7.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.7.2-blue" alt="Source version 3.7.2"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,18 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.7.1** removes duplicate SpringBoard switches without changing the preference keys written to disk. It follows the 3.7 release, which added a userspace Process Viewer, a kernel-gated Daemon Manager and App Decrypt as native SwiftUI tools. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
+Version **3.7.2** fixes MobileGestalt cache writes on Terminus devices, including after the kernel session has been released. It follows the 3.7.1 SpringBoard cleanup and the 3.7 release, which added a userspace Process Viewer, a kernel-gated Daemon Manager and App Decrypt as native SwiftUI tools. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-371) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-372) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.7.2
+
+- **MobileGestalt writes fixed on Terminus.** Cache writes now use the shared Terminus file backend, which requests the exact SystemGroup sandbox extension, clears lock flags, and uses the APFS ownership helper only when the cache is not writable. The original owner is restored afterwards.
+- **Retries after access is restored.** A failed SystemGroup path grant is no longer cached for the rest of the launch, so the next write after Test Access or returning to the foreground can acquire the extension.
+- **Clearer failures.** A write error reports the specific Terminus/file reason, and a failed ownership restore is reported instead of being treated as success.
+- **Older builds:** the protected-path extension was added in 3.5. Builds from 3.2.1 and earlier need to update to 3.7.2.
 
 ## What’s new in 3.7.1
 

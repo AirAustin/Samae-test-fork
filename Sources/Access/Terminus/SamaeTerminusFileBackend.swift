@@ -148,14 +148,18 @@ final class SamaeTerminusFileBackend {
                                     changed: ownershipChanged, result: result)
             }
             let detail = (error as String?) ?? "the kernel file writer refused the data"
-            return ToolOperationResult(ok: false, message: "\(path): \(detail)")
+            let failure = ToolOperationResult(ok: false, message: "\(path): \(detail)")
+            return restoreOwner(path, uid: originalUID, gid: originalGID,
+                                changed: ownershipChanged, result: failure)
         }
         let detail = ownershipChanged
             ? (directResult?.message ?? "the ownership change did not make the file writable")
             : ((ownerError as String?) ?? "the file is not writable by this app")
-        return ToolOperationResult(ok: false,
+        let failure = ToolOperationResult(ok: false,
             message: "\(path): \(detail); the replacement is larger than the original "
                 + "\(originalSize) bytes, so it cannot be written in place")
+        return restoreOwner(path, uid: originalUID, gid: originalGID,
+                            changed: ownershipChanged, result: failure)
     }
 
     private static func replaceThroughTokens(_ data: Data, to path: String) -> ToolOperationResult {
@@ -208,7 +212,7 @@ final class SamaeTerminusFileBackend {
             return result
         }
         let detail = (error as String?) ?? "ownership restore failed"
-        return ToolOperationResult(ok: result.ok,
+        return ToolOperationResult(ok: false,
             message: result.message + " (original owner was not restored: \(detail))")
     }
 

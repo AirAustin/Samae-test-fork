@@ -1,5 +1,18 @@
 # Samae changelog
 
+## 3.7.2 (2026-12-30)
+
+MobileGestalt write fix for Terminus devices.
+
+- MobileGestalt cache writes on the Terminus route now go through the shared Terminus file backend instead of the direct helper write. The backend requests the exact SystemGroup sandbox extension, clears lock flags, uses the APFS ownership helper only when the cache is not writable, and restores the original owner afterwards.
+- Removed the process-lifetime failure cache for SystemGroup path grants. A failed grant no longer blocks every later retry in the same Samae launch; after Test Access or returning to the foreground, the next write can request the extension again.
+- A failed write now reports the specific Terminus/file error. The backend also restores ownership when a write fails after a temporary APFS ownership change, and reports the failure if the restore itself does not stick.
+- The 3.5 SystemGroup extension is still required. Builds from 3.2.1 and earlier cannot write the MobileGestalt cache on Terminus; update to 3.7.2.
+
+## Build
+
+- Version **3.7.2 (23)**, arm64e.
+
 ## 3.7.1 (2026-12-30)
 
 SpringBoard key cleanup.

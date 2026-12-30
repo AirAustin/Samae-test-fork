@@ -242,7 +242,6 @@ enum Hotd0g {
         "/private/var/containers/Shared/SystemGroup"
     private static let terminusPathGrantLock = NSLock()
     private static var terminusPathGrants = Set<String>()
-    private static var terminusPathGrantFailures = Set<String>()
 
     private static func isTerminusSystemGroupPath(_ path: String) -> Bool {
         let target = normalizePath(path)
@@ -264,9 +263,7 @@ enum Hotd0g {
 
         terminusPathGrantLock.lock()
         let alreadyGranted = terminusPathGrants.contains(target)
-        let alreadyFailed = terminusPathGrantFailures.contains(target)
         terminusPathGrantLock.unlock()
-        if alreadyFailed { return false }
         if alreadyGranted { return access(target, required) == 0 }
 
         var error: NSString?
@@ -274,9 +271,6 @@ enum Hotd0g {
         terminusPathGrantLock.lock()
         if granted {
             terminusPathGrants.insert(target)
-            terminusPathGrantFailures.remove(target)
-        } else {
-            terminusPathGrantFailures.insert(target)
         }
         terminusPathGrantLock.unlock()
         if granted {

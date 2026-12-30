@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "3.7.2",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.7.2\n\nMobileGestalt write fix for Terminus devices.\n\n## Fix\n\n- MobileGestalt cache writes on the Terminus route now use the shared Terminus file backend: it requests the exact SystemGroup sandbox extension, clears lock flags, uses the APFS ownership helper only when needed, and restores the owner.\n- A failed SystemGroup path grant is no longer cached for the rest of the app launch, so retrying after Test Access or returning to the foreground can acquire the extension again.\n- Failed writes report the specific Terminus/file error. If a temporary ownership change cannot be restored, the backend reports that failure instead of claiming success.\n- The 3.5 SystemGroup extension is required. Builds from 3.2.1 and earlier cannot write the MobileGestalt cache on Terminus; update to 3.7.2.\n\n## Build\n\n- Version **3.7.2 (23)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "wrench.and.screwdriver.fill",
+          "title": "MobileGestalt writes fixed",
+          "detail": "Terminus writes now use the path grant plus the APFS-safe file backend, with retries and owner restore."
+        }
+      ]
+    },
+    {
       "version": "3.7.1",
       "date": "2026-12-30",
       "notes": "# Samae 3.7.1\n\nSpringBoard key cleanup.\n\n## Duplicate switches removed\n\n- Hidden SpringBoard Settings no longer repeats nine switches that System Tweaks already provides: Show Touches, Show Build Version, Metal HUD in All Apps, Disable Low Battery Alerts, Disable Breadcrumbs, Disable Lock After Respring, Play Sound on Paste, System Paste Notifications and App Store Debug Gesture.\n- Notes Debug Mode and Reduce Motion remain on the hidden page because they aren't in the central catalog.\n\n## Unique identifiers\n\n- Feedback Assistant and Performance Trace visibility switches now have unique internal IDs while still writing the real `SBIconVisibility` preference key to their existing domains.\n- Regression coverage checks the SpringBoard catalog and the hidden quick switches for duplicates.\n\n## Build\n\n- Version **3.7.1 (22)**, arm64e.\n\n",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Samae 3.7.1: no duplicate SpringBoard identifiers or hidden quick-switch overlap."""
+"""Samae 3.7.2: no duplicate SpringBoard identifiers or hidden quick-switch overlap."""
 import collections
 import json
 import pathlib
@@ -69,14 +69,16 @@ for key in removed:
 
 # Release metadata.
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.7.1"' in project and 'CURRENT_PROJECT_VERSION: "22"' in project,
-      "project version is 3.7.1 (22)")
+check('MARKETING_VERSION: "3.7.2"' in project and 'CURRENT_PROJECT_VERSION: "23"' in project,
+      "project version is 3.7.2 (23)")
 changelog = text(ROOT / "CHANGELOG.md")
-check("## 3.7.1 (" in changelog, "CHANGELOG has the 3.7.1 entry")
-notes = json.loads(text(SRC / "Resources/changelog.json"))["versions"][0]
-check(notes["version"] == "3.7.1" and "Version **3.7.1 (22)**" in notes["notes"],
+check("## 3.7.2 (" in changelog, "CHANGELOG has the 3.7.2 entry")
+versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
+notes = next((v for v in versions if v["version"] == "3.7.1"), None)
+check(notes is not None and "Version **3.7.1 (22)**" in notes["notes"],
       "in-app release history has the 3.7.1 build")
 brand = re.compile(r"\b(Cyanide|DarkSword|Facet)\b", re.I)
-check(not brand.search(notes["notes"]), "in-app 3.7.1 notes carry no legacy vendor branding")
+check(notes is not None and not brand.search(notes["notes"]),
+      "in-app 3.7.1 notes carry no legacy vendor branding")
 
 raise SystemExit(0 if ok else 1)
