@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.0-blue" alt="Source version 3.8.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.1-blue" alt="Source version 3.8.1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,17 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.8.0** ports the applicable Terminus Beta 8 updates: the Live Tweaks CPU/restart fix, FastLockX Lite auto-dismiss, matched call-recording silence, newline-safe Carrier Alias rules and the iPhone Duo floating-dock background fix. It also includes the 3.7.3 status bar hide/unhide and reset fix. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
+Version **3.8.1** fixes a crash when resetting or restoring the status bar on iOS 27.3, while keeping the applicable Terminus Beta 8 updates: the Live Tweaks CPU/restart fix, FastLockX Lite auto-dismiss, matched call-recording silence, newline-safe Carrier Alias rules and the iPhone Duo floating-dock background fix. It also includes the 3.7.3 status bar hide/unhide and reset fix. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-380) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-381) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.8.1
+
+- **Reset and Restore no longer crash on iOS 27.3.** The in-app SystemStatus helper was returning an NSError that its own autorelease pool had already freed. The helper now returns a valid error.
+- **Accurate Restart SpringBoard prompt.** Samae checks for the status-bar publisher entitlements before trying the in-process update. If the signed app has them, a successful refresh offers **Restart SpringBoard**. If it does not — or the refresh fails — Samae tells you to reboot instead of offering a restart that would not clear the live override. On Terminus devices, the SpringBoard fallback still runs first for iOS 27.0–27.2.1.
+- **Signing:** to use the in-app live refresh on iOS 27.3, the signed app must carry `com.apple.systemstatus.domains` and `com.apple.systemstatus.publisher.domains` for `status-bar-overrides`, plus `com.apple.UIKit.status-bar-override-allow`. If your signer strips those private entitlements, reset/restore will safely ask for a reboot instead.
 
 ## What’s new in 3.8.0
 

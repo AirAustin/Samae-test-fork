@@ -1,5 +1,17 @@
 # Samae changelog
 
+## 3.8.1 (2026-12-30)
+
+Status bar reset/restore crash fix for iOS 27.3.
+
+- Fixed a use-after-free in the in-app SystemStatus publisher helper. When the live refresh failed, its local autorelease pool freed the returned NSError before the Swift caller read it, so Reset status bar and Restore original status bar could crash. The helper now returns a valid error and asks for a reboot when the live refresh is unavailable.
+- Added an entitlement preflight for the in-app publisher. If the signed app lacks the status-bar publisher permissions, Samae skips the in-process attempt instead of reporting a false success. Terminus devices on iOS 27.0–27.2.1 still fall back to SpringBoard's entitled publisher.
+- On iOS 27.3 without those entitlements, reset/restore completes the file cleanup and tells you to reboot; Restart SpringBoard is offered only when the live domain can actually be refreshed.
+
+## Build
+
+- Version **3.8.1 (26)**, arm64e.
+
 ## 3.8.0 (2026-12-30)
 
 Applicable Terminus Beta 8 updates, plus the 3.7.3 status bar fix.

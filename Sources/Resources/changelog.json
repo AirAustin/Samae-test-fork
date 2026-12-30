@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "3.8.1",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.8.1\n\nStatus bar reset/restore crash fix for iOS 27.3.\n\n## Fix\n\n- Reset status bar and Restore original status bar no longer crash when the live status-bar refresh fails. The in-app SystemStatus helper was freeing its returned NSError before the caller read it; it now returns a valid error and shows the reboot guidance.\n- Samae now checks the signed app's status-bar publisher entitlements before attempting the in-process update. It no longer reports a false Restart SpringBoard success when the entitlement is missing. Terminus devices on iOS 27.0–27.2.1 still use SpringBoard's entitled publisher as a fallback.\n- On iOS 27.3 without those entitlements, reset/restore completes the file cleanup and asks for a reboot. Restart SpringBoard appears only when the live domain can actually be refreshed.\n\n## Build\n\n- Version **3.8.1 (26)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "bandage.fill",
+          "title": "Reset/restore crash fixed",
+          "detail": "The live status-bar helper now returns a valid NSError instead of a freed one, so reset and restore no longer crash on iOS 27.3."
+        },
+        {
+          "icon": "checkmark.shield.fill",
+          "title": "Accurate restart prompt",
+          "detail": "Samae checks the publisher entitlement before the in-app update and offers Restart SpringBoard only when the live domain can actually be refreshed."
+        }
+      ]
+    },
+    {
       "version": "3.8.0",
       "date": "2026-12-30",
       "notes": "# Samae 3.8.0\n\nApplicable Terminus Beta 8 updates, plus the 3.7.3 status bar fix.\n\n## Stability\n\n- The Live Tweaks cooperative PAC signer now sleeps between requests instead of spinning a CPU core, and an early-returning SpringBoard run loop is retried within the hold limit. This is the Beta 8 fix for background heat and restarts with kernel access open.\n- FastLockX Lite now uses the corrected awake/locked gate and the native SpringBoard auto-dismiss engine after Face ID authentication. The unlock-options over-release is removed. This path remains experimental.\n- Current Terminus main was reviewed after the vendored baseline. Its newer commits are a source-reduction/offset rewrite that would remove APIs Samae relies on, and its KASLR memory-pressure improvement is already present. The Terminus core is unchanged on this pass.\n\n## Fixes\n\n- Call Recording Tones now generate silence matching each device tone's container, sample rate, channel count and duration, verify that the written file still decodes as silence, and leave a newer stock tone from an iOS update untouched on restore.\n- Carrier Alias now matches across a trailing line break and adds the exact raw carrier-name rule SpringBoard requires.\n- MobileGestalt region edits change only an existing RegionInfo key and never add a missing one.\n- Hide Dock Background now works on both iPhone Duo floating Docks.\n- The iPhone 12 mini and 12 Pro Max are admitted on 27.0.1 (24A446), with upstream validation records for the iPhone 13 Pro Max 24A446 and iPhone 15 Pro 24B156 profiles.\n\n## Build\n\n- Version **3.8.0 (25)**, arm64e.\n\n",
