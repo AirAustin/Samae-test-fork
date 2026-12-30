@@ -1,5 +1,49 @@
 # Samae changelog
 
+## 3.6 (2026-12-30)
+
+Device-level tweaks, live sessions, third-party tweak sources and Cylinder.
+
+## Device tweaks
+
+- **CarPlay without Siri.** Lifts CarPlay's Siri lock-out for the current connection. Siri itself stays off; apply again for each new connection.
+- **Powercuff.** Sets thermalmonitord's simulated thermal level to off, nominal, light, moderate or heavy until that daemon restarts.
+- **Carrier Alias.** Shows different names for carriers in the status bar, Lock Screen and Control Center. Rules follow the carrier's own name, not the SIM slot.
+- **FastLockX Lite.** Arms the SpringBoard-side Face ID retry pulse and unlock request timers until disabled or SpringBoard restarts, with a retry interval, diagnostics, a test pulse and a support probe.
+- CarPlay and Powercuff need Terminus's Duo engine; Carrier Alias and FastLockX Lite also use A13 legacy or Duo SpringBoard sessions. All four live in the new **Device Tweaks** tool.
+
+## Live Tweaks
+
+- A new **Live Tweaks** tool keeps one local Duo SpringBoard session open and refreshes **StatBar**, **NSBar** and **NiceBar Lite** every second while you use other apps.
+- Live Tweaks also keeps the SpringBoard main run loop moving between calls, so holding the session does not freeze the Home Screen.
+- A silent-audio keep-alive, background-audio declaration, audio-interruption handling and lifecycle cleanup are included. Live mode stops before every respring and is released on termination.
+- Live Tweaks can also run installed **downloaded JavaScript tweaks** for the lifetime of the session.
+- The tool warns that Samae must stay running in the background, that live mode uses more battery, and that force-quitting it can freeze SpringBoard until iOS restarts it. Terminus allows one SpringBoard session per Samae launch.
+
+## Tweak Sources and installer queue
+
+- New **Tweak Sources** tool: add HTTPS repository JSON sources, refresh them, browse packages by source, search their metadata, and remove sources you no longer want.
+- Installing a package downloads its current JavaScript file into the source cache. Updates are offered when the feed version changes. The queue supports install, update and removal intents.
+- The queue uses a safe-area bottom bar and a review sheet, applied to either one queued package or the whole queue. Successful rows leave the queue; failed downloads stay for retry.
+- Downloaded scripts run only from **Live Tweaks → Run downloaded JavaScript tweaks** and only after an explicit warning that third-party JavaScript has Terminus SpringBoard privileges. Install/uninstall is blocked while a live session is using scripts.
+- The upstream source fetch and script execution engine is included with its HTTPS-only, size-bounded validation and Samae naming for the facade. The single-file local QuickLoader UI is intentionally not included.
+
+## Cylinder
+
+- New **Cylinder** tool with 71 Home Screen page effects: 9 built-in and 62 scripted effects, authored by the Cylinder community. Search, pick one or combine several in order.
+- The one-shot Apply/Remove implementation bakes Core Animation keyframes in Samae and installs them into SpringBoard through one RemoteCall session; no hook code is injected. The live main-run-loop pump is enabled during the bake where supported.
+- Applying or removing consumes the launch's SpringBoard session. The effect lasts until removed or SpringBoard restarts; a failed re-apply can remove the previous effect.
+- Cylinder engine, Lua 5.5.1 runtime, effect scripts and their MIT/AGPL notices are vendored under `Tweaks/Cylinder`.
+
+## Terminus Beta 7 engine additions
+
+- Named-target Duo sessions for CarPlay and thermalmonitord; A13 legacy named-target start for the guarded CarPlay path; process-list lookup now walks newer processes.
+- RemoteCall refuses unsupported non-SpringBoard Terminus targets and named targets fail closed when a helper client is attached.
+
+## Build
+
+- Version **3.6 (20)**, arm64e.
+
 ## 3.5 (2026-12-30)
 
 Terminus Beta 7 reliability update, plus fixes to Samae's file-based tools.

@@ -39,6 +39,15 @@ BOOL TerminusDuoRemoteCallSupported(void) {
     return krw_duo_remotecall_milestone_is_supported() ? YES : NO;
 }
 
+BOOL TerminusDuoLiveSessionSupported(void) {
+    if (!TerminusDuoRemoteCallSupported()) return NO;
+    // The helper proxies commands but has no way to run the target main run
+    // loop on request, so a live tweak can't keep SpringBoard responsive
+    // through it.
+    if (terminus_backend_is_helper_client()) return NO;
+    return krw_duo_general_pump_supported() ? YES : NO;
+}
+
 BOOL TerminusDuoGeneralSessionActive(void) {
     if (terminus_backend_is_helper_client())
         return terminus_backend_helper_duo_active();
@@ -226,6 +235,86 @@ BOOL TerminusDuoGeneralSessionStartWithLogger(void (^logger)(NSString *line),
     if (pid > 1) {
         [duoDefaults setInteger:pid forKey:kTerminusDuoSpringBoardPIDKey];
     }
+    gTerminusDuoGeneralAttached = YES;
+    gTerminusDuoGeneralActive = YES;
+    return YES;
+}
+
+BOOL TerminusDuoGeneralSessionStartForProcessWithLogger(
+    NSString *processName,
+    void (^logger)(NSString *line),
+    NSString **errorOut) {
+    if (!processName.length || [processName isEqualToString:@"SpringBoard"]) {
+        return TerminusDuoGeneralSessionStartWithLogger(logger, errorOut);
+    }
+    // The helper currently proxies only the SpringBoard session. Refuse a
+    // named target rather than letting it silently attach to SpringBoard.
+    if (terminus_backend_is_helper_client()) {
+        if (errorOut) *errorOut = @"Named target sessions are not available through the helper";
+        return NO;
+    }
+    if (!terminus_backend_springboard_session_supported()) {
+        if (errorOut) *errorOut = @"The Duo session is not supported on this iPhone";
+        return NO;
+    }
+    if (!krw_duo_remotecall_milestone_is_supported()) {
+        if (errorOut) *errorOut = @"Duo RemoteCall target unsupported";
+        return NO;
+    }
+    if (TerminusDuoCleanupRequiresReboot()) {
+        if (errorOut) *errorOut = TerminusDuoCleanupReopenSuffices()
+            ? @"Close Samae and open it again before the next run"
+            : @"A previous Duo session retained an exception handler; "
+              @"reboot the iPhone before retrying";
+        return NO;
+    }
+    if (gTerminusDuoGeneralActive && krw_duo_general_session_active()) {
+        if (errorOut) *errorOut = @"Another Duo session is still active";
+        return NO;
+    }
+    if (TerminusDuoSessionUsedUp()) {
+        if (errorOut) *errorOut = @"Close Samae and open it again before the next run";
+        return NO;
+    }
+
+    krw_duo_set_target_pid_hint(0);
+    krw_kread_bulk_session_end();
+    TerminusDuoStartWorker();
+
+    NSError *error = nil;
+    gTerminusDuoGeneralIO.fd = -1;
+    BOOL connected = RCDuoWorkerIOConnect(&gTerminusDuoGeneralIO, NULL, &error);
+    BOOL attached = connected &&
+        krw_duo_attach_worker_io(&gTerminusDuoGeneralIO, &error);
+    if (!attached) {
+        if (gTerminusDuoGeneralIO.fd >= 0 &&
+            !krw_duo_worker_io_quarantined()) {
+            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
+        }
+        if (errorOut) *errorOut = error.localizedDescription ?:
+            @"Duo worker attach failed";
+        return NO;
+    }
+
+    void (^sessionLogger)(NSString *) =
+        [(logger ?: ^(NSString *line) { (void)line; }) copy];
+    BOOL started = krw_duo_general_session_start_for_process(
+        processName.UTF8String, sessionLogger, &error);
+    if (!started) {
+        krw_duo_detach_worker_io();
+        if (gTerminusDuoGeneralIO.fd >= 0 &&
+            !krw_duo_worker_io_quarantined()) {
+            RCDuoWorkerIOQuiesce(&gTerminusDuoGeneralIO, NULL);
+            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
+        }
+        gTerminusDuoGeneralAttached = NO;
+        if (errorOut) *errorOut = error.localizedDescription ?:
+            @"Duo general session start failed";
+        return NO;
+    }
+
+    pid_t pid = krw_duo_general_session_pid();
+    remote_call_set_duo_session(pid);
     gTerminusDuoGeneralAttached = YES;
     gTerminusDuoGeneralActive = YES;
     return YES;

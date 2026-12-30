@@ -17,6 +17,7 @@
 #import <pthread.h>
 
 #import "Kernel/terminus_backend.h"
+#import "SamaeTerminusTweaks.h"
 
 // MARK: - Logging
 
@@ -62,7 +63,9 @@ NSString * const kSettingsA18ExploitPath = @"A18ExploitPath";
 NSString * const kSettingsA18Interleave = @"A18Interleave";
 NSString * const kSettingsA18MemoryShaping = @"A18MemoryShaping";
 NSString * const kSettingsA18BoundedSearch = @"A18BoundedSearch";
-BOOL settings_krw_idle_detach_allowed(void) { return YES; }
+BOOL settings_krw_idle_detach_allowed(void) {
+    return SamaeTerminusLiveTweaksActive() ? NO : YES;
+}
 BOOL settings_krw_reattach_suppressed(void) { return NO; }
 
 // Terminus disables its launchd helper on iOS 27 Terminus and uses the local

@@ -26,6 +26,15 @@ Samae incorporates ideas, protocols, or code adapted from the following open-sou
   - https://github.com/LinkPass888/AirBeep
 - **Nugget / GoldenNugget** — `leminlimez` / `GoldensHQ`, status bar override structure and preference key references.
   - https://github.com/leminlimez/Nugget
+- **Cylinder / Cylinder-Reborn** — Reed Weichler, Ryan Nair and the named effect contributors. The 62 scripted effects and the 9 built-in effects are licensed under **MIT**. The effect scripts are embedded in `Sources/Access/Terminus/Tweaks/CylinderScripts.json`; see `Sources/Access/Terminus/Tweaks/Cylinder/LICENSE-Cylinder`.
+  - https://github.com/ryannair05/Cylinder-Reborn
+- **Lua 5.5.1** — Copyright © 1994–2025 Lua.org, PUC-Rio, licensed under **MIT**. The complete runtime is vendored under `Sources/Access/Terminus/Tweaks/Cylinder/Lua`; see `LICENSE-Lua`.
+  - https://www.lua.org/
+- **Cylinder integration** — `vishalvinjapuri` and the upstream Cyanide contributors. The sampler, recorder glue, SpringBoard binder and UI adaptation are **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Tweaks/SamaeTerminusCylinder*` and `Sources/Access/Terminus/UI/SamaeTerminusCylinderTool.swift`.
+  - https://github.com/vishalvinjapuri/ios-cylinder
+- **Cyanide RepoTweaks engine** — `kolbicz` and contributors, **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Tweaks/SamaeTerminusRepoTweaks.*`. The downloaded JavaScript packages are third-party content supplied by the sources the user adds; they are not authored or endorsed by Samae.
+  - https://github.com/kolbicz/Cyanide-terminus
+- **Powercuff** — original thermal simulation concept and naming by `rpetrich`; Samae's RemoteCall implementation is adapted through the Cyanide Terminus work, **AGPL-3.0-only**.
 
 ## ZIPFoundation
 

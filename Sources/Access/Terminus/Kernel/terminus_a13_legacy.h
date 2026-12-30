@@ -24,6 +24,10 @@ bool TerminusA13LegacySessionSupported(void);
 /// Starts a Legacy session against a non-main SpringBoard thread. The
 /// argument contains a user-readable failure reason when this returns false.
 bool TerminusA13LegacySessionStart(NSString * _Nullable * _Nullable error);
+/// Starts a Legacy session against a named process. SpringBoard keeps the
+/// non-main thread; other targets use their first available thread.
+bool TerminusA13LegacySessionStartForProcess(
+    NSString *processName, NSString * _Nullable * _Nullable error);
 
 /// Restores the target thread and clears the exception action installed by
 /// this session. Idempotent.

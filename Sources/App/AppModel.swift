@@ -93,6 +93,9 @@ final class AppModel: ObservableObject {
     func respring() {
         guard !isRespringing, !isPreparingRespring else { return }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
+        // A live session owns SpringBoard's target thread. Stop its loops and
+        // clean up the live overlays before releasing the kernel for respring.
+        SamaeTerminusLiveMode.shared.stop()
         // A respring can end this process before the background cleanup runs.
         // Release the Terminus kernel/socket carrier first, as Terminus does
         // before its own respring; otherwise the kernel can panic in sbflush

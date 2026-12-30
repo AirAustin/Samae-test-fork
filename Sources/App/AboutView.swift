@@ -75,6 +75,24 @@ struct CreditsView: View {
         ]),
         .init(login: "weichsel", name: "Thomas Zoechling", projects: [
             .init(name: "ZIPFoundation", license: "MIT", url: "https://github.com/weichsel/ZIPFoundation")
+        ]),
+        .init(login: "vishalvinjapuri", name: "vishalvinjapuri", projects: [
+            .init(name: "ios-cylinder", license: "AGPL-3.0", url: "https://github.com/vishalvinjapuri/ios-cylinder")
+        ]),
+        .init(login: "ryannair05", name: "Ryan Nair", projects: [
+            .init(name: "Cylinder-Reborn", license: "MIT", url: "https://github.com/ryannair05/Cylinder-Reborn")
+        ]),
+        .init(login: "rweichler", name: "Reed Weichler", projects: [
+            .init(name: "Cylinder", license: "MIT", url: "https://github.com/rweichler/cylinder")
+        ]),
+        .init(login: "lua", name: "Lua", projects: [
+            .init(name: "Lua 5.5.1", license: "MIT", url: "https://www.lua.org/")
+        ]),
+        .init(login: "rpetrich", name: "rpetrich", projects: [
+            .init(name: "Powercuff", license: "", url: "https://github.com/rpetrich/Powercuff")
+        ]),
+        .init(login: "kolbicz", name: "kolbicz", projects: [
+            .init(name: "Terminus integration", license: "AGPL-3.0", url: "https://github.com/kolbicz")
         ])
     ]
 

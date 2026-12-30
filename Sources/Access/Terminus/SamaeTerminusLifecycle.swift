@@ -52,6 +52,7 @@ final class SamaeTerminusLifecycle {
         generation += 1
         cleanupTask?.cancel()
         cleanupTask = nil
+        SamaeTerminusLiveMode.shared.applicationWillTerminate()
         if SamaeTerminusKernelSessionActive() {
             SamaeTerminusReleaseKernelSession()
             SamaeLog.shared.append("[terminus] Kernel session released before app termination")
@@ -61,6 +62,16 @@ final class SamaeTerminusLifecycle {
 
     private func didEnterBackground() {
         guard SamaeTerminusKernelSessionActive() else { return }
+        // Live Tweaks keeps the session open on purpose. Its silent-audio
+        // assertion is armed at start; verify it before skipping the normal
+        // ten-second release. If it cannot run, fall through to safe cleanup.
+        if SamaeTerminusLiveMode.shared.isActive,
+           SamaeTerminusLiveMode.shared.ensureKeepAliveForBackground() {
+            cleanupTask?.cancel()
+            cleanupTask = nil
+            endBackgroundTask()
+            return
+        }
 
         generation += 1
         let scheduledGeneration = generation
@@ -93,9 +104,11 @@ final class SamaeTerminusLifecycle {
         cleanupTask?.cancel()
         cleanupTask = nil
         endBackgroundTask()
+        SamaeTerminusLiveMode.shared.syncWithNative()
     }
 
     private func releaseAfterBackground() async {
+        guard !SamaeTerminusLiveMode.shared.isActive else { return }
         let didRelease = await Task.detached(priority: .userInitiated) { () -> Bool in
             guard SamaeTerminusKernelSessionActive() else { return false }
             SamaeTerminusReleaseKernelSession()

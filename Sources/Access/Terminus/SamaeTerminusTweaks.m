@@ -33,6 +33,12 @@
 #import "Tweaks/SamaeTerminusOneShotTweaks.h"
 #import "Tweaks/SamaeTerminusLayoutExtras.h"
 #import "Tweaks/SamaeTerminusDragCoefficient.h"
+#import "Tweaks/SamaeTerminusCarPlaySiri.h"
+#import "Tweaks/SamaeTerminusPowercuff.h"
+#import "Tweaks/SamaeTerminusCarrierAlias.h"
+#import "Tweaks/SamaeTerminusFastLockX.h"
+#import "Tweaks/SamaeTerminusCylinder.h"
+#import "Tweaks/SamaeTerminusRepoTweaks.h"
 
 #import <fcntl.h>
 #import <mach/mach.h>
@@ -41,6 +47,8 @@
 #import <sys/mman.h>
 #import <sys/stat.h>
 #import <unistd.h>
+#import <pthread.h>
+#import <stdatomic.h>
 
 static const uint64_t kEntryFlagsOffset = 0x38;
 static const uint32_t kEntryProtMask = 0x70;
@@ -57,6 +65,23 @@ static NSRecursiveLock *TweakLock(void) {
     });
     return lock;
 }
+
+static _Atomic(int) gSamaeLiveActive = 0;
+static _Atomic(int) gSamaeLiveStop = 0;
+static _Atomic(int) gSamaeLiveFailed = 0;
+static _Atomic(int) gSamaeLiveThreadRunning = 0;
+static _Atomic(int) gSamaeLiveThreadStarted = 0;
+static pthread_t gSamaeLiveThread;
+static BOOL gSamaeLiveStatBar = NO;
+static BOOL gSamaeLiveStatCelsius = NO;
+static BOOL gSamaeLiveStatNetwork = NO;
+static BOOL gSamaeLiveStatCPU = NO;
+static BOOL gSamaeLiveStatLabels = NO;
+static BOOL gSamaeLiveStatNetworkOnly = NO;
+static BOOL gSamaeLiveNSBar = NO;
+static NSInteger gSamaeLiveNSBarPosition = 0;
+static BOOL gSamaeLiveNiceBar = NO;
+static BOOL gSamaeLiveRepoTweaks = NO;
 
 static void SetError(NSString **error, NSString *message) {
     if (error) *error = message;
@@ -84,6 +109,10 @@ static BOOL EnsureBackend(NSString **error) {
 }
 
 static BOOL BeginSession(NSString **error) {
+    if (atomic_load(&gSamaeLiveActive)) {
+        SetError(error, @"Live Tweaks mode is active. Stop it before running another Terminus tweak.");
+        return NO;
+    }
     [TweakLock() lock];
     if (!EnsureBackend(error)) {
         [TweakLock() unlock];
@@ -142,6 +171,9 @@ BOOL SamaeTerminusKernelSessionActive(void) {
 }
 
 void SamaeTerminusReleaseKernelSession(void) {
+    if (atomic_load(&gSamaeLiveActive)) {
+        SamaeTerminusStopLiveTweaks();
+    }
     [TweakLock() lock];
     if (TerminusDuoGeneralSessionActive()) {
         TerminusDuoGeneralSessionStop();
@@ -482,6 +514,72 @@ static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
     return ok;
 }
 
+// Cylinder bakes its keyframes in this process while SpringBoard is parked.
+// Let the target main run loop run in short slices during that work so the
+// Home Screen stays responsive, then turn the pump off before closing.
+static BOOL RunCylinderSession(BOOL (^work)(void), NSString **error) {
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta "
+            @"builds. Terminus still provides file access.");
+        return NO;
+    }
+    if (!BeginSession(error)) return NO;
+    if (TerminusDuoRemoteCallSupported()) {
+        if (!EnsureDuoSpringBoardSession(error)) {
+            EndSession();
+            return NO;
+        }
+        const BOOL canPump = TerminusDuoLiveSessionSupported();
+        if (canPump) remote_call_set_live_main_loop_pump(YES, 25);
+        BOOL ok = work();
+        if (canPump) remote_call_set_live_main_loop_pump(NO, 0);
+        TerminusDuoGeneralSessionStop();
+        EndSession();
+        if (!ok) SetError(error, @"Cylinder could not install the effect on this Home Screen.");
+        return ok;
+    }
+    RemoteCallSession *session = [[RemoteCallSession alloc]
+        initWithProcess:@"SpringBoard" useMigFilterBypass:NO];
+    if (!session) {
+        EndSession();
+        const char *reason = remote_call_init_failure_description(
+            remote_call_last_init_failure());
+        SetError(error, [NSString stringWithFormat:
+            @"Terminus could not open a SpringBoard RemoteCall session (%s).",
+            reason ?: "unknown"]);
+        return NO;
+    }
+    __block BOOL ok = NO;
+    remote_call_with_session(session, ^{
+        ok = work();
+    });
+    (void)[session destroyRemoteCall];
+    EndSession();
+    if (!ok) SetError(error, @"Cylinder could not install the effect on this Home Screen.");
+    return ok;
+}
+
+NSArray<NSString *> *SamaeTerminusCylinderEffectNames(void) {
+    return SamaeTerminusCylinderAllEffects();
+}
+
+NSString *SamaeTerminusCylinderAuthorForEffect(NSString *effect) {
+    return SamaeTerminusCylinderEffectAuthor(effect);
+}
+
+BOOL SamaeTerminusApplyCylinder(NSString *effect, NSString **error) {
+    NSString *setting = [effect copy] ?: @"";
+    return RunCylinderSession(^BOOL {
+        return SamaeTerminusCylinderApplyInSession(setting);
+    }, error);
+}
+
+BOOL SamaeTerminusStopCylinder(NSString **error) {
+    return RunCylinderSession(^BOOL {
+        return SamaeTerminusCylinderStopInSession();
+    }, error);
+}
+
 BOOL SamaeTerminusApplySBCustomizer(
     NSInteger dockIcons, NSInteger columns, NSInteger rows, BOOL hideLabels,
     BOOL arrangePages, NSInteger firstPageIcons, NSInteger otherPageIcons,
@@ -649,6 +747,148 @@ BOOL SamaeTerminusEnableJIT(NSString *bundleID, NSString **error) {
     return ran;
 }
 
+BOOL SamaeTerminusApplyCarPlayWithoutSiri(NSString **error) {
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"CarPlay tweaks are not available on iOS 27 beta builds.");
+        return NO;
+    }
+    if (!BeginSession(error)) return NO;
+    SamaeTerminusCarPlaySiriResult result = SamaeTerminusCarPlaySiriFailed;
+    @try {
+        result = SamaeTerminusCarPlaySiriApply();
+    } @catch (NSException *exception) {
+        printf("[CARPLAY] exception: %s\n", exception.reason.UTF8String);
+        result = SamaeTerminusCarPlaySiriFailed;
+    } @finally {
+        EndSession();
+    }
+    if (result == SamaeTerminusCarPlaySiriApplied) return YES;
+    if (result == SamaeTerminusCarPlaySiriNotConnected) {
+        SetError(error, @"CarPlay isn't connected right now. Apply again while the car shows \"CarPlay Not Available\".");
+    } else if (result == SamaeTerminusCarPlaySiriUnsupported) {
+        SetError(error, @"This iOS version has no CarPlay Siri check that Samae knows. Nothing changed.");
+    } else {
+        SetError(error, @"CarPlay didn't accept the change. Check the session log for details.");
+    }
+    return NO;
+}
+
+BOOL SamaeTerminusApplyPowercuff(NSString *level, NSString **error) {
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"Powercuff is not available on iOS 27 beta builds.");
+        return NO;
+    }
+    static NSSet<NSString *> *valid;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        valid = [NSSet setWithArray:@[@"off", @"nominal", @"light", @"moderate", @"heavy"]];
+    });
+    NSString *value = level.lowercaseString;
+    if (![valid containsObject:value]) {
+        SetError(error, @"Choose a Powercuff level: off, nominal, light, moderate or heavy.");
+        return NO;
+    }
+    if (!BeginSession(error)) return NO;
+    BOOL ok = NO;
+    @try {
+        ok = SamaeTerminusPowercuffApply(value.UTF8String);
+    } @catch (NSException *exception) {
+        printf("[POWERCUFF] exception: %s\n", exception.reason.UTF8String);
+        ok = NO;
+    } @finally {
+        EndSession();
+    }
+    if (!ok) {
+        SetError(error, @"thermalmonitord didn't accept the Powercuff level. Check the session log.");
+    }
+    return ok;
+}
+
+BOOL SamaeTerminusNamedProcessSessionsSupported(void) {
+    return TerminusDuoRemoteCallSupported() &&
+           !terminus_backend_file_tools_only();
+}
+
+BOOL SamaeTerminusApplyCarrierAlias(NSArray<NSDictionary<NSString *, NSString *> *> *rules,
+                                    NSString **error) {
+    NSArray *copy = rules ? [rules copy] : @[];
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusCarrierAliasApplyInSession(copy);
+    }, error);
+}
+
+BOOL SamaeTerminusStopCarrierAlias(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusCarrierAliasStopInSession();
+    }, error);
+}
+
+static SamaeTerminusFastLockXConfig SamaeTerminusFastLockXConfigMake(
+    BOOL pulse, BOOL unlock, BOOL diagnosticLogging, double retryIntervalSeconds) {
+    if (!isfinite(retryIntervalSeconds) || retryIntervalSeconds <= 0.0) {
+        retryIntervalSeconds = 0.3;
+    }
+    if (retryIntervalSeconds < 0.1) retryIntervalSeconds = 0.1;
+    if (retryIntervalSeconds > 2.0) retryIntervalSeconds = 2.0;
+    SamaeTerminusFastLockXConfig config = {
+        .pulseBiometricRetry = pulse,
+        .attemptUnlock = unlock,
+        .blockOnMusic = false,
+        .blockOnFlashlight = false,
+        .blockOnLowPowerMode = false,
+        .diagnosticLogging = diagnosticLogging,
+        .retryIntervalSeconds = retryIntervalSeconds,
+    };
+    return config;
+}
+
+BOOL SamaeTerminusEnableFastLockX(BOOL diagnosticLogging,
+                                  double retryIntervalSeconds,
+                                  NSString **error) {
+    SamaeTerminusFastLockXConfig config =
+        SamaeTerminusFastLockXConfigMake(YES, YES, diagnosticLogging,
+                                         retryIntervalSeconds);
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusFastLockXEnableAlwaysOnInSession(config);
+    }, error);
+}
+
+BOOL SamaeTerminusDisableFastLockX(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusFastLockXDisableAlwaysOnInSession();
+    }, error);
+}
+
+BOOL SamaeTerminusProbeFastLockX(NSString **error) {
+    __block BOOL available = NO;
+    BOOL ran = RunSpringBoardSession(^BOOL {
+        available = SamaeTerminusFastLockXProbeInSession();
+        return YES;
+    }, error);
+    if (!ran) return NO;
+    if (!available) {
+        SetError(error, @"FastLockX Lite couldn't find the required Lock Screen classes or unlock selectors on this iOS build.");
+        return NO;
+    }
+    return YES;
+}
+
+BOOL SamaeTerminusTestFastLockX(BOOL diagnosticLogging,
+                                double retryIntervalSeconds,
+                                NSString **error) {
+    SamaeTerminusFastLockXConfig config =
+        SamaeTerminusFastLockXConfigMake(YES, YES, diagnosticLogging,
+                                         retryIntervalSeconds);
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusFastLockXRunInSession(config);
+    }, error);
+}
+
+NSArray<NSDictionary<NSString *, NSString *> *> *
+SamaeTerminusCleanedCarrierAliasRules(NSArray<NSDictionary<NSString *, NSString *> *> *rules) {
+    return SamaeTerminusCarrierAliasCleanRules(rules ?: @[]);
+}
+
 // MARK: - One-shot SpringBoard tweaks
 
 typedef bool (*SamaeTerminusTweakApplyFunction)(void);
@@ -737,4 +977,378 @@ BOOL SamaeTerminusRestoreLayoutExtras(NSString **error) {
 
 void SamaeTerminusPrepareLayoutExtras(void) {
     SamaeTerminusLayoutExtrasPrepareDeviceInfo();
+}
+
+// MARK: - Live Tweaks session
+
+static NiceBarLiteConfig SamaeTerminusLiveDefaultNiceBarConfig(void) {
+    NiceBarLiteConfig cfg;
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.celsius = true;
+    cfg.updateMask = UINT32_MAX;
+    for (int i = 0; i < NiceBarLiteSlotCount; i++) {
+        cfg.slots[i].customText = "";
+        cfg.slots[i].timeFormat = "HH:mm";
+        cfg.slots[i].weatherText = "Weather --";
+        cfg.slots[i].systemLanguage = "en";
+    }
+    cfg.slots[NiceBarLiteSlotTopLeft].kind = NiceBarLiteContentTimeFormat;
+    cfg.slots[NiceBarLiteSlotTopRight].kind = NiceBarLiteContentSystem;
+    cfg.slots[NiceBarLiteSlotTopRight].systemItem = NiceBarLiteSystemBatteryPercent;
+    cfg.slots[NiceBarLiteSlotBottomLeft].kind = NiceBarLiteContentSystem;
+    cfg.slots[NiceBarLiteSlotBottomLeft].systemItem = NiceBarLiteSystemFreeRAM;
+    return cfg;
+}
+
+static void *SamaeTerminusLiveTweaksLoop(void *argument) {
+    (void)argument;
+    int failures = 0;
+    while (!atomic_load(&gSamaeLiveStop)) {
+        if (!remote_call_duo_session_active()) {
+            atomic_store(&gSamaeLiveFailed, 1);
+            break;
+        }
+        BOOL roundOK = YES;
+        if (gSamaeLiveStatBar) {
+            roundOK &= SamaeTerminusStatBarApplyInSession(gSamaeLiveStatCelsius,
+                gSamaeLiveStatNetwork, gSamaeLiveStatCPU, gSamaeLiveStatLabels,
+                gSamaeLiveStatNetworkOnly);
+        }
+        if (gSamaeLiveNSBar) {
+            roundOK &= SamaeTerminusNSBarApplyInSession((NSBarPosition)gSamaeLiveNSBarPosition);
+        }
+        if (gSamaeLiveNiceBar) {
+            NiceBarLiteConfig cfg = SamaeTerminusLiveDefaultNiceBarConfig();
+            roundOK &= SamaeTerminusNiceBarLiteApplyInSession(cfg);
+        }
+        if (roundOK) {
+            failures = 0;
+        } else if (++failures >= 3) {
+            atomic_store(&gSamaeLiveFailed, 1);
+            break;
+        }
+        for (int i = 0; i < 10 && !atomic_load(&gSamaeLiveStop); i++) {
+            usleep(100000);
+        }
+    }
+    atomic_store(&gSamaeLiveThreadRunning, 0);
+    return NULL;
+}
+
+BOOL SamaeTerminusLiveTweaksSupported(void) {
+    return TerminusDuoLiveSessionSupported() ? YES : NO;
+}
+
+BOOL SamaeTerminusLiveTweaksActive(void) {
+    return atomic_load(&gSamaeLiveActive) != 0;
+}
+
+BOOL SamaeTerminusLiveTweaksHealthy(void) {
+    return atomic_load(&gSamaeLiveActive) != 0 &&
+           !atomic_load(&gSamaeLiveFailed) &&
+           atomic_load(&gSamaeLiveThreadStarted) != 0;
+}
+
+BOOL SamaeTerminusStartLiveTweaks(
+    BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
+    BOOL statLabels, BOOL statNetworkOnly,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar, BOOL repoTweaks,
+    NSString **error) {
+    if (atomic_load(&gSamaeLiveActive)) {
+        SetError(error, @"Live Tweaks mode is already running.");
+        return NO;
+    }
+    if (!statBar && !nsBar && !niceBar && !repoTweaks) {
+        SetError(error, @"Select at least one live tweak to run.");
+        return NO;
+    }
+    if (terminus_backend_file_tools_only()) {
+        SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta builds.");
+        return NO;
+    }
+    if (!TerminusDuoLiveSessionSupported()) {
+        SetError(error, @"Live Tweaks needs the local Duo SpringBoard session and its main-run-loop pump.");
+        return NO;
+    }
+    if (!BeginSession(error)) return NO;
+    if (TerminusDuoSessionUsedUp()) {
+        EndSession();
+        SetError(error, @"Reopen Samae before starting Live Tweaks. Terminus allows one SpringBoard session per launch.");
+        return NO;
+    }
+    if (!EnsureDuoSpringBoardSession(error)) {
+        EndSession();
+        return NO;
+    }
+
+    gSamaeLiveStatBar = statBar;
+    gSamaeLiveStatCelsius = statCelsius;
+    gSamaeLiveStatNetwork = statNetwork;
+    gSamaeLiveStatCPU = statCPU;
+    gSamaeLiveStatLabels = statLabels;
+    gSamaeLiveStatNetworkOnly = statNetworkOnly;
+    gSamaeLiveNSBar = nsBar;
+    gSamaeLiveNSBarPosition = nsBarPosition;
+    gSamaeLiveNiceBar = niceBar;
+    gSamaeLiveRepoTweaks = repoTweaks;
+    atomic_store(&gSamaeLiveStop, 0);
+    atomic_store(&gSamaeLiveFailed, 0);
+    atomic_store(&gSamaeLiveActive, 1);
+    remote_call_set_live_main_loop_pump(YES, 25);
+
+    BOOL initialOK = YES;
+    if (statBar) {
+        initialOK &= SamaeTerminusStatBarApplyInSession(statCelsius, statNetwork,
+            statCPU, statLabels, statNetworkOnly);
+    }
+    if (nsBar) {
+        initialOK &= SamaeTerminusNSBarApplyInSession((NSBarPosition)nsBarPosition);
+    }
+    if (niceBar) {
+        NiceBarLiteConfig cfg = SamaeTerminusLiveDefaultNiceBarConfig();
+        initialOK &= SamaeTerminusNiceBarLiteApplyInSession(cfg);
+    }
+    if (repoTweaks && initialOK) {
+        initialOK = samaeTerminusRepo_apply_in_session();
+    }
+    if (!initialOK) {
+        if (nsBar) (void)SamaeTerminusNSBarStopInSession();
+        if (niceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
+        if (statBar) (void)SamaeTerminusStatBarStopInSession();
+        if (repoTweaks) (void)samaeTerminusRepo_stop_in_session();
+        remote_call_set_live_main_loop_pump(NO, 0);
+        TerminusDuoGeneralSessionStop();
+        atomic_store(&gSamaeLiveActive, 0);
+        EndSession();
+        SetError(error, @"SpringBoard did not accept the selected live tweaks.");
+        return NO;
+    }
+    atomic_store(&gSamaeLiveThreadRunning, 1);
+    if (pthread_create(&gSamaeLiveThread, NULL,
+                       SamaeTerminusLiveTweaksLoop, NULL) != 0) {
+        atomic_store(&gSamaeLiveThreadRunning, 0);
+        if (nsBar) (void)SamaeTerminusNSBarStopInSession();
+        if (niceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
+        if (statBar) (void)SamaeTerminusStatBarStopInSession();
+        if (repoTweaks) (void)samaeTerminusRepo_stop_in_session();
+        remote_call_set_live_main_loop_pump(NO, 0);
+        TerminusDuoGeneralSessionStop();
+        atomic_store(&gSamaeLiveActive, 0);
+        EndSession();
+        SetError(error, @"Live Tweaks could not start its update loop.");
+        return NO;
+    }
+    atomic_store(&gSamaeLiveThreadStarted, 1);
+    EndSession();
+    return YES;
+}
+
+void SamaeTerminusStopLiveTweaks(void) {
+    if (!atomic_load(&gSamaeLiveActive)) return;
+    atomic_store(&gSamaeLiveStop, 1);
+    // Wait for the update thread to finish its current tick. The thread does
+    // not hold TweakLock while it works, so join it before taking the lock.
+    if (atomic_load(&gSamaeLiveThreadStarted)) {
+        (void)pthread_join(gSamaeLiveThread, NULL);
+        atomic_store(&gSamaeLiveThreadStarted, 0);
+    }
+    atomic_store(&gSamaeLiveThreadRunning, 0);
+    [TweakLock() lock];
+    if (TerminusDuoGeneralSessionActive()) {
+        if (gSamaeLiveNSBar) (void)SamaeTerminusNSBarStopInSession();
+        if (gSamaeLiveNiceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
+        if (gSamaeLiveStatBar) (void)SamaeTerminusStatBarStopInSession();
+        if (gSamaeLiveRepoTweaks) (void)samaeTerminusRepo_stop_in_session();
+    }
+    remote_call_set_live_main_loop_pump(NO, 0);
+    if (TerminusDuoGeneralSessionActive()) {
+        TerminusDuoGeneralSessionStop();
+    }
+    atomic_store(&gSamaeLiveActive, 0);
+    atomic_store(&gSamaeLiveFailed, 0);
+    atomic_store(&gSamaeLiveStop, 0);
+    [TweakLock() unlock];
+}
+
+// MARK: - Tweak sources
+
+static NSString * const kSamaeRepoURLsKey = @"SamaeTerminusRepoURLs";
+static NSString * const kSamaeRepoCachesKey = @"SamaeTerminusRepoCaches";
+
+static BOOL SamaeTerminusRepoSyncFetch(NSString *url, BOOL add,
+                                       NSString **error) {
+    if (!url.length) {
+        SetError(error, @"Enter a source URL.");
+        return NO;
+    }
+    __block BOOL finished = NO, ok = NO;
+    __block NSString *message = nil;
+    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+    void (^completion)(BOOL, NSString *) = ^(BOOL success, NSString *text) {
+        ok = success;
+        message = [text copy];
+        finished = YES;
+        dispatch_semaphore_signal(sem);
+    };
+    if (add) {
+        samaeTerminusRepo_add_repo(url, completion);
+    } else {
+        samaeTerminusRepo_refresh_repo(url, completion);
+    }
+    long timedOut = dispatch_semaphore_wait(sem,
+        dispatch_time(DISPATCH_TIME_NOW, 30 * NSEC_PER_SEC));
+    if (timedOut != 0 || !finished) {
+        SetError(error, @"The source did not answer within 30 seconds.");
+        return NO;
+    }
+    if (!ok) {
+        SetError(error, message.length ? message : @"The source could not be loaded.");
+        return NO;
+    }
+    return YES;
+}
+
+BOOL SamaeTerminusRepoAddSource(NSString *url, NSString **error) {
+    NSString *value = [url stringByTrimmingCharactersInSet:
+                       NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    return SamaeTerminusRepoSyncFetch(value, YES, error);
+}
+
+BOOL SamaeTerminusRepoRefreshSource(NSString *url, NSString **error) {
+    return SamaeTerminusRepoSyncFetch(url, NO, error);
+}
+
+NSArray<NSString *> *SamaeTerminusRepoSources(void) {
+    id raw = [NSUserDefaults.standardUserDefaults objectForKey:kSamaeRepoURLsKey];
+    if (![raw isKindOfClass:NSArray.class]) return @[];
+    NSMutableArray<NSString *> *out = [NSMutableArray array];
+    for (id value in (NSArray *)raw) {
+        if ([value isKindOfClass:NSString.class]) [out addObject:value];
+    }
+    return out;
+}
+
+static NSDictionary *SamaeTerminusRepoCaches(void) {
+    id raw = [NSUserDefaults.standardUserDefaults objectForKey:kSamaeRepoCachesKey];
+    return [raw isKindOfClass:NSDictionary.class] ? raw : @{};
+}
+
+NSArray<NSDictionary<NSString *, id> *> *SamaeTerminusRepoPackages(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSDictionary *caches = SamaeTerminusRepoCaches();
+    NSMutableArray<NSDictionary<NSString *, id> *> *out = [NSMutableArray array];
+    for (NSString *url in SamaeTerminusRepoSources()) {
+        NSDictionary *repo = [caches[url] isKindOfClass:NSDictionary.class] ? caches[url] : nil;
+        NSArray *tweaks = [repo[@"tweaks"] isKindOfClass:NSArray.class] ? repo[@"tweaks"] : @[];
+        for (NSDictionary *tweak in tweaks) {
+            if (![tweak isKindOfClass:NSDictionary.class]) continue;
+            NSString *tweakID = [tweak[@"id"] isKindOfClass:NSString.class] ? tweak[@"id"] : @"";
+            if (!tweakID.length) continue;
+            NSString *enabledKey = samaeTerminusRepo_enabled_defaults_key(url, tweakID);
+            NSString *versionKey = samaeTerminusRepo_installed_version_key(url, tweakID);
+            NSString *unsupported = samaeTerminusRepo_unsupported_reason(tweak) ?: @"";
+            NSString *note = samaeTerminusRepo_compatibility_note(tweak) ?: @"";
+            [out addObject:@{
+                @"sourceURL": url,
+                @"repoName": [repo[@"repoName"] isKindOfClass:NSString.class]
+                    ? repo[@"repoName"] : url,
+                @"repoAuthor": [repo[@"author"] isKindOfClass:NSString.class]
+                    ? repo[@"author"] : @"",
+                @"id": tweakID,
+                @"name": [tweak[@"name"] isKindOfClass:NSString.class]
+                    ? tweak[@"name"] : tweakID,
+                @"detail": [tweak[@"description"] isKindOfClass:NSString.class]
+                    ? tweak[@"description"] : @"",
+                @"version": [tweak[@"version"] isKindOfClass:NSString.class]
+                    ? tweak[@"version"] : @"",
+                @"author": [tweak[@"author"] isKindOfClass:NSString.class]
+                    ? tweak[@"author"] : @"",
+                @"symbol": [tweak[@"symbol"] isKindOfClass:NSString.class]
+                    ? tweak[@"symbol"] : @"puzzlepiece.extension",
+                @"scriptURL": [tweak[@"scriptURL"] isKindOfClass:NSString.class]
+                    ? tweak[@"scriptURL"] : @"",
+                @"installed": @([d boolForKey:enabledKey]),
+                @"installedVersion": [d stringForKey:versionKey] ?: @"",
+                @"unsupportedReason": unsupported,
+                @"compatibilityNote": note,
+            }];
+        }
+    }
+    return out;
+}
+
+void SamaeTerminusRepoRemoveSource(NSString *url) {
+    if (!url.length) return;
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSArray *savedSources = SamaeTerminusRepoSources();
+    NSDictionary *savedCaches = SamaeTerminusRepoCaches();
+    NSMutableArray *urls = [[savedSources mutableCopy] ?: [NSMutableArray array] mutableCopy];
+    NSMutableDictionary *caches = [[savedCaches mutableCopy] ?: [NSMutableDictionary dictionary] mutableCopy];
+    NSDictionary *repo = [caches[url] isKindOfClass:NSDictionary.class] ? caches[url] : nil;
+    NSArray *tweaks = [repo[@"tweaks"] isKindOfClass:NSArray.class] ? repo[@"tweaks"] : @[];
+    for (NSDictionary *tweak in tweaks) {
+        if (![tweak isKindOfClass:NSDictionary.class]) continue;
+        NSString *tweakID = [tweak[@"id"] isKindOfClass:NSString.class] ? tweak[@"id"] : @"";
+        if (!tweakID.length) continue;
+        [d removeObjectForKey:samaeTerminusRepo_enabled_defaults_key(url, tweakID)];
+        [d removeObjectForKey:samaeTerminusRepo_installed_version_key(url, tweakID)];
+        [d removeObjectForKey:samaeTerminusRepo_script_defaults_key(url, tweakID)];
+        [d removeObjectForKey:samaeTerminusRepo_values_defaults_key(url, tweakID)];
+    }
+    [urls removeObject:url];
+    [caches removeObjectForKey:url];
+    [d setObject:urls forKey:kSamaeRepoURLsKey];
+    [d setObject:caches forKey:kSamaeRepoCachesKey];
+    samaeTerminusRepo_note_source_removed_by_user(url);
+    [d synchronize];
+}
+
+BOOL SamaeTerminusRepoInstallTweak(NSString *repoURL, NSString *tweakID,
+                                   NSString *scriptURL, NSString *version,
+                                   NSString **error) {
+    if (SamaeTerminusLiveTweaksActive()) {
+        SetError(error, @"Stop Live Tweaks before installing or removing downloaded tweaks.");
+        return NO;
+    }
+    if (!repoURL.length || !tweakID.length || !scriptURL.length) {
+        SetError(error, @"The package is missing a source, identifier or script URL.");
+        return NO;
+    }
+    NSString *message = nil;
+    if (!samaeTerminusRepo_download_script_sync(repoURL, tweakID, scriptURL,
+                                               25.0, &message)) {
+        SetError(error, message.length ? message : @"The tweak script could not be downloaded.");
+        return NO;
+    }
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSString *script = [d stringForKey:samaeTerminusRepo_script_defaults_key(repoURL, tweakID)];
+    if (!script.length) {
+        SetError(error, @"The downloaded tweak script is empty.");
+        return NO;
+    }
+    [d setBool:YES forKey:samaeTerminusRepo_enabled_defaults_key(repoURL, tweakID)];
+    [d setObject:(version ?: @"") forKey:samaeTerminusRepo_installed_version_key(repoURL, tweakID)];
+    [d synchronize];
+    return YES;
+}
+
+BOOL SamaeTerminusRepoUninstallTweak(NSString *repoURL, NSString *tweakID) {
+    if (!repoURL.length || !tweakID.length) return NO;
+    if (SamaeTerminusLiveTweaksActive()) return NO;
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [d setBool:NO forKey:samaeTerminusRepo_enabled_defaults_key(repoURL, tweakID)];
+    [d removeObjectForKey:samaeTerminusRepo_installed_version_key(repoURL, tweakID)];
+    [d synchronize];
+    return YES;
+}
+
+NSInteger SamaeTerminusRepoInstalledCount(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSInteger count = 0;
+    for (NSDictionary *pkg in SamaeTerminusRepoPackages()) {
+        if ([d boolForKey:samaeTerminusRepo_enabled_defaults_key(pkg[@"sourceURL"], pkg[@"id"])]) {
+            count++;
+        }
+    }
+    return count;
 }

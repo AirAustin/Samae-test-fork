@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "version": "3.6",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.6\n\nDevice-level tweaks, live sessions, third-party tweak sources and Cylinder.\n\n## Device Tweaks\n\n- **CarPlay without Siri** lifts CarPlay's Siri lock-out for the current connection; Siri stays off.\n- **Powercuff** sets thermalmonitord's simulated thermal level: off, nominal, light, moderate or heavy.\n- **Carrier Alias** shows custom names for carriers in the status bar, Lock Screen and Control Center, keyed by carrier name rather than SIM slot.\n- **FastLockX Lite** arms the SpringBoard Face ID retry pulse and unlock request timers, with a retry interval, diagnostics, test pulse and support probe.\n- CarPlay and Powercuff require the Duo engine. Carrier Alias and FastLockX Lite also work on the A13 legacy SpringBoard path.\n\n## Live Tweaks\n\n- An opt-in mode keeps one local Duo SpringBoard session open while StatBar, NSBar and NiceBar Lite update every second.\n- The main-run-loop pump keeps SpringBoard responsive between calls. A silent-audio background keep-alive, interruption handling and lifecycle cleanup are included.\n- Live mode can also run installed downloaded JavaScript tweaks.\n- Terminus allows one SpringBoard session per launch. The UI warns that Samae must stay running, battery use is higher, and force-quitting can freeze SpringBoard until iOS restarts it.\n\n## Tweak Sources and Install Queue\n\n- Add HTTPS repository sources, refresh them, browse packages, and remove sources.\n- Queue installs, updates and removals; a safe-area bottom bar shows the pending count and opens the review sheet.\n- Applying downloads the current JavaScript file. Applying one row changes only that package; applying all keeps failed rows for retry.\n- Downloaded scripts run only from Live Tweaks after an explicit third-party-code warning. Install/uninstall is blocked while a live session is using scripts.\n\n## Cylinder\n\n- 71 Home Screen page effects: 9 built-in and 62 scripted, with search and ordered combination.\n- Effects are baked in Samae and installed once through RemoteCall; no hooks are injected. Applying or removing uses the launch's one SpringBoard session.\n- Cylinder, Lua 5.5.1, script and engine notices are included.\n\n## Engine\n\n- Named Duo target sessions for CarPlay and thermalmonitord, A13 named-target support for the guarded CarPlay path, newer-process lookup, and fail-closed RemoteCall target checks.\n\n## Build\n\n- Version **3.6 (20)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "antenna.radiowaves.left.and.right",
+          "title": "Device Tweaks",
+          "detail": "CarPlay without Siri, Powercuff, Carrier Alias and FastLockX Lite, with editors and lifecycle handling."
+        },
+        {
+          "icon": "bolt.horizontal.circle.fill",
+          "title": "Live Tweaks",
+          "detail": "A persistent Duo session with a main-run-loop pump, background audio keep-alive, and runnable downloaded tweaks."
+        },
+        {
+          "icon": "tray.and.arrow.down.fill",
+          "title": "Tweak Sources",
+          "detail": "Add HTTPS sources, browse and download packages, and apply an install/update/removal queue."
+        },
+        {
+          "icon": "cube.transparent",
+          "title": "Cylinder",
+          "detail": "71 Home Screen page effects, with search, ordered combination and one-shot Apply/Remove."
+        }
+      ]
+    },
+    {
       "version": "3.5",
       "date": "2026-12-30",
       "notes": "# Samae 3.5\n\nThe applicable fixes and tweaks from upstream Terminus Beta 7, plus fixes to Samae's file-based tools.\n\n## Terminus Beta 7 engine\n\n- Corrected the iOS 27 `p_ucred` offset so the sandbox-label walk no longer fails.\n- Updated the iPhone 15 Pro and iPhone 15 Pro Max `24A446` process anchors and the `24B119` `allproc` anchor, and added the iPhone 18 anchors from upstream. This addresses the restart reported on iPhone 15 Pro models running iOS 27.0.1.\n- RemoteCall now keeps the canonical NO_PTRAUTH path on hosts without working local PAC signing, such as an arm64-hosted LiveContainer install. The standalone arm64e path is unchanged.\n- Terminus process lookups now decode process-list pointers through the pointer-aware reader.\n\n## File access\n\n- The 3-App Bypass, Configuration Profiles (including Supervision) and MobileGestalt cache request a Terminus sandbox extension for their exact path when the broad root tokens are not enough.\n- Immutable and append file flags are cleared and restored around 3-App Bypass and configuration-profile writes.\n- 3-App Bypass restores each bundle's original owner, mode and flags.\n\n## Tweaks\n\n- Double-Tap to Lock now attaches to the whole Home Screen, with page-level catchers as a fallback, and removes old catchers. It should keep working after installing apps.\n- SBCustomizer now finds the iPhone Duo Dock through the root, folder and floating-Dock views, patches portrait and landscape layout providers, and refreshes every Scene's floating Dock.\n\n## Build\n\n- Version **3.5 (19)**, arm64e.\n",

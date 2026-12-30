@@ -38,6 +38,7 @@
 #import "../Kernel/krw.h"
 #import "../Kernel/offsets.h"
 #import "../Engine/Sources/KRW/duo_milestone.h"
+#import "../Engine/Sources/KRW/rc_layout.h"
 #import "../Kernel/kutils.h"
 #import "../Kernel/terminus_backend.h"
 #import "../Kernel/terminus_a13_legacy.h"
@@ -970,6 +971,12 @@ bool remote_call_run_main_loop(unsigned milliseconds) {
     printf("[DUO] run loop for %u ms failed: %s\n", milliseconds,
            error.localizedDescription.UTF8String ?: "unknown");
     return false;
+}
+
+void remote_call_set_live_main_loop_pump(bool enabled, unsigned sliceMs) {
+    if (!remote_call_duo_session_active()) return;
+    if (terminus_backend_is_helper_client()) return;
+    krw_duo_general_set_live_pump(enabled, sliceMs);
 }
 static uint64_t g_rc_total_calls = 0;
 
@@ -5257,6 +5264,42 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
                legacyError.UTF8String ?: "unknown error");
         log_user("[RC] A13 Legacy session failed: %s\n",
                  legacyError.UTF8String ?: "unknown error");
+        remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
+        return -1;
+    }
+    // CarPlay is the other A13 target with a per-process Legacy session.
+    if (process && strcmp(process, "CarPlay") == 0 &&
+        TerminusA13LegacyDevice()) {
+        if (!TerminusA13LegacySessionSupported()) {
+            NSString *reason = TerminusA13LegacyNeedsRestart()
+                ? @"A13 Legacy RemoteCall needs a device restart"
+                : @"A13 Legacy RemoteCall is not available";
+            printf("[A13 LEGACY] %s\n", reason.UTF8String);
+            log_user("[RC] %s\n", reason.UTF8String);
+            remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
+            return -1;
+        }
+        if (RCDemoPIDForName(process) <= 1) {
+            remote_call_note_init_failure(RemoteCallInitFailureProcessMissing, 0);
+            return -1;
+        }
+        NSString *legacyError = nil;
+        if (TerminusA13LegacySessionStartForProcess(@(process), &legacyError)) return 0;
+        printf("[A13 LEGACY] CarPlay session start failed: %s\n",
+               legacyError.UTF8String ?: "unknown error");
+        log_user("[RC] A13 Legacy CarPlay session failed: %s\n",
+                 legacyError.UTF8String ?: "unknown error");
+        remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
+        return -1;
+    }
+    // The older engine below was written for iOS 26 and earlier. On Terminus
+    // targets other processes are reached with a named Duo session, or not at
+    // all.
+    if (terminus_backend_target_supported() &&
+        (!process || strcmp(process, "SpringBoard") != 0)) {
+        printf("[RC] %s can't be reached this way on iOS 27\n", process ?: "?");
+        log_user("[RC] Connecting to %s isn't available on iOS 27 yet. Nothing was changed.\n",
+                 process ?: "this process");
         remote_call_note_init_failure(RemoteCallInitFailureOther, 0);
         return -1;
     }

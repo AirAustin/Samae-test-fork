@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.5-blue" alt="Source version 3.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.6-blue" alt="Source version 3.6"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,19 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.5** ports the applicable fixes and tweaks from the upstream Terminus Beta 7 release onto 3.4’s icon, keyboard, font, clock and Home Screen tools. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
+Version **3.6** adds device-level tweaks, a live-session mode, user-added tweak sources with a download queue, and Cylinder page effects. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-35) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-36) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.6
+
+- **Device Tweaks.** New **CarPlay without Siri**, **Powercuff**, **Carrier Alias** and **FastLockX Lite** tools, with editors and warnings. CarPlay and Powercuff need the Duo engine; Carrier Alias and FastLockX Lite also work on the A13 legacy SpringBoard path.
+- **Live Tweaks.** An opt-in mode that keeps one SpringBoard session open and refreshes **StatBar**, **NSBar** and **NiceBar Lite** while you use other apps. It includes a background-audio keep-alive, a main-run-loop pump so SpringBoard stays responsive, and stops before every respring. It can also run installed downloaded JavaScript tweaks. One SpringBoard session per launch; force-quitting live mode can freeze SpringBoard, so the UI warns and offers an explicit Stop action.
+- **Tweak Sources and Install Queue.** Add HTTPS repository sources, refresh and browse packages, and queue installs, updates and removals. Applying a queue row downloads the JavaScript file; applying all only clears successful rows. Downloads run only from Live Tweaks and never while a live session is already using scripts.
+- **Cylinder (experimental).** 71 Home Screen page effects (9 built-in and 62 scripted), with search and ordered combination. The effect is baked in Samae and installed once through RemoteCall; no hooks are injected. Cylinder and Lua notices are included.
+- **Terminus Beta 7 engine additions.** Named Duo sessions for CarPlay and thermalmonitord, A13 named-target support for the guarded CarPlay path, newer-process lookup, and safer RemoteCall target checks.
 
 ## What’s new in 3.5
 
@@ -142,6 +150,10 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 | **Liquid Glass** | Dedicated switches for Liquid Glass behavior across the system, including glass dock, buttons, and Lock Screen appearance. |
 | **System Tweaks** | A large set of hidden preference toggles grouped across animations, display, Safari, clipboard, accessibility, writing direction, AirDrop, Dynamic Island, Lock Screen, power, date and time, and more. Search the full list. |
 | **Hidden SpringBoard Settings** | Quick switches for normally hidden SpringBoard and system preference keys, including Show Touches, Show Build Version, Metal HUD, Low Battery alerts, breadcrumbs, lock after respring, paste sounds and notifications, App Store and Notes debug gestures, and Reduce Motion. Values are read from cfprefsd where possible and written as verified plists. |
+| **Device Tweaks** | CarPlay without Siri, Powercuff thermal levels, Carrier Alias names and FastLockX Lite Always On. CarPlay and Powercuff need the Duo engine; Carrier Alias and FastLockX Lite also work through the A13 legacy SpringBoard path. |
+| **Live Tweaks** | Keep StatBar, NSBar and NiceBar Lite updating while you use other apps. Holds one local Duo SpringBoard session with a main-run-loop pump and a background-audio keep-alive; also runs installed downloaded JavaScript tweaks. One session per Samae launch. |
+| **Tweak Sources** | Add HTTPS repository JSON sources, refresh and browse packages, download installs/updates, and apply an install/removal queue from a safe-area bottom bar. Downloaded JavaScript runs only from Live Tweaks, with explicit third-party-code warnings. |
+| **Cylinder** | Experimental 71-effect Home Screen page animation picker, with search and ordered combination. Effects are baked in Samae and installed once through RemoteCall; the effect is removed by Apply/Remove or a respring. |
 | **Experimental** | Diagnostic profile keys and experimental toggles, including iOS 27.3 keys that can be tried on other versions. |
 | **UIKit** | Edit private UIKit keys per app or globally. Options now show readable names and descriptions; the app chooser has search, a global entry, and a custom bundle ID field. |
 | **MobileGestalt** | Enable or disable device capability flags across built-in, experimental, and saved custom entries. Search the list; an automatic backup is created before the first change, and changes require a full restart. |
@@ -202,7 +214,7 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 | **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
 | **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
 
-- **Bundled Terminus:** Terminus includes the applicable fixes and tweaks from upstream Beta 7 (`43efef8`), on top of the 560-profile integration from Beta 6 (`620b70d`). It carries 560 exact machine/build profiles, with 151 on the default allowlist and 21 more available through **Experimental Terminus**; iOS 27.0–27.2 beta iPhones get file tools only, except iPhone 16 Pro Max (`iPhone17,2`) on 27.2 beta 2 (`24B5089g`), which supports tweaks. The first run downloads and caches the exact kernelcache, recovers KASLR, and then establishes the ANE persistent carrier. A13 targets use the 39-bit Legacy RemoteCall; newer targets use the 42-bit Duo session. Beta 7 contributes the corrected iOS 27 `p_ucred`, A17 `24A446` process anchors, iPhone 18 anchors, pointer-aware list decoding, the no-PAC fallback, Double-Tap Home and iPhone Duo Dock fixes. Samae keeps its iOS 26 support and does not import upstream-only tools or the iOS 27-only release floor. See [Terminus device support](docs/terminus-device-support.md). The device-profile database is in `tools/terminus/device_profiles` and the generated [support matrix](SUPPORT-MATRIX.md).
+- **Bundled Terminus:** Terminus includes the applicable fixes and tweaks from upstream Beta 7 (`43efef8`), on top of the 560-profile integration from Beta 6 (`620b70d`). It carries 560 exact machine/build profiles, with 151 on the default allowlist and 21 more available through **Experimental Terminus**; iOS 27.0–27.2 beta iPhones get file tools only, except iPhone 16 Pro Max (`iPhone17,2`) on 27.2 beta 2 (`24B5089g`), which supports tweaks. The first run downloads and caches the exact kernelcache, recovers KASLR, and then establishes the ANE persistent carrier. A13 targets use the 39-bit Legacy RemoteCall; newer targets use the 42-bit Duo session. Beta 7 contributes the corrected iOS 27 `p_ucred`, A17 `24A446` process anchors, iPhone 18 anchors, pointer-aware list decoding, the no-PAC fallback, Double-Tap Home and iPhone Duo Dock fixes. Samae keeps its iOS 26 support and does not import upstream-only App Decrypt or the iOS 27-only release floor. CarPlay without Siri, Powercuff, FastLockX Lite, Carrier Alias, live-tweaks mode, the source/queue UI and Cylinder are included as dedicated Samae tools. See [Terminus device support](docs/terminus-device-support.md). The device-profile database is in `tools/terminus/device_profiles` and the generated [support matrix](SUPPORT-MATRIX.md).
 - **Automatic fallback:** A failed Terminus run—whether the target is unsupported, the kernelcache is unavailable, initialization fails, or the unfinished-attempt limit is reached—latches hotd0g/blobswap and Splork as the process route. iOS 27.3 and builds without a Terminus target never start the ANE chain. File and MobileGestalt code check that effective route instead of retrying Terminus on every operation. On other supported devices the launch path retries Terminus once automatically before using the fallback. **Test Access** is also an explicit retry path: it clears the unfinished-run guard and, after confirmation on A18/M4, tries Terminus again.
 - **Automatic full access at launch:** Samae starts the route for the current iOS version immediately, then performs the old Test Access setup in the background: open the hotd0g carrier and XPC connection, grant Library, FrontBoard, Caches, SplashBoard, CallServices, app data/bundle containers and shared app groups, and warm the Terminus kernel backend when Terminus is active. System Caches, App Launch Images, App Sounds and Call Recording Tones wait for that setup instead of requiring a manual Test Access press.
 - **Terminus notes:** The first run for a new machine/build may need network access to download the exact kernelcache. Sandbox tokens are cached privately per boot. If two Terminus starts in the same app build do not finish, automatic starts pause until the next app update or an explicit **Test Access** retry; the old manual `Documents/.terminus_attempts` lockout is retired. Terminus provides sandbox file access, **not** uid 0/root, so root-owned paths can still be denied by Unix permissions.
@@ -305,6 +317,11 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - [d1y — cyanide-ios](https://github.com/d1y/cyanide-ios) — SBCustomizer, StatBar, NSBar, NiceBar Lite and SnowBoard Lite sources adapted by Cyanide
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
 - [leminlimez — Nugget](https://github.com/leminlimez/Nugget)
+- [vishalvinjapuri — ios-cylinder](https://github.com/vishalvinjapuri/ios-cylinder) — Cylinder integration, effect recorder and Home Screen animation binder
+- [Reed Weichler / Ryan Nair — Cylinder and Cylinder-Reborn](https://github.com/ryannair05/Cylinder-Reborn) and the named effect authors — the 62 MIT-licensed scripted effects and the 9 built-in effects
+- [Lua 5.5.1](https://www.lua.org/) — the vendored MIT-licensed runtime used to bake Cylinder effects
+- `rpetrich` — original Powercuff idea and thermal-simulation behaviour
+- `MinePlayer16` — the community RepoTweaks source format used by Tweak Sources
 
 ## License
 

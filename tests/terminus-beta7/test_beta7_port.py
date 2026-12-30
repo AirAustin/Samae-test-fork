@@ -95,19 +95,19 @@ check(len(re.findall(r'resolve_dock_list_view\(mgr, iconCtrl\)', sb_customizer))
       "Dock actions resolve the Dock through the version-tolerant helper")
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.5"' in project
-      and 'CURRENT_PROJECT_VERSION: "19"' in project,
-      "project version is 3.5 (19)")
+check('MARKETING_VERSION: "3.6"' in project
+      and 'CURRENT_PROJECT_VERSION: "20"' in project,
+      "project version is 3.6 (20)")
 check("## 3.5 (2026-12-30)" in text(ROOT / "CHANGELOG.md"),
       "CHANGELOG has the 3.5 entry")
 
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
-check(changelog["versions"][0]["version"] == "3.5"
-      and "Version **3.5 (19)**" in changelog["versions"][0]["notes"],
+release = next((v for v in changelog["versions"] if v["version"] == "3.5"), None)
+check(release is not None and "Version **3.5 (19)**" in release["notes"],
       "in-app release history has the 3.5 build")
 
 brand = re.compile(r"\b(Cyanide|DarkSword|Facet)\b", re.I)
-new_notes = changelog["versions"][0]["notes"]
+new_notes = release["notes"] if release else ""
 check(not brand.search(new_notes), "in-app 3.5 notes carry no legacy vendor branding")
 
 raise SystemExit(0 if ok else 1)

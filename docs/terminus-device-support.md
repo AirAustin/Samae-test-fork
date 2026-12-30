@@ -4,7 +4,7 @@ Samae runs the Terminus integration with the applicable fixes and tweaks from
 upstream **Beta 7**, main at `43efef8` (the Beta 6 base is `620b70d`, which
 includes `test/beta-6-test2` at `599427b` and `test/beta-6-test1` at
 `8fc7264`). Samae keeps its iOS 26 support and does not import upstream-only
-tools or the iOS 27-only release floor. Everything is under
+App Decrypt or the iOS 27-only release floor. Everything is under
 `Sources/Access/Terminus`: `Engine/` contains the upstream ANE core,
 `Engine/Resources/` holds the sealed model files, `TaskRop/` contains
 RemoteCall, `Kernel/` contains the full exploit entry point, adapter,
@@ -97,11 +97,33 @@ contains the SpringBoard actions Samae exposes.
   dots, Dock background, page dots, wake animation, backlight fade and
   Double-Tap to Lock), Drag Coefficient, and Home Layout Extras.
   Beta 7's Double-Tap Home gesture is included, and SBCustomizer carries its
-  iPhone Duo floating-Dock fix. **FastLockX Lite**, **Carrier Alias**,
-  **CarPlay without Siri**, **Powercuff**, **App Decrypt** and the live-tweaks
-  mode are upstream-only features that Samae does not expose, so their Beta 7
-  changes are not included. Upstream's app surfaces (installer, File Browser,
+  iPhone Duo floating-Dock fix. **CarPlay without Siri**, **Powercuff**,
+  **FastLockX Lite**, **Carrier Alias** and the **live-tweaks mode** are
+  exposed through the Samae **Device Tweaks** and **Live Tweaks** tools.
+  **App Decrypt** and upstream's own app surfaces (installer, File Browser,
   Plist Editor, queue and log viewer) are not part of Samae's UI.
+- **Cylinder:** the one-shot Samae tool vendors the 71-effect Cylinder library
+  (9 built-in and 62 scripts) and its Lua 5.5.1 runtime. The engine and Lua
+  sources are under `Tweaks/Cylinder`; effects bake in Samae and are installed
+  through one RemoteCall session without hook code. The effect uses the
+  launch's single SpringBoard session and disappears on a respring. Upstream
+  has only a limited on-device validation of this full effect set, so treat
+  Cylinder as experimental and respring to recover from a bad effect.
+- **Live Tweaks:** one local Duo SpringBoard session is held open while
+  StatBar, NSBar and NiceBar Lite are refreshed. The main-run-loop pump keeps
+  SpringBoard responsive. A silent-audio keep-alive and
+  `UIBackgroundModes=audio` are required while minimized. Terminus permits one
+  SpringBoard session per Samae launch; stopping live mode uses it up, and
+  force-quitting while it runs can freeze SpringBoard. CarPlay/Powercuff use
+  named target sessions and need the Duo engine; A13 legacy supports
+  SpringBoard-only FastLockX/Carrier Alias.
+- **Tweak Sources:** user-added HTTPS repositories supply the upstream
+  `tweaks` JSON format. The source manager fetches, validates and caches packages;
+  downloads are size-bounded and script execution happens only from Live
+  Tweaks. The queue supports per-package and whole-queue apply; failed rows
+  remain for retry. Upstream's single-file local QuickLoader UI is not
+  included. Third-party source JavaScript runs with Terminus SpringBoard
+  privileges and should be treated like any other untrusted tweak code.
 - **File-backed tools:** **Real App Icon** (CoreUI `Assets.car` writer),
   **Keyboard Skin**, the patched **System Font** tool, **Lock Screen Clock
   Font**, **Hidden SpringBoard Settings** and the icon-color sorter use the
@@ -110,7 +132,8 @@ contains the SpringBoard actions Samae exposes.
   of the existing SpringBoard RemoteCall tool and are opt-in.
 - The Terminus kernel core is GPL-3.0. The upstream Terminus integration and
   tweak sources are AGPL-3.0-only; see the README credits and the license file
-  under `Sources/Access/Terminus/`.
+  under `Sources/Access/Terminus/`. The Cylinder engine and Lua runtime notices
+  are under `Tweaks/Cylinder/` and in THIRD_PARTY_NOTICES.md.
 
 ## Samae integration
 

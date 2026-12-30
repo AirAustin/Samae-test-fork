@@ -93,6 +93,87 @@ FOUNDATION_EXPORT BOOL SamaeTerminusStopNiceBarLite(
 FOUNDATION_EXPORT BOOL SamaeTerminusEnableJIT(
     NSString *bundleID, NSString * _Nullable * _Nullable error);
 
+/// Lifts CarPlay's "Siri is off" lock-out for the current CarPlay connection.
+/// CarPlay must be connected; it has to be applied again for each connection.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyCarPlayWithoutSiri(
+    NSString * _Nullable * _Nullable error);
+
+/// Sets thermalmonitord's thermal simulation level: off, nominal, light,
+/// moderate or heavy. The setting lasts until thermalmonitord restarts.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyPowercuff(
+    NSString *level, NSString * _Nullable * _Nullable error);
+/// CarPlay and Powercuff target another process and need the Duo engine. The
+/// A13 legacy SpringBoard path does not provide these named sessions.
+FOUNDATION_EXPORT BOOL SamaeTerminusNamedProcessSessionsSupported(void);
+
+/// Applies carrier display-name rules. Pass an empty array to restore the
+/// network's real names. Rules are keyed by the carrier's own name, not slot.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyCarrierAlias(
+    NSArray<NSDictionary<NSString *, NSString *> *> *rules,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopCarrierAlias(
+    NSString * _Nullable * _Nullable error);
+/// Carrier names observed by the last apply, for the rule editor.
+FOUNDATION_EXPORT NSArray<NSString *> *SamaeTerminusCarrierAliasSeenCarriers(void);
+FOUNDATION_EXPORT NSArray<NSDictionary<NSString *, NSString *> *> *
+    SamaeTerminusCleanedCarrierAliasRules(
+        NSArray<NSDictionary<NSString *, NSString *> *> *rules);
+
+/// Enables FastLockX Lite's SpringBoard-side Face ID retry pulse and unlock
+/// request timers. It stays active until disabled or SpringBoard restarts.
+FOUNDATION_EXPORT BOOL SamaeTerminusEnableFastLockX(
+    BOOL diagnosticLogging, double retryIntervalSeconds,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusDisableFastLockX(
+    NSString * _Nullable * _Nullable error);
+/// Reports whether the Lock Screen classes and unlock selectors are available.
+FOUNDATION_EXPORT BOOL SamaeTerminusProbeFastLockX(
+    NSString * _Nullable * _Nullable error);
+/// Runs one pulse/unlock attempt without arming Always On timers.
+FOUNDATION_EXPORT BOOL SamaeTerminusTestFastLockX(
+    BOOL diagnosticLogging, double retryIntervalSeconds,
+    NSString * _Nullable * _Nullable error);
+
+/// All Cylinder effects available in this build, in picker order.
+FOUNDATION_EXPORT NSArray<NSString *> *SamaeTerminusCylinderEffectNames(void);
+FOUNDATION_EXPORT NSString *SamaeTerminusCylinderAuthorForEffect(NSString *effect);
+/// Bakes and installs one effect (or a newline-separated combination) on the
+/// Home Screen. It persists in SpringBoard until removed or SpringBoard
+/// restarts. Uses the launch's one SpringBoard session.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyCylinder(
+    NSString *effect, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopCylinder(
+    NSString * _Nullable * _Nullable error);
+
+/// Keeps one SpringBoard Duo session open and refreshes the selected live
+/// overlays every second. Available only on the local Duo engine with the
+/// main-run-loop pump. Stopping uses up this launch's session.
+FOUNDATION_EXPORT BOOL SamaeTerminusLiveTweaksSupported(void);
+FOUNDATION_EXPORT BOOL SamaeTerminusLiveTweaksActive(void);
+FOUNDATION_EXPORT BOOL SamaeTerminusLiveTweaksHealthy(void);
+FOUNDATION_EXPORT BOOL SamaeTerminusStartLiveTweaks(
+    BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
+    BOOL statLabels, BOOL statNetworkOnly,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar, BOOL repoTweaks,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT void SamaeTerminusStopLiveTweaks(void);
+
+/// User-managed tweak repositories. Adding/refreshing performs an HTTPS fetch
+/// and must run off the main thread. Packages are downloaded scripts; they do
+/// not execute until Live Tweaks starts.
+FOUNDATION_EXPORT NSArray<NSString *> *SamaeTerminusRepoSources(void);
+FOUNDATION_EXPORT NSArray<NSDictionary<NSString *, id> *> *SamaeTerminusRepoPackages(void);
+FOUNDATION_EXPORT BOOL SamaeTerminusRepoAddSource(NSString *url,
+                                                  NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusRepoRefreshSource(NSString *url,
+                                                      NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT void SamaeTerminusRepoRemoveSource(NSString *url);
+FOUNDATION_EXPORT BOOL SamaeTerminusRepoInstallTweak(
+    NSString *repoURL, NSString *tweakID, NSString *scriptURL, NSString *version,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusRepoUninstallTweak(NSString *repoURL, NSString *tweakID);
+FOUNDATION_EXPORT NSInteger SamaeTerminusRepoInstalledCount(void);
+
 /// Applies Samae's one-shot SpringBoard tweaks in a single SpringBoard session.
 /// Tweak selections that are off are put back when they still hold a journal
 /// entry, so the toggles behave like a selection rather than an accumulation.
