@@ -1,5 +1,37 @@
 # Samae changelog
 
+## 3.8.3 (2026-12-30)
+
+PosterBoard stays on Terminus when the Terminus route is active.
+
+- `SamaeAccess`, the shared grant used by PosterBoard's Studio bridge and the C/CSStore reader, now checks an active Terminus session before any hotd0g carrier discovery. It also reports the effective route to Objective-C instead of hardcoding `hotd0g`.
+- The native `PosterStore` `.tendies` importer, remover and reset paths use the same token-first storage while Terminus is active. No separate PosterBoard access stack or direct hotd0g XPC calls are used.
+- PosterBoard imports now log the route, for example `(access: Terminus sandbox)`, so the active path is visible in the session log.
+- No change to the Terminus fallback: when Terminus cannot run, PosterBoard still uses the shared hotd0g/Splork route.
+
+## Build
+
+- Version **3.8.3 (28)**, arm64e.
+
+## 3.8.2 (2026-12-30)
+
+Terminus-first access and a Terminus app-icon route when WebClips is unavailable.
+
+## Access
+
+- Wallet, Call Recording Tones, status bar and preference diagnostics now report **Terminus sandbox** when Terminus tokens cover the paths. Ordinary reads and writes were already using the consumed tokens; the remaining hotd0g labels made them look like helper-service operations.
+- Icon Themes no longer depends on the hotd0g/VoiceShortcuts XPC grant when Terminus is active. If the signed app cannot directly open Apple's WebClips storage class, Samae uses its existing Terminus-native real-app-icon engine instead. A new switch lets you opt back into WebClips.
+- The WebClips storage-class entitlements are now declared in the app. If your installer preserves them, custom icons still use WebClips directly without the helper. If it strips them, Terminus icon mode is used by default instead of failing with an interrupted XPC connection.
+- Terminus real icons are recorded separately from WebClips, so Restore and Remove custom icons restore the right original. Existing WebClip icons must be restored before switching that app to a real icon; Samae does not silently overwrite that state.
+
+## Compatibility
+
+- Terminus real-icon mode replaces each app's actual icon and therefore cannot use Hide labels. Apps without an Assets.car cannot be themed in this mode. Turn the switch off to keep the WebClips behavior.
+
+## Build
+
+- Version **3.8.2 (27)**, arm64e.
+
 ## 3.8.1 (2026-12-30)
 
 Status bar reset/restore crash fix for iOS 27.3.

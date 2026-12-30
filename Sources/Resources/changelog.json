@@ -1,6 +1,45 @@
 {
   "versions": [
     {
+      "version": "3.8.3",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.8.3\n\nPosterBoard stays on Terminus when the Terminus route is active.\n\n## Fix\n\n- PosterBoard's native .tendies importer, remove/reset actions, Studio PosterBoard Bridge, installed-poster manager and C/CSStore reader all use Samae's shared access path.\n- SamaeAccess checks an active Terminus session before any hotd0g carrier discovery, so PosterBoard reads and writes through the Terminus tokens while Terminus is active.\n- The C/CSStore bridge no longer hardcodes hotd0g in its method label. PosterBoard imports now log the active route, for example (access: Terminus sandbox).\n- No separate PosterBoard access stack was added. When Terminus cannot run, the shared hotd0g/Splork fallback is still used.\n\n## Build\n\n- Version **3.8.3 (28)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "photo.on.rectangle.angled",
+          "title": "PosterBoard follows Terminus",
+          "detail": "The native importer, Studio PosterBoard bridge, installed-poster manager and CSStore reader all use the shared Terminus-first access path."
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "title": "Correct route reporting",
+          "detail": "The C/CSStore bridge now reports Terminus sandbox instead of a hardcoded hotd0g label, and PosterBoard imports log the active route."
+        }
+      ]
+    },
+    {
+      "version": "3.8.2",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.8.2\n\nTerminus-first access and a Terminus app-icon route when WebClips is unavailable.\n\n## Access\n\n- Wallet, Call Recording Tones, status bar and preference tools now report Terminus sandbox when Terminus tokens cover their files. The I/O was already using those tokens; it is no longer mislabeled as hotd0g.\n- Icon Themes no longer depends on the hotd0g/VoiceShortcuts XPC grant while Terminus is active. When the signed app cannot directly open Apple's WebClips storage class, Samae uses its Terminus-native real-app-icon engine instead.\n- A switch in Icon Themes lets you return to WebClips. The app also declares the WebClips entitlements, so a signer that preserves them can use WebClips directly.\n- Terminus real icons have their own record type, so Restore and Remove custom icons restore the correct original. Existing WebClips must be restored before switching an app to a real icon.\n\n## Limits\n\n- Terminus real-icon mode replaces the app's actual icon, so Hide labels and Hide original do not apply. Apps without an Assets.car cannot be themed in this mode.\n- Other WebClips-based tools still need the signed WebClips entitlement or a working helper grant.\n\n## Build\n\n- Version **3.8.2 (27)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "terminal.fill",
+          "title": "Terminus-first file access",
+          "detail": "Wallet and other tools now report the Terminus sandbox when its tokens are active instead of mislabeling direct I/O as hotd0g."
+        },
+        {
+          "icon": "paintpalette.fill",
+          "title": "Icon Themes without the hotd0g XPC grant",
+          "detail": "When WebClips is not directly authorized, Icon Themes replaces the real app icon through Terminus. The switch can restore the WebClips route."
+        },
+        {
+          "icon": "exclamationmark.triangle.fill",
+          "title": "Clear limits for real-icon mode",
+          "detail": "Real-icon mode cannot hide labels or handle apps without an Assets.car. Existing WebClips must be restored before switching that app."
+        }
+      ]
+    },
+    {
       "version": "3.8.1",
       "date": "2026-12-30",
       "notes": "# Samae 3.8.1\n\nStatus bar reset/restore crash fix for iOS 27.3.\n\n## Fix\n\n- Reset status bar and Restore original status bar no longer crash when the live status-bar refresh fails. The in-app SystemStatus helper was freeing its returned NSError before the caller read it; it now returns a valid error and shows the reboot guidance.\n- Samae now checks the signed app's status-bar publisher entitlements before attempting the in-process update. It no longer reports a false Restart SpringBoard success when the entitlement is missing. Terminus devices on iOS 27.0–27.2.1 still use SpringBoard's entitled publisher as a fallback.\n- On iOS 27.3 without those entitlements, reset/restore completes the file cleanup and asks for a reboot. Restart SpringBoard appears only when the live domain can actually be refreshed.\n\n## Build\n\n- Version **3.8.1 (26)**, arm64e.\n\n",

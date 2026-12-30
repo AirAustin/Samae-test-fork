@@ -40,7 +40,7 @@ final class ToneStore {
     static let shared = ToneStore()
 
     private let fm = FileManager.default
-    let accessMethod = "hotd0g · AirBeep shim"
+    var accessMethod: String { Hotd0g.accessRouteDescription }
 
     let files: [ToneFileSpec] = [
         ToneFileSpec(name: "StartDisclosureWithTone.m4a",

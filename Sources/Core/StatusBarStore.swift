@@ -237,7 +237,7 @@ final class StatusBarStore {
         ProcessInfo.processInfo.isOperatingSystemAtLeast(
             OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0))
     }
-    let accessMethod = "hotd0g · AirBeep shim"
+    var accessMethod: String { Hotd0g.accessRouteDescription }
 
     private var backupURL: URL {
         fm.urls(for: .documentDirectory, in: .userDomainMask)[0]

@@ -298,27 +298,65 @@ enum Hotd0g {
 
     // MARK: - App Group container (always-reachable sandbox area)
 
-    /// App Group IDs declared in our own code signature's
-    /// `com.apple.security.application-groups` entitlement. Read lazily and
-    /// dynamically (SecTask isn't in the public iOS SDK headers) so the app
-    /// still builds on toolchains that don't link Security publicly.
-    private static func entitledAppGroups() -> [String] {
+    /// Reads one entitlement from our own code signature. SecTask isn't in the
+    /// public iOS SDK headers, so it is resolved dynamically; this keeps the
+    /// build working on toolchains without a public Security link.
+    private static func selfEntitlementValue(_ name: String) -> Any? {
         guard let sec = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW),
               let createP = dlsym(sec, "SecTaskCreateFromSelf"),
-              let copyP = dlsym(sec, "SecTaskCopyValueForEntitlement") else { return [] }
+              let copyP = dlsym(sec, "SecTaskCopyValueForEntitlement") else { return nil }
         typealias CreateFn = @convention(c) (UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
         typealias CopyFn = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?,
                                            UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
         let create = unsafeBitCast(createP, to: CreateFn.self)
         let copy = unsafeBitCast(copyP, to: CopyFn.self)
-        guard let taskRaw = create(nil) else { return [] }
+        guard let taskRaw = create(nil) else { return nil }
         let task = Unmanaged<AnyObject>.fromOpaque(taskRaw)
         defer { task.release() }
-        let key = "com.apple.security.application-groups" as CFString
+        let key = name as CFString
         let keyPtr = Unmanaged.passUnretained(key).toOpaque()
-        guard let valueRaw = copy(taskRaw, keyPtr, nil) else { return [] }
-        let value = Unmanaged<AnyObject>.fromOpaque(valueRaw).takeRetainedValue()
-        return value as? [String] ?? []
+        guard let valueRaw = copy(taskRaw, keyPtr, nil) else { return nil }
+        return Unmanaged<AnyObject>.fromOpaque(valueRaw).takeRetainedValue()
+    }
+
+    private static func entitles(_ name: String) -> Bool {
+        guard let value = selfEntitlementValue(name) else { return false }
+        if let number = value as? NSNumber { return number.boolValue }
+        return value as? Bool ?? false
+    }
+
+    /// App Group IDs declared in our own code signature's
+    /// `com.apple.security.application-groups` entitlement.
+    private static func entitledAppGroups() -> [String] {
+        selfEntitlementValue("com.apple.security.application-groups") as? [String] ?? []
+    }
+
+    /// WebClips lives in its own sandbox storage class. A Terminus root token
+    /// covers its path but still does not open that class; only a signed
+    /// WebClips entitlement, an unsandboxed binary, or the helper service can.
+    /// Exposed so Icon Themes can choose a Terminus-native engine instead of
+    /// calling the helper when these entitlements were stripped at signing.
+    static var hasWebClipsEntitlement: Bool {
+        entitles("com.apple.private.WebClips.read-write") ||
+            entitles("com.apple.private.security.storage.WebClips")
+    }
+
+    /// True when ordinary syscalls can write the WebClips storage class.
+    static var canUseWebClipsDirectly: Bool {
+        isUnsandboxed || hasWebClipsEntitlement
+    }
+
+    /// Human-readable route used by diagnostics. Ordinary Terminus token
+    /// access must not be reported as hotd0g just because the same wrapper
+    /// serves the fallback route.
+    static var accessRouteDescription: String {
+        if isUnsandboxed { return "direct (no sandbox)" }
+        #if !WIDGET_EXTENSION
+        if SamaeTerminusAccess.isActive { return "Terminus sandbox" }
+        #endif
+        if hasBroadToken { return "sandbox token" }
+        if hasCarrier { return "hotd0g · AirBeep shim" }
+        return "hotd0g"
     }
 
     /// Absolute path of the first usable app-group container (nil when no
@@ -404,8 +442,9 @@ enum Hotd0g {
     // MARK: - Storage-class paths (WebClips)
 
     /// Sandbox storage-class directories. Terminus tokens cover them by
-    /// prefix but writes still fail with EPERM, so these go through the
-    /// helper service. See docs/webclips-storage-class.md.
+    /// prefix but writes still fail with EPERM unless the signed app carries
+    /// the WebClips entitlement. Without it these go through the helper
+    /// service. See docs/webclips-storage-class.md.
     private static let storageClassRoots = ["/private/var/mobile/Library/WebClips"]
     private static var storageClassGranted: Set<String> = []
     private static var storageClassRefused: [String: (at: Date, error: Error)] = [:]
@@ -420,7 +459,7 @@ enum Hotd0g {
     }
 
     private static func needsStorageClassGrant(_ path: String) -> Bool {
-        guard isStorageClassPath(path), !isUnsandboxed else { return false }
+        guard isStorageClassPath(path), !canUseWebClipsDirectly else { return false }
         #if !WIDGET_EXTENSION
         return SamaeTerminusAccess.isActive
         #else
@@ -444,7 +483,7 @@ enum Hotd0g {
     /// `force` asks again after a denied syscall; a refusal is kept for 20 s.
     @discardableResult
     static func grantStorageClassPath(_ path: String, force: Bool = false) throws -> String {
-        if isUnsandboxed { return "unsandboxed" }
+        if canUseWebClipsDirectly { return "direct (WebClips access)" }
         let target = storageClassGrantTarget(path)
         storageClassLock.lock()
         let known = storageClassGranted.contains(target)

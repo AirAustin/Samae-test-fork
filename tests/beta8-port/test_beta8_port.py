@@ -129,9 +129,9 @@ check("| Supported | 153 |" in matrix and "| Experimental | 19 |" in matrix,
 
 # Release metadata.
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.8.1"' in project
-      and 'CURRENT_PROJECT_VERSION: "26"' in project,
-      "project version is 3.8.1 (26)")
+check('MARKETING_VERSION: "3.8.3"' in project
+      and 'CURRENT_PROJECT_VERSION: "28"' in project,
+      "project version is 3.8.3 (28)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.8.0 (" in changelog,
       "CHANGELOG has the 3.8.0 entry")

@@ -97,7 +97,7 @@ enum PlistStoreError: LocalizedError {
 final class PlistStore {
     static let shared = PlistStore()
 
-    let accessMethod = "hotd0g · Library/Preferences"
+    var accessMethod: String { Hotd0g.accessRouteDescription }
     private let recordKey = "Samae.prefs.written.v1"
 
     // MARK: - Keys Samae has written (for restore)

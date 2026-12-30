@@ -29,6 +29,14 @@ struct HomeScreenApp: Identifiable, Hashable {
     var id: String { bundleID }
 }
 
+/// How a themed icon is installed. Existing records omitted this field and
+/// therefore decode as WebClips. Terminus mode replaces the app's actual icon
+/// instead of writing Apple's protected WebClips storage class.
+enum ThemedIconEngine: String, Codable {
+    case webClip
+    case terminusRealIcon
+}
+
 struct ThemedIconRecord: Identifiable, Codable, Equatable {
     let id: UUID
     let bundleID: String
@@ -38,6 +46,10 @@ struct ThemedIconRecord: Identifiable, Codable, Equatable {
     let createdAt: Date
     // Older records only saved the requested mode, not what each layout contained.
     var replacedLayouts: [String]? = nil
+    /// Optional so records written before Terminus icon mode still decode.
+    var engine: ThemedIconEngine? = nil
+
+    var usesTerminusRealIcon: Bool { engine == .terminusRealIcon }
 }
 
 final class IconThemeStore {
@@ -156,6 +168,28 @@ final class IconThemeStore {
     /// UserDefaults key for the "hide themed icon labels" option.
     static let hideLabelsDefaultsKey = "Samae.icon.hideLabels"
 
+    /// Terminus can replace the real app icon through its kernel file access.
+    /// Off only when the user explicitly opts back into the WebClips helper
+    /// route, or when the signed app can already open WebClips directly.
+    static let terminusRealIconDefaultsKey = "Samae.icon.terminusRealAppIcons"
+
+    /// True when a WebClips-limited build may choose the Terminus-native icon
+    /// engine. A signed WebClips entitlement makes the normal route preferable.
+    static var terminusRealIconOptionAvailable: Bool {
+        #if WIDGET_EXTENSION
+        return false
+        #else
+        return SamaeTerminusAccess.shouldUseTerminus && !Hotd0g.canUseWebClipsDirectly
+        #endif
+    }
+
+    static var prefersTerminusRealIcons: Bool {
+        guard terminusRealIconOptionAvailable else { return false }
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: terminusRealIconDefaultsKey) != nil else { return true }
+        return defaults.bool(forKey: terminusRealIconDefaultsKey)
+    }
+
     func apply(bundleID: String, title: String, iconPNG: Data, hideOriginal: Bool,
                hideLabel: Bool = false, log: (String) -> Void) throws -> ThemedIconRecord {
         let cleanID = bundleID.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -165,6 +199,18 @@ final class IconThemeStore {
         }
         guard !cleanTitle.isEmpty else {
             throw IconThemeError.invalidInput(L("Enter a display name for the icon."))
+        }
+
+        if Self.prefersTerminusRealIcons {
+            if !SamaeTerminusAccess.isActive {
+                _ = SamaeTerminusAccess.ensureAccess()
+            }
+            if SamaeTerminusAccess.isActive {
+                return try applyTerminusRealIcon(
+                    bundleID: cleanID, title: cleanTitle, iconPNG: iconPNG,
+                    hideOriginal: hideOriginal, log: log)
+            }
+            log("Terminus did not open access; falling back to the WebClips route")
         }
 
         try Hotd0g.grant(libraryRoot)
@@ -269,9 +315,77 @@ final class IconThemeStore {
         return record
     }
 
+    // MARK: - Terminus-native app icon
+
+    /// Writes the theme icon into the app's own Assets.car through Terminus,
+    /// then invalidates IconServices. This avoids the WebClips storage class
+    /// (and therefore the hotd0g XPC service) entirely.
+    private func applyTerminusRealIcon(bundleID: String, title: String, iconPNG: Data,
+                                       hideOriginal: Bool, log: (String) -> Void) throws -> ThemedIconRecord {
+        guard let image = UIImage(data: iconPNG), let cgImage = image.cgImage else {
+            throw IconThemeError.io(L("Could not decode the theme icon."))
+        }
+        var records = try readRecords()
+        if let existing = records.first(where: { $0.bundleID == bundleID }),
+           !existing.usesTerminusRealIcon {
+            throw IconThemeError.io(L("Restore the existing WebClip icon for this app before switching it to a Terminus real icon."))
+        }
+
+        let feedback = SamaeTerminusAppIconApply.apply(
+            bundleID: bundleID, light: cgImage, dark: nil)
+        guard feedback.kind == .success else {
+            throw IconThemeError.io(Self.feedbackMessage(feedback))
+        }
+        log("Terminus replaced \(bundleID)'s real app icon (no WebClip or hotd0g grant)")
+        if hideOriginal == false {
+            log("Terminus real icons replace the original in place; hide-original does not apply")
+        }
+
+        let previous = records.first { $0.bundleID == bundleID }
+        let iconID = previous?.webclipID
+            ?? ("terminus-" + UUID().uuidString.replacingOccurrences(of: "-", with: ""))
+        var record = ThemedIconRecord(
+            id: previous?.id ?? UUID(),
+            bundleID: bundleID,
+            webclipID: iconID,
+            title: title,
+            hideOriginal: true,
+            createdAt: Date()
+        )
+        record.engine = .terminusRealIcon
+        records.removeAll { $0.bundleID == bundleID }
+        records.insert(record, at: 0)
+        try saveRecords(records)
+        saveThumbnail(iconPNG, webclipID: iconID)
+        return record
+    }
+
+    private static func feedbackMessage(_ feedback: ToolOperationFeedback) -> String {
+        let parts = [feedback.title, feedback.detail ?? ""].filter { !$0.isEmpty }
+        return parts.isEmpty ? L("Terminus could not update the app icon.") : parts.joined(separator: " · ")
+    }
+
     // MARK: - Restore Single / All
 
     func restore(_ record: ThemedIconRecord, log: (String) -> Void) throws {
+        if record.usesTerminusRealIcon {
+            var records = try readRecords()
+            guard records.contains(where: {
+                $0.id == record.id && $0.bundleID == record.bundleID && $0.usesTerminusRealIcon
+            }) else {
+                throw CocoaError(.fileReadNoSuchFile)
+            }
+            let feedback = SamaeTerminusAppIconApply.restore(bundleID: record.bundleID)
+            guard feedback.kind == .success else {
+                throw IconThemeError.io(Self.feedbackMessage(feedback))
+            }
+            records.removeAll { $0.id == record.id && $0.usesTerminusRealIcon }
+            try saveRecords(records)
+            removeThumbnail(webclipID: record.webclipID)
+            log("restored \(record.bundleID)'s original app icon through Terminus")
+            return
+        }
+
         try Hotd0g.grant(libraryRoot)
         let clipDir = "\(webClipsDir)/\(record.webclipID).webclip"
         var records = try readRecords()
@@ -289,27 +403,50 @@ final class IconThemeStore {
     }
 
     func restoreAll(log: (String) -> Void) throws {
-        try Hotd0g.grant(libraryRoot)
         let records = try readRecords()
-        // Validate both snapshots before deleting any clips or their recovery records.
-        let primary = try Data(contentsOf: iconStateBackupURL)
-        let desired = try StoredFile.readIfPresent(desiredIconStateBackupURL)
-        _ = try StoredFile.dictionary(primary, at: iconStateBackupURL)
-        if let desired {
-            _ = try StoredFile.dictionary(desired, at: desiredIconStateBackupURL)
+        let webClipRecords = records.filter { !$0.usesTerminusRealIcon }
+        let realIconRecords = records.filter { $0.usesTerminusRealIcon }
+
+        // Terminus app-icon records do not touch IconState. A WebClip record
+        // still owns its layout changes, so keep the original validation.
+        let primary = try StoredFile.readIfPresent(iconStateBackupURL)
+        if primary == nil && !webClipRecords.isEmpty {
+            throw CocoaError(.fileReadNoSuchFile)
         }
-        try writeRawFile(iconStatePath, data: primary)
-        log("restored original IconState.plist")
-        if let desired {
-            try writeRawFile(desiredIconStatePath, data: desired)
-            log("restored original DesiredIconState.plist")
+        if primary != nil || !webClipRecords.isEmpty {
+            try Hotd0g.grant(libraryRoot)
+        }
+        if let primary {
+            _ = try StoredFile.dictionary(primary, at: iconStateBackupURL)
+            let desired = try StoredFile.readIfPresent(desiredIconStateBackupURL)
+            if let desired {
+                _ = try StoredFile.dictionary(desired, at: desiredIconStateBackupURL)
+            }
+            try writeRawFile(iconStatePath, data: primary)
+            log("restored original IconState.plist")
+            if let desired {
+                try writeRawFile(desiredIconStatePath, data: desired)
+                log("restored original DesiredIconState.plist")
+            }
         }
 
-        for rec in records {
+        for rec in webClipRecords {
             try removeWebClipDirectory("\(webClipsDir)/\(rec.webclipID).webclip")
             removeThumbnail(webclipID: rec.webclipID)
         }
-        log("removed \(records.count) WebClip(s)")
+        if !webClipRecords.isEmpty {
+            log("removed \(webClipRecords.count) WebClip(s)")
+        }
+        for rec in realIconRecords {
+            let feedback = SamaeTerminusAppIconApply.restore(bundleID: rec.bundleID)
+            guard feedback.kind == .success else {
+                throw IconThemeError.io(Self.feedbackMessage(feedback))
+            }
+            removeThumbnail(webclipID: rec.webclipID)
+        }
+        if !realIconRecords.isEmpty {
+            log("restored \(realIconRecords.count) real app icon(s) through Terminus")
+        }
         try saveRecords([])
     }
 
@@ -756,6 +893,10 @@ final class IconThemeModel: ObservableObject {
     @Published var presets: [IconThemeStore.HomePreset] = []
 
     var hasLayoutBackup: Bool { IconThemeStore.shared.hasLayoutBackup }
+    var usesTerminusRealIcons: Bool { IconThemeStore.prefersTerminusRealIcons }
+    var terminusRealIconOptionAvailable: Bool {
+        IconThemeStore.terminusRealIconOptionAvailable
+    }
 
     init() {
         records = IconThemeStore.shared.loadRecords()
@@ -859,9 +1000,12 @@ final class IconThemeModel: ObservableObject {
             return
         }
 
+        let realIcons = IconThemeStore.prefersTerminusRealIcons
         var completed = 0
         for icon in targets {
-            busyTitle = L("Applying custom icon…") + " \(completed + 1)/\(targets.count)"
+            busyTitle = (realIcons ? L("Replacing app icon through Terminus…")
+                                   : L("Applying custom icon…"))
+                + " \(completed + 1)/\(targets.count)"
             do {
                 let hideLabel = UserDefaults.standard.bool(forKey: IconThemeStore.hideLabelsDefaultsKey)
                 _ = try await Task.detached(priority: .userInitiated) {
@@ -884,7 +1028,9 @@ final class IconThemeModel: ObservableObject {
         if completed == targets.count {
             offerRespring = true
             let note = skipped > 0 ? String(format: L("Applied %d icon(s); skipped %d not installed. "), completed, skipped) : ""
-            alertMessage = note + L("Custom icon applied. Refresh SpringBoard to see it on your Home Screen.")
+            alertMessage = note + (realIcons
+                ? L("App icon replaced through Terminus. Refresh SpringBoard to see it on your Home Screen.")
+                : L("Custom icon applied. Refresh SpringBoard to see it on your Home Screen."))
         }
     }
 

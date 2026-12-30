@@ -14,6 +14,13 @@
 	<true/>
 	<key>com.apple.private.security.storage.AppBundles</key>
 	<true/>
+	<!-- WebClips is its own sandbox storage class. A Terminus root token does
+	     not open it; these entitlements let Icon Themes write custom icons
+	     without the hotd0g helper when the signing method preserves them. -->
+	<key>com.apple.private.WebClips.read-write</key>
+	<true/>
+	<key>com.apple.private.security.storage.WebClips</key>
+	<true/>
 	<key>com.apple.security.exception.iokit-user-client-class</key>
 	<array>
 		<string>AGXDevice</string>

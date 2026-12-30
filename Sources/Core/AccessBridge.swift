@@ -12,9 +12,31 @@ import Foundation
 @objc(SamaeAccess)
 final class SamaeAccess: NSObject {
     @objc static func grant(_ path: String) -> Bool {
-        // Terminus first on supported builds; after a failed run this prepares
-        // the hotd0g carrier instead and the normal grant path continues.
+        // Use an already-active Terminus session directly. In particular this
+        // keeps PosterBoard's Spark/CSStore path from doing hotd0g carrier
+        // discovery when the kernel route is already serving file access.
+        #if !WIDGET_EXTENSION
+        if SamaeTerminusAccess.isActive {
+            return grantThroughSharedWrapper(path)
+        }
+        // Terminus first on supported builds; a successful automatic start is
+        // still allowed to serve this grant without the hotd0g fallback.
+        if SamaeTerminusAccess.shouldUseTerminus,
+           SamaeTerminusAccess.ensureAccess() {
+            return grantThroughSharedWrapper(path)
+        }
+        #endif
+        // Only the failed/unsupported Terminus route prepares the hotd0g
+        // carrier. The normal grant path handles the fallback itself.
         _ = Hotd0g.autoDiscoverCarrier()
+        return grantThroughSharedWrapper(path)
+    }
+
+    @objc static func accessRouteDescription() -> String {
+        Hotd0g.accessRouteDescription
+    }
+
+    private static func grantThroughSharedWrapper(_ path: String) -> Bool {
         do { try Hotd0g.grant(path); return true } catch { return false }
     }
 }

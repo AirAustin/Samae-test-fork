@@ -72,3 +72,32 @@ class is inferred from this history; the kernel side was not reversed.
   directory or its files is refused with EPERM or EACCES, and logs the route.
 
 Other paths keep the Terminus fast path unchanged.
+
+## Update in 3.8.2
+
+The signed app now declares both WebClips capabilities. `Hotd0g` asks
+`SecTaskCopyValueForEntitlement` before routing a storage-class path to the
+helper, so a build that keeps the entitlements writes WebClips directly and
+never touches the VoiceShortcuts XPC service. An unsandboxed build does the
+same.
+
+When the signing method strips those private entitlements — for example a
+profile whose application identifier belongs to another app — Terminus root
+tokens still do not open WebClips. For that case Icon Themes now defaults to
+the existing Terminus real-app-icon engine (`Assets.car` through the kernel
+file backend) instead of calling the helper. The record stores which engine
+was used, so Restore follows the same route. A switch in Icon Themes turns
+the real-icon engine off and restores the older WebClips behavior; WebClips
+will then require a working helper grant or a carrier.
+
+Implications:
+
+- Terminus real-icon mode replaces the app's actual icon. It does not create
+  a separate WebClip, so Hide labels and Hide original do not apply.
+- Apps whose icons are loose PNGs rather than renditions inside `Assets.car`
+  cannot use real-icon mode.
+- Existing WebClip icon records are never silently converted. Restore the
+  WebClip first, then apply the Terminus real icon.
+- Other WebClips-based tools (for example Shortcut Options and Home Screen
+  WebClip labels) still require either the signed WebClips entitlements or a
+  working helper grant. A Terminus token alone is not sufficient.
