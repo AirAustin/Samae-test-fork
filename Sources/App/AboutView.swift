@@ -71,6 +71,9 @@ struct CreditsView: View {
         .init(login: "YiHoooong", name: "YiHoooong", projects: [
             .init(name: "AirliftSilence", license: "MIT", url: "https://github.com/YiHoooong/AirliftSilence")
         ]),
+        .init(login: "ichitaso", name: "ichitaso", projects: [
+            .init(name: "Regitela", license: "GPL-3.0", url: "https://github.com/ichitaso/Regitela")
+        ]),
         .init(login: "forcequitOS", name: "Taj C", projects: [
             .init(name: "worse_query", license: "GPL-3.0", url: "https://github.com/forcequitOS/worse_query")
         ]),

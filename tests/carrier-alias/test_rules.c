@@ -25,6 +25,19 @@ int main(void)
     assert(MERGE(conflict) == CARRIER_ALIAS_MERGE_CONFLICT && n == 1);
     assert(MERGE(b) == CARRIER_ALIAS_MERGE_OK && n == 2 && !strcmp(list[1].shown, "Brand B"));
     assert(MERGE(c) == CARRIER_ALIAS_MERGE_FULL && n == 2);
+
+    const CarrierAliasRule brokenRules[] = { { "Mobile Vikings", "Sigma" } };
+    assert(carrier_alias_find_loose(brokenRules, 1, "Mobile Vikings\n") != NULL);
+    assert(carrier_alias_find_loose(brokenRules, 1, "Mobile\tVikings\r\n") != NULL);
+    assert(carrier_alias_find_loose(brokenRules, 1, "Mobile Vikings Two\n") == NULL);
+
+    CarrierAliasNativeRule brokenList[1];
+    size_t brokenCount = 0;
+    const CarrierAliasNativeRule broken = { "Mobile Vikings\n", "Mobile Vikings", "", false };
+    assert(carrier_alias_merge_native(brokenRules, 1, brokenList, &brokenCount, 1, &broken)
+           == CARRIER_ALIAS_MERGE_OK);
+    assert(brokenCount == 1 && !strcmp(brokenList[0].carrier, "Mobile Vikings\n"));
+    assert(!strcmp(brokenList[0].shown, "Sigma"));
     puts("carrier alias rules: all tests passed");
     return 0;
 }

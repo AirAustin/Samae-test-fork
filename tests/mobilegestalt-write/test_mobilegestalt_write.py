@@ -54,12 +54,12 @@ check("grantTerminusSystemGroupPath(path, writable: false)" in hotd0g,
       "reads use the same read-only path extension")
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.7.2"' in project and 'CURRENT_PROJECT_VERSION: "23"' in project,
-      "project version is 3.7.2 (23)")
+check('MARKETING_VERSION: "3.8.0"' in project and 'CURRENT_PROJECT_VERSION: "25"' in project,
+      "project version is 3.8.0 (25)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.7.2 (" in changelog, "CHANGELOG has the 3.7.2 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
-notes = versions[0]
+notes = next((v for v in versions if v["version"] == "3.7.2"), None)
 check(notes["version"] == "3.7.2" and "Version **3.7.2 (23)**" in notes["notes"],
       "in-app release history has the 3.7.2 build")
 check("Builds from 3.2.1 and earlier cannot write the MobileGestalt cache on Terminus" in notes["notes"],

@@ -1,5 +1,42 @@
 # Samae changelog
 
+## 3.8.0 (2026-12-30)
+
+Applicable Terminus Beta 8 updates, plus the 3.7.3 status bar fix.
+
+## Stability
+
+- Ported the Beta 8 Live Tweaks fix for the cooperative PAC signer. It now sleeps between requests instead of spinning a CPU core, and an early-returning SpringBoard run loop is retried within the hold limit. The old spin could make iOS kill Samae while kernel access was open and restart the device.
+- Ported the FastLockX Lite Beta 8 gate and auto-unlock fix. It now checks the awake/locked state correctly after Face ID authentication and uses the native SpringBoard auto-dismiss engine, with the unlock-options over-release removed. This path remains experimental and needs device validation.
+- Checked current Terminus main after the vendored `ab98ffe` baseline. Its newer commits are a source-reduction and worker/offset rewrite that removes APIs and fallback paths Samae uses. The one clear reliability change, dynamic KASLR memory-pressure limiting, is already in Samae, so the Terminus core is unchanged on this pass.
+
+## Fixes
+
+- Call Recording Tones now generate silence that matches each device tone's container, sample rate, channel count and duration, verify that the written file still decodes as silence, and restore only a tone that is still silent. A newer stock tone installed by an iOS update is left alone.
+- Carrier Alias now matches user rules across a trailing line break and adds the exact raw carrier name SpringBoard requires.
+- MobileGestalt region edits now change only a RegionInfo key that already exists in the cache. They never add a missing key, which could make iOS 27 rebuild the cache at boot.
+- Hide Dock Background now finds every floating Dock and works on both iPhone Duo screens.
+- The iPhone 12 mini and iPhone 12 Pro Max are admitted on 27.0.1 (24A446). The iPhone 13 Pro Max `24A446` and iPhone 15 Pro `24B156` profiles now carry their upstream validation records.
+
+## Build
+
+- Version **3.8.0 (25)**, arm64e.
+
+## 3.7.3 (2026-12-30)
+
+Status bar hide/restore fix for iOS 26 through 27.3.
+
+- iOS 26 now uses `StatusBarOverrides.archive`; Hide Icons is available on iOS 26 as well as iOS 27.
+- Applying, restoring or resetting now replaces or clears the live status-bar-overrides domain before restarting SpringBoard. Previously the old live hide won SpringBoard's startup merge, so turning a hide off or deleting the archive could bring the hidden icon back.
+- Samae publishes the archive directly to SystemStatus when its signing profile grants the publisher entitlements. On Terminus builds without those entitlements, Samae uses SpringBoard's own already-entitled publisher as a fallback.
+- The apply, restore and reset alerts now offer **Restart SpringBoard** when the live update succeeded. If the live domain cannot be refreshed, Samae asks for a full reboot instead of offering a respring that would restore the old override.
+- The SpringBoard, UIKit and SystemStatus cfprefsd caches are flushed after every status-bar change.
+- Signing note: the direct publisher needs `com.apple.systemstatus.domains` and `com.apple.systemstatus.publisher.domains` for `status-bar-overrides`, plus `com.apple.UIKit.status-bar-override-allow`. These are declared in `Samae.entitlements`. If the signer removes them, the Terminus SpringBoard fallback is used on iOS 27.0–27.2.1; other routes require a reboot.
+
+## Build
+
+- Version **3.7.3 (24)**, arm64e.
+
 ## 3.7.2 (2026-12-30)
 
 MobileGestalt write fix for Terminus devices.

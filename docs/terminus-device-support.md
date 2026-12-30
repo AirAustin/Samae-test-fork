@@ -1,9 +1,9 @@
 # Terminus device support
 
 Samae runs the Terminus integration with the applicable fixes and tweaks from
-upstream **Beta 7**, main at `43efef8` (the Beta 6 base is `620b70d`, which
-includes `test/beta-6-test2` at `599427b` and `test/beta-6-test1` at
-`8fc7264`). Samae keeps its iOS 26 support; App Decrypt is included as a
+upstream **Beta 8**, main at `e0576d6` (the Beta 7 base is `43efef8`; the Beta 6
+base is `620b70d`, which includes `test/beta-6-test2` at `599427b` and
+`test/beta-6-test1` at `8fc7264`). Samae keeps its iOS 26 support; App Decrypt is included as a
 Terminus-only Samae tool with the process-backed FairPlay pager path, while
 upstream's remaining app surfaces and the iOS 27-only release floor are not
 imported. Everything is under
@@ -12,6 +12,12 @@ imported. Everything is under
 RemoteCall, `Kernel/` contains the full exploit entry point, adapter,
 persistence, device prober, target table and sandbox helpers, and `Tweaks/`
 contains the SpringBoard actions Samae exposes.
+
+The newer Terminus upstream main (`7a53f14`) was reviewed after the vendored
+`ab98ffe` core. Its post-baseline commits are a source-reduction, static-offset
+and worker rewrite that drops APIs and ANE/legacy fallback paths Samae still
+uses; the applicable KASLR memory-pressure improvement was already present.
+Samae therefore keeps the current core rather than importing that rewrite.
 
 ## Target selection
 
@@ -27,7 +33,7 @@ contains the SpringBoard actions Samae exposes.
   There are **560 profile records** in `tools/terminus/device_profiles/` and
   **11 sealed HWX templates** in `Engine/Resources/`. The generated
   [support matrix](../SUPPORT-MATRIX.md) currently classifies:
-  **151** pairs as admitted by default, **21** as Experimental, **383** beta
+  **153** pairs as admitted by default, **19** as Experimental, **383** beta
   pairs as kernel/file-tools only, and **5** as blocked before a carrier plan.
 - **Experimental Terminus.** When a device has a manifest profile with a
   supported ANE plan but is not on the default allowlist, Settings → Access
@@ -40,6 +46,10 @@ contains the SpringBoard actions Samae exposes.
 - **iPhone 15 Pro and 15 Pro Max on 27.2 and 27.2.1:** the needed value is
   discovered on the phone itself, so the Home Screen connection works again.
   The same change helps the iPhone 14 targets on 27.2.1.
+- **iPhone 12 mini and 12 Pro Max on 27.0.1 (`24A446`):** both share the
+  kernelcache and RemoteCall target with the iPhone 12 and 12 Pro, and are
+  admitted by default. The iPhone 13 Pro Max `24A446` and iPhone 15 Pro
+  `24B156` profiles carry their upstream device-validation records.
 - **iPhone 11 on 27.2:** build `24B120`, the OTA build, reads the `24B119`
   kernelcache and offsets. **iPhone 16 Pro Max (`iPhone17,2`)** on 27.2 beta 2
   (`24B5089g`) has a runtime-validated RemoteCall target and supports tweaks.

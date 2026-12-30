@@ -280,6 +280,95 @@ BOOL SamaeTerminusSetStatusBarTimeFormatLive(NSString *format, BOOL liveSeconds,
     }, error);
 }
 
+BOOL SamaeTerminusPublishStatusBarLiveArchive(NSString *archivePath,
+                                              NSString **error) {
+    NSString *path = [archivePath copy];
+    __block NSString *failure = nil;
+    BOOL ran = RunSpringBoardHandler(^int(RemoteCall *proc) {
+        uint64_t pubClass = remote_getClass(proc, "STStatusBarOverridesStatusDomainPublisher");
+        uint64_t appClass = remote_getClass(proc, "UIApplication");
+        uint64_t dataClass = remote_getClass(proc, "NSData");
+        uint64_t unarchiverClass = remote_getClass(proc, "NSKeyedUnarchiver");
+        uint64_t recordClass = remote_getClass(
+            proc, "_SBSystemStatusStatusBarOverridesArchiveRecord");
+        if (!pubClass || !appClass || !dataClass || !unarchiverClass || !recordClass) {
+            failure = @"The status-bar-overrides SystemStatus classes are unavailable.";
+            return -1;
+        }
+
+        uint64_t app = remote_msg(proc, appClass, remote_sel(proc, "sharedApplication"),
+                                  0, 0, 0, 0);
+        uint64_t aggregator = app ? remote_msg(
+            proc, app, remote_sel(proc, "statusBarStateAggregator"), 0, 0, 0, 0) : 0;
+        uint64_t archiver = aggregator ? remote_msg(
+            proc, aggregator, remote_sel(proc, "statusBarOverridesObserver"),
+            0, 0, 0, 0) : 0;
+        if (!archiver) {
+            failure = @"SpringBoard's status-bar-overrides archiver is unavailable.";
+            return -1;
+        }
+
+        uint64_t key = remote_NSString(proc, "overridesPublisher");
+        uint64_t publisher = remote_msg(
+            proc, archiver, remote_sel(proc, "valueForKey:"), key, 0, 0, 0);
+        if (key) RemoteArbCall(proc, CFRelease, key);
+        if (!publisher) {
+            failure = @"SpringBoard's status-bar-overrides publisher is unavailable.";
+            return -1;
+        }
+
+        uint64_t emptyData = remote_msg(
+            proc, pubClass, remote_sel(proc, "emptyData"), 0, 0, 0, 0);
+        if (!emptyData) {
+            failure = @"The status-bar-overrides publisher has no empty data.";
+            return -1;
+        }
+
+        uint64_t payload = emptyData;
+        if (path.length > 0) {
+            uint64_t pathString = remote_NSString(proc, path.UTF8String);
+            uint64_t data = remote_msg(
+                proc, dataClass, remote_sel(proc, "dataWithContentsOfFile:"),
+                pathString, 0, 0, 0);
+            if (pathString) RemoteArbCall(proc, CFRelease, pathString);
+            if (!data) {
+                failure = @"SpringBoard could not read StatusBarOverrides.archive.";
+                return -1;
+            }
+
+            uint64_t record = remote_msg(
+                proc, unarchiverClass,
+                remote_sel(proc, "unarchivedObjectOfClass:fromData:error:"),
+                recordClass, data, 0, 0);
+            if (!record) {
+                failure = @"SpringBoard could not decode StatusBarOverrides.archive.";
+                return -1;
+            }
+
+            uint64_t mutableData = remote_msg(
+                proc, emptyData, remote_sel(proc, "mutableCopy"), 0, 0, 0, 0);
+            uint64_t applySelector = remote_sel(
+                proc, "_sbApplySystemStatusStatusBarOverridesArchiveRecord:");
+            if (!mutableData || !applySelector) {
+                failure = @"The status-bar domain data could not be prepared.";
+                return -1;
+            }
+            remote_msg(proc, mutableData, applySelector, record, 0, 0, 0);
+            payload = mutableData;
+        }
+
+        uint64_t setSelector = remote_sel(proc, "setData:");
+        if (!setSelector) {
+            failure = @"The status-bar-overrides publisher cannot set data.";
+            return -1;
+        }
+        remote_msg(proc, publisher, setSelector, payload, 0, 0, 0);
+        return 0;
+    }, error);
+    if (!ran && failure.length) SetError(error, failure);
+    return ran;
+}
+
 BOOL SamaeTerminusSetHomeScreenGrid(NSInteger columns, NSInteger rows,
                                     NSString **error) {
     if (columns < 1 || columns > 10 || rows < 1 || rows > 10) {

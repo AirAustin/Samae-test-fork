@@ -69,6 +69,11 @@ FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormat(
 /// contains seconds. Leave `liveSeconds` off for the low-power minute update.
 FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormatLive(
     NSString *format, BOOL liveSeconds, NSString * _Nullable * _Nullable error);
+/// Publishes StatusBarOverrides.archive to SpringBoard's status-bar-overrides
+/// publisher, or clears it when `archivePath` is nil/empty. This uses the
+/// already-running SpringBoard process and is only available on Terminus.
+FOUNDATION_EXPORT BOOL SamaeTerminusPublishStatusBarLiveArchive(
+    NSString * _Nullable archivePath, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusSetHomeScreenGrid(
     NSInteger columns, NSInteger rows, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusEnableUpsideDown(

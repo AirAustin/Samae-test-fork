@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  StatusBarArchive.swift
-//  iOS 27+ ``StatusBarOverrides.archive`` writer.
+//  iOS 26+ ``StatusBarOverrides.archive`` writer.
 //
-//  Starting with iOS 27 SpringBoard reads an NSKeyedArchiver binary plist from
+//  Starting with iOS 26 SpringBoard reads an NSKeyedArchiver binary plist from
 //  /var/mobile/Library/SpringBoard/StatusBarOverrides.archive via
 //  SBSystemStatusStatusBarOverridesArchiver, storing an
 //  _SBSystemStatusStatusBarOverridesArchiveRecord whose statusBarData is a full

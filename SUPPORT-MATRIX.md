@@ -8,8 +8,8 @@ Generated from the device profiles and the allowlist in `Sources/Access/Terminus
 
 | Status | Device/build pairs | Models |
 | --- | ---: | ---: |
-| Supported | 151 | 34 |
-| Experimental | 21 | 7 |
+| Supported | 153 | 36 |
+| Experimental | 19 | 7 |
 | Beta: file tools | 383 | 34 |
 | Blocked: carrier plan unknown | 1 | 1 |
 | Blocked: no ANE carrier plan | 4 | 4 |
@@ -100,6 +100,7 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | Device | Model | Chip | Status | Kernel group | Tested |
 | --- | --- | --- | --- | --- | --- |
 | iPhone 11 | iPhone12,1 | A13 | Supported | 813be26a (1 model) | no |
+| iPhone 12 mini | iPhone13,1 | A14 | Supported | 76e0da78 (4 models) | yes |
 | iPhone 15 Pro | iPhone16,1 | A17 Pro | Supported | 71d3232a (2 models) | yes |
 | iPhone 16 Pro | iPhone17,1 | A18 Pro | Supported | fa07057b (4 models) | no |
 | iPhone 17 Pro | iPhone18,1 | A19 Pro | Supported | 349c4692 (3 models) | no |
@@ -112,11 +113,12 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone 18 Pro | iPhone19,2 | A20 Pro | Supported | dec73956 (2 models) | no |
 | iPhone 11 Pro | iPhone12,3 | A13 | Supported | f5366830 (2 models) | no |
 | iPhone 12 Pro | iPhone13,3 | A14 | Supported | 76e0da78 (4 models) | no |
-| iPhone 13 Pro Max | iPhone14,3 | A15 | Supported | d99b7719 (4 models) | no |
+| iPhone 13 Pro Max | iPhone14,3 | A15 | Supported | d99b7719 (4 models) | yes |
 | iPhone 14 Pro Max | iPhone15,3 | A16 | Supported | 21a5fb87 (2 models) | no |
 | iPhone 16 | iPhone17,3 | A18 | Supported | fa07057b (4 models) | no |
 | iPhone 17 | iPhone18,3 | A19 | Supported | 349c4692 (3 models) | no |
 | iPhone 18 Pro Max (US) | iPhone19,3 | A20 Pro | Supported | 57114b5c (1 model) | no |
+| iPhone 12 Pro Max | iPhone13,4 | A14 | Supported | 76e0da78 (4 models) | yes |
 | iPhone 13 mini | iPhone14,4 | A15 | Supported | d99b7719 (4 models) | no |
 | iPhone 15 | iPhone15,4 | A16 | Supported | b508b34e (2 models) | no |
 | iPhone 16 Plus | iPhone17,4 | A18 | Supported | fa07057b (4 models) | no |
@@ -132,8 +134,6 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone SE (2020) | iPhone12,8 | A13 | Supported | db2e20b3 (1 model) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | c28f4fc9 (2 models) | no |
 | iPad Air 5 | iPad13,17 | M1 | Supported | a89069cb (1 model) | yes |
-| iPhone 12 mini | iPhone13,1 | A14 | Experimental | 76e0da78 (4 models) | no |
-| iPhone 12 Pro Max | iPhone13,4 | A14 | Experimental | 76e0da78 (4 models) | no |
 
 ### iOS 27.1 (`24A94232`)
 
@@ -191,7 +191,7 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | Device | Model | Chip | Status | Kernel group | Tested |
 | --- | --- | --- | --- | --- | --- |
 | iPhone 11 | iPhone12,1 | A13 | Supported | 31bfa6e4 (1 model) | no |
-| iPhone 15 Pro | iPhone16,1 | A17 | Supported | 0e727024 (2 models) | no |
+| iPhone 15 Pro | iPhone16,1 | A17 | Supported | 0e727024 (2 models) | yes |
 | iPhone 16 Pro | iPhone17,1 | A18 | Supported | d73e3691 (3 models) | no |
 | iPhone 17 Pro | iPhone18,1 | A19 Pro | Supported | f6f31ac4 (2 models) | no |
 | iPhone 13 Pro | iPhone14,2 | A15 | Supported | fed58902 (4 models) | no |

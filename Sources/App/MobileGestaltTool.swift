@@ -291,7 +291,13 @@ final class MGModel: ObservableObject {
                 if rid != identity.region,
                    let r = MobileGestalt.regionPresets.first(where: { $0.id == rid }), !r.code.isEmpty {
                     set[MobileGestalt.regionCode] = r.code
-                    set[MobileGestalt.regionSysconfig] = r.info
+                    // RegionInfo lives under one of two keys depending on the
+                    // device. Change only keys the cache already has: adding a
+                    // missing RegionInfo key makes iOS 27 rebuild its cache at
+                    // boot.
+                    for key in MobileGestalt.regionInfoKeys where extraSnapshot[key] != nil {
+                        set[key] = r.info
+                    }
                 }
                 if pt != identity.product, !pt.isEmpty { set[MobileGestalt.prodType] = pt }
                 if mn != identity.model, !mn.isEmpty { set[MobileGestalt.modelNumber] = mn }

@@ -197,7 +197,7 @@ struct StatusBarTool: View {
             set: { if !$0 { clearAlert() } }
         )) {
             if model.offerRespring || preferences.suggestRespring {
-                Button(L("Refresh SpringBoard")) { clearAlert(); app.respring() }
+                Button(L("Restart SpringBoard")) { clearAlert(); app.respring() }
                 Button(L("Later"), role: .cancel) { clearAlert() }
             } else {
                 Button(L("OK")) { clearAlert() }

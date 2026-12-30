@@ -1,6 +1,55 @@
 {
   "versions": [
     {
+      "version": "3.8.0",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.8.0\n\nApplicable Terminus Beta 8 updates, plus the 3.7.3 status bar fix.\n\n## Stability\n\n- The Live Tweaks cooperative PAC signer now sleeps between requests instead of spinning a CPU core, and an early-returning SpringBoard run loop is retried within the hold limit. This is the Beta 8 fix for background heat and restarts with kernel access open.\n- FastLockX Lite now uses the corrected awake/locked gate and the native SpringBoard auto-dismiss engine after Face ID authentication. The unlock-options over-release is removed. This path remains experimental.\n- Current Terminus main was reviewed after the vendored baseline. Its newer commits are a source-reduction/offset rewrite that would remove APIs Samae relies on, and its KASLR memory-pressure improvement is already present. The Terminus core is unchanged on this pass.\n\n## Fixes\n\n- Call Recording Tones now generate silence matching each device tone's container, sample rate, channel count and duration, verify that the written file still decodes as silence, and leave a newer stock tone from an iOS update untouched on restore.\n- Carrier Alias now matches across a trailing line break and adds the exact raw carrier-name rule SpringBoard requires.\n- MobileGestalt region edits change only an existing RegionInfo key and never add a missing one.\n- Hide Dock Background now works on both iPhone Duo floating Docks.\n- The iPhone 12 mini and 12 Pro Max are admitted on 27.0.1 (24A446), with upstream validation records for the iPhone 13 Pro Max 24A446 and iPhone 15 Pro 24B156 profiles.\n\n## Build\n\n- Version **3.8.0 (25)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "bolt.slash.fill",
+          "title": "Live Tweaks stability",
+          "detail": "The cooperative signer sleeps instead of holding a CPU core, and interrupted session releases retry within the hold limit."
+        },
+        {
+          "icon": "faceid",
+          "title": "FastLockX auto-unlock",
+          "detail": "The corrected screen-state gate and native SpringBoard auto-dismiss engine are ported for the experimental Face ID unlock path."
+        },
+        {
+          "icon": "speaker.slash.fill",
+          "title": "Matched call-tone silence",
+          "detail": "Disclosure tones now match the device's own audio and verify after writing. Restore leaves newer stock tones alone."
+        },
+        {
+          "icon": "iphone.gen3",
+          "title": "More device and tweak fixes",
+          "detail": "Carrier names with a line break, RegionInfo key safety, both iPhone Duo Dock backgrounds, and iPhone 12 mini/Pro Max support on 24A446."
+        }
+      ]
+    },
+    {
+      "version": "3.7.3",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.7.3\n\nStatus bar hide/restore fix for iOS 26 through 27.3.\n\n## Fix\n\n- Applying a status bar change now replaces the live status-bar-overrides domain before restarting SpringBoard, so a previously hidden icon cannot win the startup merge after you turn the hide off.\n- Restore and reset clear the live domain too. Deleting the archive no longer lets the old override come back after a respring.\n- The archive path is now used starting with iOS 26, and Hide Icons is available on iOS 26 as well as iOS 27.\n- Apply, restore and reset offer **Restart SpringBoard** when the live update succeeded. If the live domain could not be refreshed, Samae asks for a reboot instead of a respring that would restore the old state.\n- SpringBoard, UIKit, GlobalPreferences and SystemStatus cfprefsd caches are flushed after every status-bar change.\n\n## Signing\n\n- The direct publisher uses the status-bar-overrides SystemStatus entitlements declared in `Samae.entitlements`. If your signer drops them, Terminus builds fall back to SpringBoard's entitled publisher on iOS 27.0–27.2.1; other routes ask for a reboot.\n\n## Build\n\n- Version **3.7.3 (24)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "battery.75percent",
+          "title": "Hide and unhide stick",
+          "detail": "The live status-bar-overrides domain is replaced on apply, so turning a hide off no longer brings the old icon back after SpringBoard restarts."
+        },
+        {
+          "icon": "arrow.clockwise.circle.fill",
+          "title": "Restart SpringBoard prompt",
+          "detail": "Successful applies offer Restart SpringBoard. If the live domain cannot be refreshed, Samae asks for a reboot instead of a respring that cannot work."
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "title": "iOS 26 and cfprefs refresh",
+          "detail": "The archive path and Hide Icons now cover iOS 26, and related cfprefsd caches are flushed after every status-bar change."
+        }
+      ]
+    },
+    {
       "version": "3.7.2",
       "date": "2026-12-30",
       "notes": "# Samae 3.7.2\n\nMobileGestalt write fix for Terminus devices.\n\n## Fix\n\n- MobileGestalt cache writes on the Terminus route now use the shared Terminus file backend: it requests the exact SystemGroup sandbox extension, clears lock flags, uses the APFS ownership helper only when needed, and restores the owner.\n- A failed SystemGroup path grant is no longer cached for the rest of the app launch, so retrying after Test Access or returning to the foreground can acquire the extension again.\n- Failed writes report the specific Terminus/file error. If a temporary ownership change cannot be restored, the backend reports that failure instead of claiming success.\n- The 3.5 SystemGroup extension is required. Builds from 3.2.1 and earlier cannot write the MobileGestalt cache on Terminus; update to 3.7.2.\n\n## Build\n\n- Version **3.7.2 (23)**, arm64e.\n\n",

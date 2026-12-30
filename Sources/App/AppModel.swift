@@ -588,7 +588,7 @@ final class AppModel: ObservableObject {
             cfg.battery = 42
             let result: String = await Task.detached(priority: .userInitiated) {
                 do {
-                    try StatusBarStore.shared.apply(cfg) { NSLog("[Samae] %@", $0) }
+                    _ = try StatusBarStore.shared.apply(cfg) { NSLog("[Samae] %@", $0) }
                     return "ok"
                 } catch {
                     return "failed: \(error.localizedDescription)"
@@ -625,7 +625,7 @@ final class AppModel: ObservableObject {
         if mode == "statusrestore" {
             let result: String = await Task.detached(priority: .userInitiated) {
                 do {
-                    try StatusBarStore.shared.restore { NSLog("[Samae] %@", $0) }
+                    _ = try StatusBarStore.shared.restore { NSLog("[Samae] %@", $0) }
                     let cfg = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
                         .appendingPathComponent("Samae/statusBar-config.json")
                     try? FileManager.default.removeItem(at: cfg)
