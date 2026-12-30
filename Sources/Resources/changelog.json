@@ -1,6 +1,50 @@
 {
   "versions": [
     {
+      "version": "3.7.1",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.7.1\n\nSpringBoard key cleanup.\n\n## Duplicate switches removed\n\n- Hidden SpringBoard Settings no longer repeats nine switches that System Tweaks already provides: Show Touches, Show Build Version, Metal HUD in All Apps, Disable Low Battery Alerts, Disable Breadcrumbs, Disable Lock After Respring, Play Sound on Paste, System Paste Notifications and App Store Debug Gesture.\n- Notes Debug Mode and Reduce Motion remain on the hidden page because they aren't in the central catalog.\n\n## Unique identifiers\n\n- Feedback Assistant and Performance Trace visibility switches now have unique internal IDs while still writing the real `SBIconVisibility` preference key to their existing domains.\n- Regression coverage checks the SpringBoard catalog and the hidden quick switches for duplicates.\n\n## Build\n\n- Version **3.7.1 (22)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "checkmark.shield",
+          "title": "SpringBoard cleanup",
+          "detail": "Removed nine duplicated quick switches and made the visibility catalog identifiers unique."
+        },
+        {
+          "icon": "gearshape.2.fill",
+          "title": "Regression coverage",
+          "detail": "Added checks for duplicate SpringBoard keys and overlap with the central catalog."
+        }
+      ]
+    },
+    {
+      "version": "3.7",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.7\n\nProcess Viewer, Daemon Manager and App Decrypt, ported as native SwiftUI tools.\n\n## Process Viewer\n\n- A userspace process list with CPU, memory, thread count, PID and kind filters. It reads Apple's MetricMeasurement trace and the private MXM live-metrics API; it never reads kernel memory.\n- Search, sorting, auto-refresh, pull-to-refresh and a compact CPU baseline. CPU is the delta between two snapshots; a second capture follows the first so the list is not all dashes.\n- Each process has memory, scheduling, CPU time, cumulative I/O, thread states and on-demand live metrics. Real sampling and captures stay off the main actor.\n- Available on every supported iOS version. Force Quit is not included.\n\n## Daemon Manager\n\n- A modern launchd manager with search, advanced groups, group and per-service toggles, and a staged save bar.\n- Only catalog-approved labels can change. Force-enabled and missing jobs are shown with their limits. The Software Updates group disappears when iOS force-enables the jobs it needs.\n- Saving needs a live Terminus kernel session. It re-reads launchd's list, backs up the original, and replaces it as XML with a cloned new inode while restoring owner, mode and protection class. A crash-interrupted folder-mode restore is journaled and retried.\n- A first-use warning and restart reminder are included. Samae never stops a running daemon or reboots. The tool is hidden until Terminus is active.\n\n## App Decrypt\n\n- Pick an installed App Store app, watch a non-dismissible progress sheet, and share or delete the finished IPA from the library.\n- App Decrypt reads the target's FairPlay-backed pages from its running process. Only the main app and loaded frameworks are decrypted; extensions, Watch apps and unloaded frameworks are left out or fail. The IPA is never signed.\n- Requires iOS 27.0–27.2.1 Terminus with a local Duo or A13 legacy SpringBoard session. Helper-proxied sessions, file-tools-only betas and a used-up Duo session are refused with a reason.\n- The session and its main-run-loop pump stay held for the whole run, then close on every exit path. A silent-audio keep-alive and disabled auto-lock protect the session. There is no safe cancel.\n- Output is `<Name>_<version>_decrypted.ipa` in Documents/Decrypted. Custom bundle IDs are not exposed in v1. Re-sign before installing.\n\n## Build\n\n- Version **3.7 (21)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "waveform.path.ecg.rectangle",
+          "title": "Process Viewer",
+          "detail": "A userspace process list, per-process detail, live metrics and process-kind filters."
+        },
+        {
+          "icon": "gearshape.2.fill",
+          "title": "Daemon Manager",
+          "detail": "A kernel-gated launchd manager with a vetted catalog and an atomic XML writer."
+        },
+        {
+          "icon": "lock.open.display",
+          "title": "App Decrypt",
+          "detail": "An unsigned decrypted IPA picker, progress sheet and IPA library for supported Terminus routes."
+        },
+        {
+          "icon": "checkmark.shield",
+          "title": "Engine & quality",
+          "detail": "Read-only VM mappings, off-main sampling, capture coalescing and new static coverage."
+        }
+      ]
+    },
+    {
       "version": "3.6",
       "date": "2026-12-30",
       "notes": "# Samae 3.6\n\nDevice-level tweaks, live sessions, third-party tweak sources and Cylinder.\n\n## Device Tweaks\n\n- **CarPlay without Siri** lifts CarPlay's Siri lock-out for the current connection; Siri stays off.\n- **Powercuff** sets thermalmonitord's simulated thermal level: off, nominal, light, moderate or heavy.\n- **Carrier Alias** shows custom names for carriers in the status bar, Lock Screen and Control Center, keyed by carrier name rather than SIM slot.\n- **FastLockX Lite** arms the SpringBoard Face ID retry pulse and unlock request timers, with a retry interval, diagnostics, test pulse and support probe.\n- CarPlay and Powercuff require the Duo engine. Carrier Alias and FastLockX Lite also work on the A13 legacy SpringBoard path.\n\n## Live Tweaks\n\n- An opt-in mode keeps one local Duo SpringBoard session open while StatBar, NSBar and NiceBar Lite update every second.\n- The main-run-loop pump keeps SpringBoard responsive between calls. A silent-audio background keep-alive, interruption handling and lifecycle cleanup are included.\n- Live mode can also run installed downloaded JavaScript tweaks.\n- Terminus allows one SpringBoard session per launch. The UI warns that Samae must stay running, battery use is higher, and force-quitting can freeze SpringBoard until iOS restarts it.\n\n## Tweak Sources and Install Queue\n\n- Add HTTPS repository sources, refresh them, browse packages, and remove sources.\n- Queue installs, updates and removals; a safe-area bottom bar shows the pending count and opens the review sheet.\n- Applying downloads the current JavaScript file. Applying one row changes only that package; applying all keeps failed rows for retry.\n- Downloaded scripts run only from Live Tweaks after an explicit third-party-code warning. Install/uninstall is blocked while a live session is using scripts.\n\n## Cylinder\n\n- 71 Home Screen page effects: 9 built-in and 62 scripted, with search and ordered combination.\n- Effects are baked in Samae and installed once through RemoteCall; no hooks are injected. Applying or removing uses the launch's one SpringBoard session.\n- Cylinder, Lua 5.5.1, script and engine notices are included.\n\n## Engine\n\n- Named Duo target sessions for CarPlay and thermalmonitord, A13 named-target support for the guarded CarPlay path, newer-process lookup, and fail-closed RemoteCall target checks.\n\n## Build\n\n- Version **3.6 (20)**, arm64e.\n",

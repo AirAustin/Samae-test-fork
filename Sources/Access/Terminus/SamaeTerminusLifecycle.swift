@@ -65,7 +65,8 @@ final class SamaeTerminusLifecycle {
         // Live Tweaks keeps the session open on purpose. Its silent-audio
         // assertion is armed at start; verify it before skipping the normal
         // ten-second release. If it cannot run, fall through to safe cleanup.
-        if SamaeTerminusLiveMode.shared.isActive,
+        if (SamaeTerminusLiveMode.shared.isActive ||
+            SamaeTerminusLiveMode.shared.hasOperationKeepAlive),
            SamaeTerminusLiveMode.shared.ensureKeepAliveForBackground() {
             cleanupTask?.cancel()
             cleanupTask = nil
@@ -108,7 +109,8 @@ final class SamaeTerminusLifecycle {
     }
 
     private func releaseAfterBackground() async {
-        guard !SamaeTerminusLiveMode.shared.isActive else { return }
+        guard !SamaeTerminusLiveMode.shared.isActive,
+              !SamaeTerminusLiveMode.shared.hasOperationKeepAlive else { return }
         let didRelease = await Task.detached(priority: .userInitiated) { () -> Bool in
             guard SamaeTerminusKernelSessionActive() else { return false }
             SamaeTerminusReleaseKernelSession()

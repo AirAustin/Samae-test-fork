@@ -98,6 +98,10 @@ struct ToolsView: View {
                         destination: AnyView(OTATool())),
             ]),
             ToolGroup(title: "Maintenance", tools: [
+                ToolDef(icon: "waveform.path.ecg.rectangle", tint: .teal,
+                        title: L("Process Viewer"),
+                        detail: L("Userspace process list and live telemetry"),
+                        destination: AnyView(SamaeProcessViewerTool())),
                 ToolDef(icon: "wrench.and.screwdriver.fill", tint: .brown,
                         title: L("System Actions"), detail: L("Screen Time & watchOS compatibility"),
                         destination: AnyView(SystemActionsView())),
@@ -148,7 +152,17 @@ struct ToolsView: View {
                             detail: L("SpringBoard plists and hidden switches"),
                             destination: AnyView(SamaeTerminusHiddenSpringBoardTool())),
                 ]),
+                ToolGroup(title: "Terminus Maintenance", tools: [
+                    ToolDef(icon: "gearshape.2.fill", tint: .indigo,
+                            title: L("Daemon Manager"),
+                            detail: L("Choose which launchd services start after a restart"),
+                            destination: AnyView(SamaeDaemonManagerTool())),
+                ]),
                 ToolGroup(title: "App Tweaks", tools: [
+                    ToolDef(icon: "lock.open.display", tint: .blue,
+                            title: L("App Decrypt"),
+                            detail: L("Make an unsigned decrypted IPA of an installed app"),
+                            destination: AnyView(SamaeAppDecryptTool())),
                     ToolDef(icon: "app.badge.checkmark", tint: .pink,
                             title: L("Real App Icon"), detail: L("Replace an app's actual Home Screen icon"),
                             destination: AnyView(SamaeTerminusAppIconTool())),

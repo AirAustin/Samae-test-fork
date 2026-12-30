@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  SamaeTerminusHiddenSpringBoardTool.swift
-//  SpringBoard hidden plist browser and quick toggles exposed once
-//  Terminus has activated system file access.
+//  Quick toggles that are not already covered by System Tweaks. This page
+//  deliberately does not repeat the central SpringBoard catalog.
 //
 
 import SwiftUI
@@ -21,51 +21,6 @@ private final class SamaeTerminusHiddenSpringBoardModel: ObservableObject {
     @Published var busy = false
 
     let toggles: [SamaeTerminusHiddenSpringBoardToggle] = [
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "touches", title: "Show Touches",
-            detail: "Draws a dot wherever you touch the screen.",
-            key: "BKDigitizerVisualizeTouches",
-            path: "/var/mobile/Library/Preferences/com.apple.backboardd.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "build", title: "Show Build Version",
-            detail: "Shows the iOS build number in the status bar.",
-            key: "UIStatusBarShowBuildVersion",
-            path: "/var/mobile/Library/Preferences/.GlobalPreferences.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "metalhud", title: "Metal HUD in All Apps",
-            detail: "Shows the Metal frame-rate overlay in Metal apps.",
-            key: "MetalForceHudEnabled",
-            path: "/var/mobile/Library/Preferences/.GlobalPreferences.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "lowbatt", title: "Disable Low Battery Alerts",
-            detail: "No more 20% / 10% battery pop-ups.",
-            key: "SBHideLowPowerAlerts",
-            path: "/var/mobile/Library/Preferences/com.apple.springboard.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "breadcrumbs", title: "Disable Breadcrumbs",
-            detail: "No back-to-app chip in the status bar.",
-            key: "SBNeverBreadcrumb",
-            path: "/var/mobile/Library/Preferences/com.apple.springboard.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "lockafterrespring", title: "Disable Lock After Respring",
-            detail: "The device stays unlocked after SpringBoard restarts.",
-            key: "SBDontLockAfterCrash",
-            path: "/var/mobile/Library/Preferences/com.apple.springboard.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "pastesound", title: "Play Sound on Paste",
-            detail: "Plays a sound whenever an app reads the clipboard.",
-            key: "PlaySoundOnPaste",
-            path: "/var/mobile/Library/Preferences/com.apple.Pasteboard.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "pastenotify", title: "System Paste Notifications",
-            detail: "Shows a banner whenever an app pastes.",
-            key: "AnnounceAllPastes",
-            path: "/var/mobile/Library/Preferences/com.apple.Pasteboard.plist"),
-        SamaeTerminusHiddenSpringBoardToggle(
-            id: "appstoredbg", title: "App Store Debug Gesture",
-            detail: "Enables the App Store's hidden debug gesture.",
-            key: "debugGestureEnabled",
-            path: "/var/mobile/Library/Preferences/com.apple.AppStore.plist"),
         SamaeTerminusHiddenSpringBoardToggle(
             id: "notesdbg", title: "Notes Debug Mode",
             detail: "Enables Notes' debug mode.",
@@ -233,7 +188,7 @@ struct SamaeTerminusHiddenSpringBoardTool: View {
                 } header: {
                     Text(L("SpringBoard & System Switches"))
                 } footer: {
-                    Text(L("Off removes the key so iOS returns to its default. Most switches need Refresh SpringBoard or a daemon restart to take effect."))
+                    Text(L("Off removes the key so iOS returns to its default. Most switches need Refresh SpringBoard or a daemon restart to take effect. Switches already covered by System Tweaks are not repeated here."))
                 }
             }
         .navigationTitle(L("Hidden SpringBoard Settings"))

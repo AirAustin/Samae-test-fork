@@ -1,5 +1,54 @@
 # Samae changelog
 
+## 3.7.1 (2026-12-30)
+
+SpringBoard key cleanup.
+
+- Removed nine duplicate quick switches from **Hidden SpringBoard Settings** that already exist in **System Tweaks**: Show Touches, Show Build Version, Metal HUD in All Apps, Disable Low Battery Alerts, Disable Breadcrumbs, Disable Lock After Respring, Play Sound on Paste, System Paste Notifications and App Store Debug Gesture. Notes Debug Mode and Reduce Motion remain on that page because they aren't in the central catalog.
+- Gave the Feedback Assistant and Performance Trace visibility switches unique internal IDs while preserving their real `SBIconVisibility` preference key and domains. This removes the duplicate SpringBoard catalog identifier without changing what is written to disk.
+- Added regression coverage for duplicate SpringBoard identifiers and for accidental overlap between the hidden quick switches and the central catalog.
+
+## Build
+
+- Version **3.7.1 (22)**, arm64e.
+
+## 3.7 (2026-12-30)
+
+Process Viewer, Daemon Manager and App Decrypt, ported as native SwiftUI tools.
+
+## Process Viewer
+
+- A userspace process list with CPU, memory, thread count, PID and process-kind filters. It reads Apple's MetricMeasurement trace and the private MXM live-metrics API; it never reads kernel memory.
+- The list has search, sorting, auto-refresh, pull-to-refresh and a compact CPU baseline. CPU is the delta between two snapshots; the first capture is followed by a second one so the list is not all dashes.
+- Each process has a detail screen with memory and scheduling, CPU time, cumulative I/O, thread states and on-demand live metrics. A fresh capture, the usage sampler and the detail metrics all stay off the main actor where they do real work.
+- Available on every Samae-supported iOS version. Force Quit is not included; there is no kernel process manager in this release.
+
+## Daemon Manager
+
+- A modern launchd daemon manager backed by a vetted catalog. Search everyday and advanced groups, toggle a whole group or individual services, and stage a batch before saving.
+- Only catalog-approved labels can be changed. Force-enabled jobs, missing jobs and legacy recovery-only labels are shown with their limits. The Software Updates group disappears when iOS force-enables the jobs it needs.
+- Saving needs a live Terminus kernel session. It re-reads launchd's `disabled.plist`, keeps the original bytes in `Documents/Samae/DaemonBackups`, and replaces the file as XML with a cloned new inode. Owner, mode and protection class are restored, launchd's folder is narrowed again, and a crash-interrupted folder-mode restore is journaled and retried.
+- A first-use safety warning, per-service detail, a staged-change bar and an explicit restart reminder are included. Samae never stops a running daemon, resprings or reboots.
+- The tool is hidden until Terminus is active. A18/M4 devices must run Terminus manually first.
+
+## App Decrypt
+
+- A picker of installed App Store apps with search, icons and versions, followed by a non-dismissible progress sheet and an IPA library with share and delete.
+- App Decrypt reads the target app's FairPlay-backed pages from its running process through the kernel. Only the main app and frameworks loaded in that process are decrypted. App extensions, Watch apps and frameworks that were not loaded are left out or fail; the result is never signed or installed.
+- The supported routes are iOS 27.0–27.2.1 Terminus devices with a local Duo SpringBoard session or the A13 legacy session. Helper-proxied Duo sessions, file-tools-only betas and a used-up Duo session are refused with a reason.
+- The decrypt holds the SpringBoard session and its main-run-loop pump for the whole run, then closes both on every exit path. A silent-audio keep-alive and disabled auto-lock protect the session while the operation runs. There is no safe cancel; the UI says so.
+- Output is `<Name>_<version>_decrypted.ipa` in `Documents/Decrypted`. Custom bundle IDs are not exposed in v1. The IPA is unsigned and must be re-signed before installation.
+
+## Engine and quality
+
+- Backported the App Decrypt VM hardening: the shmem helper takes a protection argument, object-range mappings are read-only, and the iOS 27 entry-size, alignment and refcount checks run before kernel writes.
+- Process Viewer's sampler runs on a serial background queue, captures coalesce instead of being skipped, and hidden views no longer capture.
+- New static coverage for all three tools, the daemon atomic writer, the App Decrypt process-backed engine and the VM prerequisite.
+
+## Build
+
+- Version **3.7 (21)**, arm64e.
+
 ## 3.6 (2026-12-30)
 
 Device-level tweaks, live sessions, third-party tweak sources and Cylinder.

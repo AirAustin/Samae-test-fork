@@ -48,6 +48,7 @@
 		2003677CF2668635B9F45C9C /* AppSourceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A8AFA0F89AC71E434AD254 /* AppSourceView.swift */; };
 		21B234431DFFBEBB7F8AB3E7 /* SamaeTerminusCylinder.m in Sources */ = {isa = PBXBuildFile; fileRef = 3B05F86B5438A9A3EDCB3280 /* SamaeTerminusCylinder.m */; };
 		228FA193E32B9B0B1CEDABBA /* SamaeTerminusAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC5EBC086072DF7040FE0AF /* SamaeTerminusAccess.swift */; };
+		22B2683647D952E919E8C512 /* SamaeDaemonStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD819EA600951C704D95F38B /* SamaeDaemonStore.swift */; };
 		23749B98D23C4602A2B54B1E /* SystemStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83EC55EAD86A48F6E69ABD68 /* SystemStatusView.swift */; };
 		23BDE4C40D77255B05AF4D87 /* SpringBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35C241E0EBA98D52813934D /* SpringBoard.swift */; };
 		2422CCDE00B1B66EE3860991 /* LaunchImagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FACFD7B24F718AFE4D3EA99A /* LaunchImagesView.swift */; };
@@ -67,6 +68,7 @@
 		3176FC9623B444F1EBD96C7E /* krw.m in Sources */ = {isa = PBXBuildFile; fileRef = 7DB3A2BDA46533DBA69487D4 /* krw.m */; };
 		31975FF8666FF49563315F0C /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0217723C7D7B849B4E8F39 /* WhatsNewView.swift */; };
 		3198075308E9D330F74279A7 /* krw_ane_write.m in Sources */ = {isa = PBXBuildFile; fileRef = 45BC95CF21088CF52E24DD59 /* krw_ane_write.m */; };
+		340ECBFF30764ADF5C6D876D /* SamaeAppDecryptStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1925C074B16CE30276165A6 /* SamaeAppDecryptStore.swift */; };
 		3423109BB8636A071D2575D1 /* PasscodeThemeErrorText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 377E6AB222E88234EC3CD00A /* PasscodeThemeErrorText.swift */; };
 		35E045CF042A158D278D7653 /* PosterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC86B84CF142D47855427A03 /* PosterStore.swift */; };
 		36479AF082A41874D5F3A409 /* AccessBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A2213EB4D66228AA7ACA30 /* AccessBridge.swift */; };
@@ -106,18 +108,21 @@
 		51EF6811D55D86877B16DFF6 /* AnimatedImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68245A619C7201EFBA7B6CE4 /* AnimatedImageView.swift */; };
 		533737663536D90EF92E3CC9 /* WallpapersHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2909ECA2469E3ED598024252 /* WallpapersHome.swift */; };
 		53A848D1A796E99E0C0A4EC8 /* zero_s6_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = ED317713E0D753D3732A6BB5 /* zero_s6_template.hwx */; };
+		55468B348D94B92E88BC9F1E /* SamaeTerminusAppDecrypt.m in Sources */ = {isa = PBXBuildFile; fileRef = EE4E36AD851D1BEC1155E4AF /* SamaeTerminusAppDecrypt.m */; };
 		56C43D29357BE6C3CB33D9A0 /* CloudGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E4CCC1F0B277B31FBC7FC7 /* CloudGallery.swift */; };
 		585AAC19CE36BF36E4EF1191 /* VaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3483BF11D2DE0A2E0CA1D7C2 /* VaultView.swift */; };
 		589E6CB6AA77A782808D63C9 /* KeypadThemeImportSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19ABF345FBE3BC0A32A77082 /* KeypadThemeImportSession.swift */; };
 		5ADEF2ABE7E4871BF9928A2A /* ParticleSpriteRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF9084EF36D7B8D9FFE9724 /* ParticleSpriteRenderer.swift */; };
 		5BFDB7C56F841E60940812B3 /* OTAStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEB398023CA0496A5AC2A06 /* OTAStore.swift */; };
 		5C6B4836DF8FE56594AB5DB6 /* krw_bulk.m in Sources */ = {isa = PBXBuildFile; fileRef = 285B515CF9C6C5DBD9E3F138 /* krw_bulk.m */; };
+		5C9D18C130F3D7C155CCDF4D /* SamaeTerminusDaemonCatalog.m in Sources */ = {isa = PBXBuildFile; fileRef = 32A6DEC202D3A3A73293FF5A /* SamaeTerminusDaemonCatalog.m */; };
 		5D2FBEE4E5382CE5B632F08C /* SamaeTerminusCylinderRecorder.m in Sources */ = {isa = PBXBuildFile; fileRef = 9E14E290B634F2B5EFC70422 /* SamaeTerminusCylinderRecorder.m */; };
 		5D61F2AB599A999436F54F5F /* LockScreenSimulatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12293B142D2E16C99936CC49 /* LockScreenSimulatorView.swift */; };
 		5DD8B743C28592E498240C50 /* SamaeTerminusPowercuff.m in Sources */ = {isa = PBXBuildFile; fileRef = 03CC9E166185CF53DC5BF2F3 /* SamaeTerminusPowercuff.m */; };
 		5DE1D0225061641F36D48903 /* lundump.c in Sources */ = {isa = PBXBuildFile; fileRef = 3615F0A029EBC735BB28F4A5 /* lundump.c */; };
 		5DFC51AED4D30AA635C5B3A0 /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1635B0AD6ACAA22764ADF4 /* DeviceIdentity.swift */; };
 		5E2B8104688E8FD58C0A4D4C /* IconBatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CAAF419DF40AA0B88DAF8D /* IconBatchView.swift */; };
+		5E4061E385D70FF3506B2ACF /* SamaeTerminusProcessTelemetry.m in Sources */ = {isa = PBXBuildFile; fileRef = 5CDFB2A177B20D4CBCFA0A7F /* SamaeTerminusProcessTelemetry.m */; };
 		5E9F6CBE2B11D2FE5472A731 /* LICENSE-AGPL-3.0.txt in Resources */ = {isa = PBXBuildFile; fileRef = 22FE3B610E613F66C1CBFBF4 /* LICENSE-AGPL-3.0.txt */; };
 		5EA42D63FCB811E504F6B3AC /* SamaeTerminusLockedPreviews.m in Sources */ = {isa = PBXBuildFile; fileRef = 487437758A96765AB26B4B0E /* SamaeTerminusLockedPreviews.m */; };
 		5F62FC1A8348831E4F97CFF8 /* SamaeTerminusHideHomeBar.m in Sources */ = {isa = PBXBuildFile; fileRef = F67ED1AF5B3CBDDB161AD951 /* SamaeTerminusHideHomeBar.m */; };
@@ -222,6 +227,7 @@
 		BD9E89E01562B6CD72723040 /* partial.m in Sources */ = {isa = PBXBuildFile; fileRef = 20058A98D8319AFE8A016106 /* partial.m */; };
 		BDA38F324BAE2D732E6F6FC1 /* ProfilesTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A2DBCB5C088CD9C1CF101C5 /* ProfilesTool.swift */; };
 		BDF8607B8344A0C0F60714CD /* PlistStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D088A56E88A7F72380AB7F /* PlistStore.swift */; };
+		BE5AE220DA092ACC9DB2CAAD /* SamaeDaemonManagerTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 226C320309E59F0DD9C7B893 /* SamaeDaemonManagerTool.swift */; };
 		BEB0C36AA2F1CC301E559093 /* Exception.m in Sources */ = {isa = PBXBuildFile; fileRef = 86103852ED3057725AC3C5D0 /* Exception.m */; };
 		BF549FF592C6D240093389DA /* StatusBarArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A22250123169289B04E66773 /* StatusBarArchive.swift */; };
 		BF64192E444A9906632B2C44 /* ltablib.c in Sources */ = {isa = PBXBuildFile; fileRef = A6FAA655B134F17E230EAC44 /* ltablib.c */; };
@@ -272,6 +278,7 @@
 		E1BE3C60BDF3A986C72935B7 /* MGQuery.m in Sources */ = {isa = PBXBuildFile; fileRef = E6F2C177C369A010632AE351 /* MGQuery.m */; };
 		E223487F9EB161789B70E78B /* kernel_layout.c in Sources */ = {isa = PBXBuildFile; fileRef = B002AB862874B80BA4E24504 /* kernel_layout.c */; };
 		E2ABB43D56F586E35AA6FE93 /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = CF38372AD03673B45181B610 /* offsets.m */; };
+		E3507BA4D43F6F8A1C0AECD9 /* SamaeAppDecryptTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B3598C64ABB0387E3E6D71 /* SamaeAppDecryptTool.swift */; };
 		E43EEB7B52268E890F960367 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E244F532513C452E019AC3 /* BackupsView.swift */; };
 		E541D1442CCDB0573B32B11C /* StudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11F9500DE20D5DCDCA35E3F /* StudioEngine.swift */; };
 		E5751F19985987A8FE32CAB0 /* SamaeTerminusRemoteCallShim.m in Sources */ = {isa = PBXBuildFile; fileRef = C6882677F10EC4D2D38CB5C8 /* SamaeTerminusRemoteCallShim.m */; };
@@ -288,6 +295,7 @@
 		EA5398A1421FC30DBD484BB7 /* StudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B866D5BB880F674FF4AAD4F /* StudioView.swift */; };
 		EB61809A587E2FF959054EAF /* HomeScreenLayoutTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873F6755BF594D62A891090F /* HomeScreenLayoutTool.swift */; };
 		EB87687D24A0317741614A8E /* AppsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33493B726333B03B790946E4 /* AppsView.swift */; };
+		EBB50A3707544DB3653A2762 /* SamaeProcessViewerTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1AC146404E92FA79D841A21 /* SamaeProcessViewerTool.swift */; };
 		EC0F76BEEDAB6CB7618DFCD6 /* PosterBoardBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C63ABDF48AC35CD1C33D0F5 /* PosterBoardBridge.swift */; };
 		EC2A6D70A8AA634BACC11187 /* read_s9_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 5D47BD51ACA0E714A5EF6EE7 /* read_s9_template.hwx */; };
 		ECCD3334371C9E50E2E1257A /* duo_worker_io.m in Sources */ = {isa = PBXBuildFile; fileRef = 24308BF8246EF9546589C6A5 /* duo_worker_io.m */; };
@@ -303,6 +311,7 @@
 		F0F043DCE71992A95114F3E7 /* SamaeTerminusSystemFontTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43C665ECA5200B1D395E649 /* SamaeTerminusSystemFontTool.swift */; };
 		F12F6EC04DDF74322D12AAD8 /* NeoSpringView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886DC1D65772F84DFC72FAE1 /* NeoSpringView.swift */; };
 		F181C32659FCBC230D79E433 /* read_h12_template.hwx in Resources */ = {isa = PBXBuildFile; fileRef = 1191A6A25EA09B14C5ED2A51 /* read_h12_template.hwx */; };
+		F1880DE87CA306DCB8280FF5 /* SamaeProcessViewerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 610B7955C85A845F44DCC651 /* SamaeProcessViewerModel.swift */; };
 		F3946664FE5C9805A5C951CC /* CloudGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838925EE3624EF2FD5376DEA /* CloudGalleryView.swift */; };
 		F5107F5709B3634DB2284199 /* CAPackageHost.m in Sources */ = {isa = PBXBuildFile; fileRef = A25A65843B75BD5699CF607C /* CAPackageHost.m */; };
 		F5A1B1C9B072AE8499B4809C /* TendiesPackager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37B1DE7FC7E55A2030610D6 /* TendiesPackager.swift */; };
@@ -381,6 +390,7 @@
 		10676D65836E16D0E36C32EF /* LaunchImagesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchImagesStore.swift; sourceTree = "<group>"; };
 		1122934FDE93EA81AEAE9CD4 /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = persistence.m; sourceTree = "<group>"; };
 		1191A6A25EA09B14C5ED2A51 /* read_h12_template.hwx */ = {isa = PBXFileReference; path = read_h12_template.hwx; sourceTree = "<group>"; };
+		11985B25CB2F2D2F9AEA3EA0 /* SamaeTerminusAppDecrypt.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusAppDecrypt.h; sourceTree = "<group>"; };
 		12293B142D2E16C99936CC49 /* LockScreenSimulatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenSimulatorView.swift; sourceTree = "<group>"; };
 		126CB8372DDF3BE14FBC7471 /* SamaeTerminusCarIcon.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusCarIcon.h; sourceTree = "<group>"; };
 		1273E9B072C1020C9E6A1D5F /* krw_util.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw_util.h; sourceTree = "<group>"; };
@@ -418,6 +428,7 @@
 		20878E390577E0A728EF20C8 /* SamaeTerminusIconColorSort.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusIconColorSort.swift; sourceTree = "<group>"; };
 		21157CB904BD7ABED9201012 /* SamaeTerminusRemoteTweaksTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusRemoteTweaksTool.swift; sourceTree = "<group>"; };
 		212079FD05021FAF19617A57 /* lcode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = lcode.h; sourceTree = "<group>"; };
+		226C320309E59F0DD9C7B893 /* SamaeDaemonManagerTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeDaemonManagerTool.swift; sourceTree = "<group>"; };
 		227F9C71365FC80975B23D43 /* TendiesCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesCatalog.swift; sourceTree = "<group>"; };
 		22FE3B610E613F66C1CBFBF4 /* LICENSE-AGPL-3.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-AGPL-3.0.txt"; sourceTree = "<group>"; };
 		23775B300B089858DCD94102 /* lfunc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lfunc.c; sourceTree = "<group>"; };
@@ -452,6 +463,7 @@
 		31FD7E3BF90FCA4FBB6860C3 /* AirBeepStopSilence.caf */ = {isa = PBXFileReference; path = AirBeepStopSilence.caf; sourceTree = "<group>"; };
 		3219ACE8FC4D1D4C230EC87B /* BinaryPlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinaryPlist.swift; sourceTree = "<group>"; };
 		32659007AD2D4FE317D6908B /* SamaeTerminusCarIconWriter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusCarIconWriter.m; sourceTree = "<group>"; };
+		32A6DEC202D3A3A73293FF5A /* SamaeTerminusDaemonCatalog.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusDaemonCatalog.m; sourceTree = "<group>"; };
 		33493B726333B03B790946E4 /* AppsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppsView.swift; sourceTree = "<group>"; };
 		33BFDAD9A6BF8DB143877B0B /* StatusBarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarStore.swift; sourceTree = "<group>"; };
 		340AF8A5BFE2F313DD5780E7 /* InstalledWallpapersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledWallpapersView.swift; sourceTree = "<group>"; };
@@ -462,6 +474,7 @@
 		34C3E03B62EF4F3A54CEEBD8 /* CloudGalleryManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudGalleryManager.swift; sourceTree = "<group>"; };
 		35094DF64C547937783B24E9 /* SamaeTerminusCarPlaySiri.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusCarPlaySiri.m; sourceTree = "<group>"; };
 		3576A4B43F826BA18E389DEA /* SamaeTerminusLockedPreviews.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusLockedPreviews.h; sourceTree = "<group>"; };
+		35973AB7F3EF9E9FAE30852C /* SamaeTerminusDaemonCatalog.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusDaemonCatalog.h; sourceTree = "<group>"; };
 		35A2213EB4D66228AA7ACA30 /* AccessBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccessBridge.swift; sourceTree = "<group>"; };
 		3615F0A029EBC735BB28F4A5 /* lundump.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lundump.c; sourceTree = "<group>"; };
 		36871EC5ABBA44E546FB62FD /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -532,6 +545,7 @@
 		5C3DCAD5EFFBA7C264D1F73F /* Hotd0g.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hotd0g.swift; sourceTree = "<group>"; };
 		5C405A64ABBAC30A78A19961 /* AirBeepStartSilence.m4a */ = {isa = PBXFileReference; path = AirBeepStartSilence.m4a; sourceTree = "<group>"; };
 		5CC6B82611207ABBC0FCB653 /* transport.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = transport.m; sourceTree = "<group>"; };
+		5CDFB2A177B20D4CBCFA0A7F /* SamaeTerminusProcessTelemetry.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusProcessTelemetry.m; sourceTree = "<group>"; };
 		5D2896840976C186D94F3210 /* luaconf.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = luaconf.h; sourceTree = "<group>"; };
 		5D47BD51ACA0E714A5EF6EE7 /* read_s9_template.hwx */ = {isa = PBXFileReference; path = read_s9_template.hwx; sourceTree = "<group>"; };
 		5DB68332E7B447EA8438091D /* ldebug.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ldebug.c; sourceTree = "<group>"; };
@@ -542,6 +556,7 @@
 		5F67E46D0E218C0A167719DE /* CPBitmapTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPBitmapTemplate.swift; sourceTree = "<group>"; };
 		5FD9D892D8A10318B0793B79 /* SoftwareUpdateCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoftwareUpdateCatalog.swift; sourceTree = "<group>"; };
 		60F8C1368DA6C315F87D304D /* CSStoreResolver.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CSStoreResolver.h; sourceTree = "<group>"; };
+		610B7955C85A845F44DCC651 /* SamaeProcessViewerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeProcessViewerModel.swift; sourceTree = "<group>"; };
 		6149D0061233104D02A3359C /* bookmark.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = bookmark.m; sourceTree = "<group>"; };
 		6182C82948A301036AAE5324 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		61971BA946158FB06D33E83A /* SamaeWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeWidgets.swift; sourceTree = "<group>"; };
@@ -661,8 +676,10 @@
 		A71D05FC67DCA5007AC9DD1B /* terminus_proc_lookup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = terminus_proc_lookup.h; sourceTree = "<group>"; };
 		A7B851FAA2EEB605E889AC1B /* SamaeTerminusRemoteObjC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusRemoteObjC.m; sourceTree = "<group>"; };
 		A88D3C5ACD84D4D474E8B963 /* target_profile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = target_profile.h; sourceTree = "<group>"; };
+		A8B3598C64ABB0387E3E6D71 /* SamaeAppDecryptTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeAppDecryptTool.swift; sourceTree = "<group>"; };
 		A8BCA6EB8CB41FEC7C42CFE1 /* terminus_beta_build.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = terminus_beta_build.h; sourceTree = "<group>"; };
 		A9085DC5CAEB23F3049A3502 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		AA17F1D872EF21DE1CA23701 /* SamaeTerminusProcessTelemetry.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusProcessTelemetry.h; sourceTree = "<group>"; };
 		AA4F91146BA16A5C7E77DAA1 /* SamaeTerminusLockScreenClockTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusLockScreenClockTool.swift; sourceTree = "<group>"; };
 		AAEB398023CA0496A5AC2A06 /* OTAStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OTAStore.swift; sourceTree = "<group>"; };
 		AB9E07DF089B3469987E6671 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -702,6 +719,7 @@
 		C0058E3BA30CE02DEEA26730 /* PAC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = PAC.m; sourceTree = "<group>"; };
 		C02058BC8ADE66E3DC9130FF /* kernel_manifest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kernel_manifest.h; sourceTree = "<group>"; };
 		C042505E26CE888282241C14 /* read_h13_template.hwx */ = {isa = PBXFileReference; path = read_h13_template.hwx; sourceTree = "<group>"; };
+		C1AC146404E92FA79D841A21 /* SamaeProcessViewerTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeProcessViewerTool.swift; sourceTree = "<group>"; };
 		C216FC7DC6C05EB839A6B40F /* krw_private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = krw_private.h; sourceTree = "<group>"; };
 		C2C1C80947C8E32C422C94F1 /* LiquidGlass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlass.swift; sourceTree = "<group>"; };
 		C4327D416A393CEEECE3949C /* kernel_layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kernel_layout.h; sourceTree = "<group>"; };
@@ -761,6 +779,7 @@
 		DF716C8CBEDD6B829E997E75 /* zero_h12_template.hwx */ = {isa = PBXFileReference; path = zero_h12_template.hwx; sourceTree = "<group>"; };
 		E04739F50263B40EF6621F77 /* file.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = file.h; sourceTree = "<group>"; };
 		E163837589D44AADE6B71E4E /* SamaeTerminusToolSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusToolSupport.swift; sourceTree = "<group>"; };
+		E1925C074B16CE30276165A6 /* SamaeAppDecryptStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeAppDecryptStore.swift; sourceTree = "<group>"; };
 		E195A8DE8AAA3CFFF125C480 /* SamaeTerminusCarrierAlias.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusCarrierAlias.h; sourceTree = "<group>"; };
 		E37B1DE7FC7E55A2030610D6 /* TendiesPackager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TendiesPackager.swift; sourceTree = "<group>"; };
 		E3E8CCE41B7173EA43C5B965 /* SystemActionsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActionsStore.swift; sourceTree = "<group>"; };
@@ -779,6 +798,7 @@
 		EDB67F5C227ED88E38BBFD02 /* SnowBoardThemeTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnowBoardThemeTool.swift; sourceTree = "<group>"; };
 		EDD8BB0B771B958E1847D568 /* lauxlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lauxlib.c; sourceTree = "<group>"; };
 		EE4026D698D7EF3A2BB6F1B5 /* ResolutionTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolutionTool.swift; sourceTree = "<group>"; };
+		EE4E36AD851D1BEC1155E4AF /* SamaeTerminusAppDecrypt.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusAppDecrypt.m; sourceTree = "<group>"; };
 		EECD58CAA52F293B174E7387 /* SamaeShims.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeShims.swift; sourceTree = "<group>"; };
 		EF47513B8424FBAEC098805E /* VideoFrameExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoFrameExtractor.swift; sourceTree = "<group>"; };
 		EFC876EC0DE2F58385BD8E38 /* SystemActionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActionsView.swift; sourceTree = "<group>"; };
@@ -806,6 +826,7 @@
 		FCE5D3E289664D8FFA5B4241 /* ThreeAppBypassTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeAppBypassTool.swift; sourceTree = "<group>"; };
 		FD06FDB4455C7C525271ECF8 /* persistence.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = persistence.h; sourceTree = "<group>"; };
 		FD160EC20A6B97ACA22821DA /* SamaeTerminusRepoTweaks.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusRepoTweaks.m; sourceTree = "<group>"; };
+		FD819EA600951C704D95F38B /* SamaeDaemonStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeDaemonStore.swift; sourceTree = "<group>"; };
 		FE639674C5D3D253D375EF7A /* LICENSE-Terminus-GPL-3.0.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LICENSE-Terminus-GPL-3.0.txt"; sourceTree = "<group>"; };
 		FEC8E57A33796357C286B3BD /* MobileGestaltTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileGestaltTool.swift; sourceTree = "<group>"; };
 		FEE6A27F60EE1A52F6985D63 /* Hotd0gShim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Hotd0gShim.h; sourceTree = "<group>"; };
@@ -966,6 +987,8 @@
 				BC86B84CF142D47855427A03 /* PosterStore.swift */,
 				1B263DEC8473507451A3BA10 /* ProfileStore.swift */,
 				06BCAEAE2F4A31389213DF1B /* ResolutionStore.swift */,
+				E1925C074B16CE30276165A6 /* SamaeAppDecryptStore.swift */,
+				FD819EA600951C704D95F38B /* SamaeDaemonStore.swift */,
 				126CB8372DDF3BE14FBC7471 /* SamaeTerminusCarIcon.h */,
 				521E49A0098351EFC422093C /* SamaeTerminusCarIcon.m */,
 				158154D5C5A0AC2BE4ED58DD /* SamaeTerminusCarIconWriter.h */,
@@ -1050,6 +1073,8 @@
 			isa = PBXGroup;
 			children = (
 				52B7306998E895BCF9EAD20B /* CylinderScripts.json */,
+				11985B25CB2F2D2F9AEA3EA0 /* SamaeTerminusAppDecrypt.h */,
+				EE4E36AD851D1BEC1155E4AF /* SamaeTerminusAppDecrypt.m */,
 				754CF7CB4DDEF97B5AA82212 /* SamaeTerminusAppSwitcherGrid.h */,
 				523B9F89C14D6CA598238555 /* SamaeTerminusAppSwitcherGrid.m */,
 				999FF4CA6D5AC17EA0697BDA /* SamaeTerminusCarPlaySiri.h */,
@@ -1062,6 +1087,8 @@
 				4EC52F4B8F46B08111448358 /* SamaeTerminusCylinderEffects.h */,
 				CB4A07838DEFDDF2295E54FC /* SamaeTerminusCylinderRecorder.h */,
 				9E14E290B634F2B5EFC70422 /* SamaeTerminusCylinderRecorder.m */,
+				35973AB7F3EF9E9FAE30852C /* SamaeTerminusDaemonCatalog.h */,
+				32A6DEC202D3A3A73293FF5A /* SamaeTerminusDaemonCatalog.m */,
 				EB9C1E5394ECAEDEE07B1D06 /* SamaeTerminusDragCoefficient.h */,
 				BF7E238755D47F8D2E93DCE6 /* SamaeTerminusDragCoefficient.m */,
 				8EC144116CE14A0967B9B0C5 /* SamaeTerminusFastLockX.h */,
@@ -1111,6 +1138,8 @@
 				E04739F50263B40EF6621F77 /* file.h */,
 				6CE04B61317978997C988D7B /* file.m */,
 				14733699217AC41B50D14608 /* process.h */,
+				AA17F1D872EF21DE1CA23701 /* SamaeTerminusProcessTelemetry.h */,
+				5CDFB2A177B20D4CBCFA0A7F /* SamaeTerminusProcessTelemetry.m */,
 				F7EC2733C8FA361AB9ADC3F4 /* sandbox.h */,
 			);
 			path = Utils;
@@ -1570,8 +1599,12 @@
 				7A2DBCB5C088CD9C1CF101C5 /* ProfilesTool.swift */,
 				EE4026D698D7EF3A2BB6F1B5 /* ResolutionTool.swift */,
 				2CAC0ACC21437505ACAADC2D /* RootView.swift */,
+				A8B3598C64ABB0387E3E6D71 /* SamaeAppDecryptTool.swift */,
 				6EF00C45C165DC6A8E359EF1 /* SamaeAppDelegate.swift */,
+				226C320309E59F0DD9C7B893 /* SamaeDaemonManagerTool.swift */,
 				CD29CE94E8B2923F5CF2239A /* SamaeLog.swift */,
+				610B7955C85A845F44DCC651 /* SamaeProcessViewerModel.swift */,
+				C1AC146404E92FA79D841A21 /* SamaeProcessViewerTool.swift */,
 				02090DC2FBA20D627DB144F4 /* SandboxTokenView.swift */,
 				5C26C015B54189A0F3BA3C58 /* SettingsTransfer.swift */,
 				AB9E07DF089B3469987E6671 /* SettingsView.swift */,
@@ -1883,11 +1916,18 @@
 				C2B8D9D16DA5EC96CD5B6B34 /* ResolutionStore.swift in Sources */,
 				ED200EC3823D8C13B5B2A3DA /* ResolutionTool.swift in Sources */,
 				CBDF84345CF31E4D576D3A46 /* RootView.swift in Sources */,
+				340ECBFF30764ADF5C6D876D /* SamaeAppDecryptStore.swift in Sources */,
+				E3507BA4D43F6F8A1C0AECD9 /* SamaeAppDecryptTool.swift in Sources */,
 				19015B5CEF0FED2D811D2325 /* SamaeAppDelegate.swift in Sources */,
+				BE5AE220DA092ACC9DB2CAAD /* SamaeDaemonManagerTool.swift in Sources */,
+				22B2683647D952E919E8C512 /* SamaeDaemonStore.swift in Sources */,
 				0EE1BBA6017F7C111F21A7ED /* SamaeLog.swift in Sources */,
 				941FA64629067004B2FE3229 /* SamaeModels.swift in Sources */,
+				F1880DE87CA306DCB8280FF5 /* SamaeProcessViewerModel.swift in Sources */,
+				EBB50A3707544DB3653A2762 /* SamaeProcessViewerTool.swift in Sources */,
 				D97BE269D507C188D3F5A855 /* SamaeShims.swift in Sources */,
 				228FA193E32B9B0B1CEDABBA /* SamaeTerminusAccess.swift in Sources */,
+				55468B348D94B92E88BC9F1E /* SamaeTerminusAppDecrypt.m in Sources */,
 				79DD6D9FEAEA03BC313F8B6A /* SamaeTerminusAppIconTool.swift in Sources */,
 				FA12B78B92CA5252272D069E /* SamaeTerminusAppSwitcherGrid.m in Sources */,
 				815AF2B94BC75083C80EC816 /* SamaeTerminusBridge.m in Sources */,
@@ -1900,6 +1940,7 @@
 				21B234431DFFBEBB7F8AB3E7 /* SamaeTerminusCylinder.m in Sources */,
 				5D2FBEE4E5382CE5B632F08C /* SamaeTerminusCylinderRecorder.m in Sources */,
 				C7F639B97D6930FF29013D1D /* SamaeTerminusCylinderTool.swift in Sources */,
+				5C9D18C130F3D7C155CCDF4D /* SamaeTerminusDaemonCatalog.m in Sources */,
 				CAB7757C14B6A44C2FA60BC1 /* SamaeTerminusDeviceTweaksTool.swift in Sources */,
 				9C4DA814DC700C4E387DF13A /* SamaeTerminusDragCoefficient.m in Sources */,
 				BA1718C97F86C1CD413806B4 /* SamaeTerminusExtrasTool.swift in Sources */,
@@ -1928,6 +1969,7 @@
 				42C271DAD8D759A587170E46 /* SamaeTerminusOneShotTool.swift in Sources */,
 				C68D97F4C2C881AB8C32E715 /* SamaeTerminusOneShotTweaks.m in Sources */,
 				5DD8B743C28592E498240C50 /* SamaeTerminusPowercuff.m in Sources */,
+				5E4061E385D70FF3506B2ACF /* SamaeTerminusProcessTelemetry.m in Sources */,
 				E5751F19985987A8FE32CAB0 /* SamaeTerminusRemoteCallShim.m in Sources */,
 				6A2071D163BC34409D1220A3 /* SamaeTerminusRemoteObjC.m in Sources */,
 				D31E7884C472EB505058C480 /* SamaeTerminusRemoteTweaksTool.swift in Sources */,
@@ -2147,7 +2189,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2168,7 +2210,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.6;
+				MARKETING_VERSION = 3.7.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2260,7 +2302,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 20;
+				CURRENT_PROJECT_VERSION = 22;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2275,7 +2317,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.6;
+				MARKETING_VERSION = 3.7.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

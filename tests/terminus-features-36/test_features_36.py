@@ -168,13 +168,14 @@ hits = [p.name for p in ui_files if brand.search(text(p))]
 check(not hits, "new UI files carry no legacy vendor branding" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.6"' in project and 'CURRENT_PROJECT_VERSION: "20"' in project,
-      "project version is 3.6 (20)")
+check('MARKETING_VERSION: "3.7.1"' in project and 'CURRENT_PROJECT_VERSION: "22"' in project,
+      "project version is 3.7.1 (22)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.6 (" in changelog, "CHANGELOG has the 3.6 entry")
-notes = json.loads(text(SRC / "Resources/changelog.json"))["versions"][0]
-check(notes["version"] == "3.6" and "Version **3.6 (20)**" in notes["notes"],
+versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
+notes = next((v for v in versions if v["version"] == "3.6"), None)
+check(notes is not None and "Version **3.6 (20)**" in notes["notes"],
       "in-app release history has the 3.6 build")
-check(not brand.search(notes["notes"]), "in-app 3.6 notes carry no legacy vendor branding")
+check(notes is not None and not brand.search(notes["notes"]), "in-app 3.6 notes carry no legacy vendor branding")
 
 raise SystemExit(0 if ok else 1)

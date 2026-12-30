@@ -21,6 +21,7 @@ final class SamaeTerminusLiveMode: ObservableObject {
     private var observerTokens: [NSObjectProtocol] = []
     private var monitorTask: Task<Void, Never>?
     private var installed = false
+    private var operationHolds = 0
 
     private init() {
         installObservers()
@@ -29,6 +30,7 @@ final class SamaeTerminusLiveMode: ObservableObject {
     var isNativeSessionActive: Bool { SamaeTerminusLiveTweaksActive() }
     var isNativeSessionHealthy: Bool { SamaeTerminusLiveTweaksHealthy() }
     var isSupported: Bool { SamaeTerminusLiveTweaksSupported() }
+    var hasOperationKeepAlive: Bool { operationHolds > 0 }
 
     /// Starts the background keep-alive first, then opens the persistent
     /// SpringBoard session. Run this from the Live Tweaks screen while the
@@ -84,14 +86,31 @@ final class SamaeTerminusLiveMode: ObservableObject {
         }
     }
 
+    /// Arms the same silent-audio assertion for a foreground operation that
+    /// must not be suspended while it holds a Terminus session (App Decrypt).
+    /// Live Tweaks uses its own persistent hold; the two are mutually exclusive.
+    func beginOperationKeepAlive() -> Bool {
+        guard !isActive else { return false }
+        guard armAudio() else { return false }
+        operationHolds += 1
+        return true
+    }
+
+    func endOperationKeepAlive() {
+        operationHolds = max(0, operationHolds - 1)
+        if operationHolds == 0 && !isActive {
+            stopAudio()
+        }
+    }
+
     /// Called from the lifecycle before background cleanup is scheduled.
     /// Returns false if the keep-alive failed and the caller should release the
     /// kernel/session immediately instead of waiting for suspension.
     func ensureKeepAliveForBackground() -> Bool {
-        guard isActive else { return true }
+        guard isActive || operationHolds > 0 else { return true }
         guard armAudio() else {
             SamaeLog.shared.append("[live] background audio keep-alive failed; stopping Live Tweaks")
-            stop()
+            if isActive { stop() }
             return false
         }
         return true

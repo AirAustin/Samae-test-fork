@@ -34,6 +34,10 @@ Samae incorporates ideas, protocols, or code adapted from the following open-sou
   - https://github.com/vishalvinjapuri/ios-cylinder
 - **Cyanide RepoTweaks engine** — `kolbicz` and contributors, **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Tweaks/SamaeTerminusRepoTweaks.*`. The downloaded JavaScript packages are third-party content supplied by the sources the user adds; they are not authored or endorsed by Samae.
   - https://github.com/kolbicz/Cyanide-terminus
+- **App Decrypt** — `kolbicz` and the Cyanide contributors, **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Tweaks/SamaeTerminusAppDecrypt.*`. The original idea is from lara by `rooootdev`; the mremap approach is as used by flexdecrypt. Samae keeps the process-backed FairPlay pager path from the iOS 18+ implementation and does not expose custom bundle IDs. The output IPA is unsigned and is not signed or installed by Samae.
+  - https://github.com/kolbicz/Cyanide-terminus
+- **Process Viewer telemetry** — `kolbicz` and the Cyanide contributors, **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Utils/SamaeTerminusProcessTelemetry.*`; based on research from SysMetricMeasurement by `abooodix0` (https://github.com/abooodix0/SysMetricMeasurement). It reads Apple's MetricMeasurement trace and private MXM metrics; no kernel memory is read.
+- **Daemon Manager catalog** — `kolbicz` and the Cyanide contributors, **AGPL-3.0-only**, adapted in `Sources/Access/Terminus/Tweaks/SamaeTerminusDaemonCatalog.*`, following the Nugget daemon list. Only labels in the catalog can be written to launchd's `disabled.plist`.
 - **Powercuff** — original thermal simulation concept and naming by `rpetrich`; Samae's RemoteCall implementation is adapted through the Cyanide Terminus work, **AGPL-3.0-only**.
 
 ## ZIPFoundation

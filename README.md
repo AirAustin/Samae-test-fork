@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.6-blue" alt="Source version 3.6"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.7.1-blue" alt="Source version 3.7.1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,24 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.6** adds device-level tweaks, a live-session mode, user-added tweak sources with a download queue, and Cylinder page effects. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
+Version **3.7.1** removes duplicate SpringBoard switches without changing the preference keys written to disk. It follows the 3.7 release, which added a userspace Process Viewer, a kernel-gated Daemon Manager and App Decrypt as native SwiftUI tools. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and an automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-36) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-371) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.7.1
+
+- **Duplicate SpringBoard switches removed.** **Hidden SpringBoard Settings** no longer repeats nine quick toggles that **System Tweaks** already exposes. Notes Debug Mode and Reduce Motion remain there because they aren't in the central catalog.
+- **Unique catalog identifiers.** The Feedback Assistant and Performance Trace visibility switches now use unique internal IDs while still writing the real `SBIconVisibility` preference key to their existing domains.
+- **Regression coverage.** Tests now check for duplicate SpringBoard catalog keys and accidental overlap between the hidden quick switches and the central catalog.
+
+## What’s new in 3.7
+
+- **Process Viewer.** A userspace process list with CPU, memory, thread count, PID and process-kind filters, plus per-process detail with scheduling, CPU time, I/O, threads and live metrics. It reads Apple's MetricMeasurement trace and the private MXM metrics API; it never reads kernel memory. Force Quit is not included.
+- **Daemon Manager.** A modern launchd manager with search, advanced groups, group and per-service toggles, a first-use warning and a staged save bar. Saving needs a live Terminus kernel session, re-reads launchd's list, backs up the original, and replaces it as XML with a cloned new inode. Only catalog-approved labels can change; Samae never stops or restarts a running daemon.
+- **App Decrypt.** Pick an installed App Store app, follow a non-dismissible progress sheet, and share or delete the unsigned IPA from the library. It reads the target's FairPlay-backed pages from its running process, so it covers the main app and loaded frameworks; extensions, Watch apps and unloaded frameworks are left out or fail. Requires iOS 27.0–27.2.1 Terminus with a local Duo or A13 legacy SpringBoard session.
+- **Engine and quality.** Read-only object-range VM mappings and the iOS 27 entry/refcount guard are prerequisites for App Decrypt. Process Viewer sampling runs off the main actor, captures coalesce, and hidden views no longer capture. New static coverage covers the writer, engine and gating.
 
 ## What’s new in 3.6
 
@@ -196,6 +209,14 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 | **Reset App Data** | Schedule a local reset when Samae next opens. Choose to keep backups or remove everything; changes already applied to iOS remain in effect. |
 | **Accessibility** | Adds Reduce Transparency and Dynamic Type support across the interface, including adaptive layouts and pickers. |
 
+### Process, daemon & app tools
+
+| Feature | What it does |
+| --- | --- |
+| **Process Viewer** | A userspace process list with search, CPU/memory/thread sorting, a second-snapshot CPU baseline, process-kind filters and per-process live metrics. No kernel memory access; no Force Quit. |
+| **Daemon Manager** | Terminus-only editor for launchd's `disabled.plist`, with a vetted catalog, per-service controls, a first-use warning and an atomic XML writer that preserves owner/mode/protection class. A restart is required. |
+| **App Decrypt** | Terminus-only builder of an unsigned decrypted IPA for an installed App Store app. It decrypts the main app and loaded frameworks through the running app's FairPlay pages; extensions/Watch apps and unloaded frameworks are omitted or fail. Re-sign before installing. |
+
 ## Install
 
 1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases), or build it with the [Build IPA workflow](#releases), and sideload it with SideStore, AltStore, LiveContainer, or your own signing service. No pairing file is needed.
@@ -214,7 +235,7 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 | **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
 | **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
 
-- **Bundled Terminus:** Terminus includes the applicable fixes and tweaks from upstream Beta 7 (`43efef8`), on top of the 560-profile integration from Beta 6 (`620b70d`). It carries 560 exact machine/build profiles, with 151 on the default allowlist and 21 more available through **Experimental Terminus**; iOS 27.0–27.2 beta iPhones get file tools only, except iPhone 16 Pro Max (`iPhone17,2`) on 27.2 beta 2 (`24B5089g`), which supports tweaks. The first run downloads and caches the exact kernelcache, recovers KASLR, and then establishes the ANE persistent carrier. A13 targets use the 39-bit Legacy RemoteCall; newer targets use the 42-bit Duo session. Beta 7 contributes the corrected iOS 27 `p_ucred`, A17 `24A446` process anchors, iPhone 18 anchors, pointer-aware list decoding, the no-PAC fallback, Double-Tap Home and iPhone Duo Dock fixes. Samae keeps its iOS 26 support and does not import upstream-only App Decrypt or the iOS 27-only release floor. CarPlay without Siri, Powercuff, FastLockX Lite, Carrier Alias, live-tweaks mode, the source/queue UI and Cylinder are included as dedicated Samae tools. See [Terminus device support](docs/terminus-device-support.md). The device-profile database is in `tools/terminus/device_profiles` and the generated [support matrix](SUPPORT-MATRIX.md).
+- **Bundled Terminus:** Terminus includes the applicable fixes and tweaks from upstream Beta 7 (`43efef8`), on top of the 560-profile integration from Beta 6 (`620b70d`). It carries 560 exact machine/build profiles, with 151 on the default allowlist and 21 more available through **Experimental Terminus**; iOS 27.0–27.2 beta iPhones get file tools only, except iPhone 16 Pro Max (`iPhone17,2`) on 27.2 beta 2 (`24B5089g`), which supports tweaks. The first run downloads and caches the exact kernelcache, recovers KASLR, and then establishes the ANE persistent carrier. A13 targets use the 39-bit Legacy RemoteCall; newer targets use the 42-bit Duo session. Beta 7 contributes the corrected iOS 27 `p_ucred`, A17 `24A446` process anchors, iPhone 18 anchors, pointer-aware list decoding, the no-PAC fallback, Double-Tap Home and iPhone Duo Dock fixes. Samae keeps its iOS 26 support. App Decrypt is included as a dedicated Terminus-only tool with its AGPL source and process-backed FairPlay pager path; Process Viewer and Daemon Manager are also included. CarPlay without Siri, Powercuff, FastLockX Lite, Carrier Alias, live-tweaks mode, the source/queue UI and Cylinder are included as dedicated Samae tools. See [Terminus device support](docs/terminus-device-support.md). The device-profile database is in `tools/terminus/device_profiles` and the generated [support matrix](SUPPORT-MATRIX.md).
 - **Automatic fallback:** A failed Terminus run—whether the target is unsupported, the kernelcache is unavailable, initialization fails, or the unfinished-attempt limit is reached—latches hotd0g/blobswap and Splork as the process route. iOS 27.3 and builds without a Terminus target never start the ANE chain. File and MobileGestalt code check that effective route instead of retrying Terminus on every operation. On other supported devices the launch path retries Terminus once automatically before using the fallback. **Test Access** is also an explicit retry path: it clears the unfinished-run guard and, after confirmation on A18/M4, tries Terminus again.
 - **Automatic full access at launch:** Samae starts the route for the current iOS version immediately, then performs the old Test Access setup in the background: open the hotd0g carrier and XPC connection, grant Library, FrontBoard, Caches, SplashBoard, CallServices, app data/bundle containers and shared app groups, and warm the Terminus kernel backend when Terminus is active. System Caches, App Launch Images, App Sounds and Call Recording Tones wait for that setup instead of requiring a manual Test Access press.
 - **Terminus notes:** The first run for a new machine/build may need network access to download the exact kernelcache. Sandbox tokens are cached privately per boot. If two Terminus starts in the same app build do not finish, automatic starts pause until the next app update or an explicit **Test Access** retry; the old manual `Documents/.terminus_attempts` lockout is retired. Terminus provides sandbox file access, **not** uid 0/root, so root-owned paths can still be denied by Unix permissions.
@@ -309,10 +330,10 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - libgrabkernel2 — Alfie CG (MIT); partial — Dhinak G (MIT), bundled with Terminus
 - [rooootdev — blobswap](https://github.com/rooootdev/blobswap)
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
-- [rooootdev — Lara](https://github.com/rooootdev/lara) — 5 App Dock, 3 App Bypass, Font Overwrite, and Hide Labels reference
+- [rooootdev — Lara](https://github.com/rooootdev/lara) — the App Decrypt idea, 5 App Dock, 3 App Bypass, Font Overwrite, and Hide Labels reference
 - [Ping-2o — lara-f2](https://github.com/Ping-2o/lara-f2) — the SpringBoard clock-format, grid, rotation, debug-overlay and HUD tweak behaviour retained in Samae
 - [Terminus — Revealer-team](https://github.com/Revealer-team/Terminus) — the ANE kernel read/write core, KASLR resolver, sockets, RemoteCall and sealed templates
-- [kolbicz — Cyanide](https://github.com/kolbicz/Cyanide-terminus) — Terminus integration, exact-build target table, RemoteCall orchestration, sandbox-token path, SBCustomizer, StatBar, NSBar, NiceBar Lite, Locked App Previews, iPad Dock and Hide Home Bar
+- [kolbicz — Cyanide](https://github.com/kolbicz/Cyanide-terminus) — Terminus integration, exact-build target table, RemoteCall orchestration, sandbox-token path, SBCustomizer, StatBar, NSBar, NiceBar Lite, Locked App Previews, iPad Dock, Hide Home Bar, Process Viewer telemetry, Daemon Manager catalog and App Decrypt
 - [kolbicz — DarkSword-Tweaks](https://github.com/kolbicz/DarkSword-Tweaks) — one-shot App Library, icon fly-in, new-app dots, Dock/page dots, wake/backlight, Double-Tap to Lock, Drag Coefficient and Home Layout Extras
 - [d1y — cyanide-ios](https://github.com/d1y/cyanide-ios) — SBCustomizer, StatBar, NSBar, NiceBar Lite and SnowBoard Lite sources adapted by Cyanide
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
@@ -322,6 +343,7 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - [Lua 5.5.1](https://www.lua.org/) — the vendored MIT-licensed runtime used to bake Cylinder effects
 - `rpetrich` — original Powercuff idea and thermal-simulation behaviour
 - `MinePlayer16` — the community RepoTweaks source format used by Tweak Sources
+- [abooodix0 — SysMetricMeasurement](https://github.com/abooodix0/SysMetricMeasurement) — research behind the Process Viewer’s MetricMeasurement trace and MXM metrics
 
 ## License
 

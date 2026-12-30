@@ -3,8 +3,10 @@
 Samae runs the Terminus integration with the applicable fixes and tweaks from
 upstream **Beta 7**, main at `43efef8` (the Beta 6 base is `620b70d`, which
 includes `test/beta-6-test2` at `599427b` and `test/beta-6-test1` at
-`8fc7264`). Samae keeps its iOS 26 support and does not import upstream-only
-App Decrypt or the iOS 27-only release floor. Everything is under
+`8fc7264`). Samae keeps its iOS 26 support; App Decrypt is included as a
+Terminus-only Samae tool with the process-backed FairPlay pager path, while
+upstream's remaining app surfaces and the iOS 27-only release floor are not
+imported. Everything is under
 `Sources/Access/Terminus`: `Engine/` contains the upstream ANE core,
 `Engine/Resources/` holds the sealed model files, `TaskRop/` contains
 RemoteCall, `Kernel/` contains the full exploit entry point, adapter,
@@ -100,8 +102,9 @@ contains the SpringBoard actions Samae exposes.
   iPhone Duo floating-Dock fix. **CarPlay without Siri**, **Powercuff**,
   **FastLockX Lite**, **Carrier Alias** and the **live-tweaks mode** are
   exposed through the Samae **Device Tweaks** and **Live Tweaks** tools.
-  **App Decrypt** and upstream's own app surfaces (installer, File Browser,
-  Plist Editor, queue and log viewer) are not part of Samae's UI.
+  **Process Viewer** and **Daemon Manager** are included. **App Decrypt** is a
+  Terminus-only Samae tool; upstream's other app surfaces (installer, File
+  Browser, Plist Editor, queue and log viewer) are not part of Samae's UI.
 - **Cylinder:** the one-shot Samae tool vendors the 71-effect Cylinder library
   (9 built-in and 62 scripts) and its Lua 5.5.1 runtime. The engine and Lua
   sources are under `Tweaks/Cylinder`; effects bake in Samae and are installed

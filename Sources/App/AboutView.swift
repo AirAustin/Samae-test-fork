@@ -44,7 +44,8 @@ struct CreditsView: View {
         ]),
         .init(login: "rooootdev", name: "roooot / ruter", projects: [
             .init(name: "blobswap", license: "GPL-3.0", url: "https://github.com/rooootdev/blobswap"),
-            .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")
+            .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring"),
+            .init(name: "lara (App Decrypt idea)", license: "", url: "https://github.com/rooootdev/lara")
         ]),
         .init(login: "neonmodder123", name: "neonmodder123", projects: [
             .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")
@@ -92,7 +93,13 @@ struct CreditsView: View {
             .init(name: "Powercuff", license: "", url: "https://github.com/rpetrich/Powercuff")
         ]),
         .init(login: "kolbicz", name: "kolbicz", projects: [
-            .init(name: "Terminus integration", license: "AGPL-3.0", url: "https://github.com/kolbicz")
+            .init(name: "Terminus integration", license: "AGPL-3.0", url: "https://github.com/kolbicz"),
+            .init(name: "App Decrypt", license: "AGPL-3.0", url: "https://github.com/kolbicz"),
+            .init(name: "Process Viewer telemetry", license: "AGPL-3.0", url: "https://github.com/kolbicz"),
+            .init(name: "Daemon Manager catalog", license: "AGPL-3.0", url: "https://github.com/kolbicz")
+        ]),
+        .init(login: "abooodix0", name: "abooodix0", projects: [
+            .init(name: "SysMetricMeasurement", license: "", url: "https://github.com/abooodix0/SysMetricMeasurement")
         ])
     ]
 
