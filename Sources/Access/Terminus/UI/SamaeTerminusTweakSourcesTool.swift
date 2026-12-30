@@ -391,6 +391,7 @@ private struct SamaeTerminusQueueReview: View {
                         Text(L("The queue is empty."))
                             .foregroundStyle(.secondary)
                     }
+                    .themedCard()
                 }
                 let installs = model.pending.filter { $0.intent == .install }
                 let removals = model.pending.filter { $0.intent == .uninstall }
@@ -402,6 +403,7 @@ private struct SamaeTerminusQueueReview: View {
                     } header: {
                         Text(L("Pending Installs"))
                     }
+                    .themedCard()
                 }
                 if !removals.isEmpty {
                     Section {
@@ -411,6 +413,7 @@ private struct SamaeTerminusQueueReview: View {
                     } header: {
                         Text(L("Pending Removals"))
                     }
+                    .themedCard()
                 }
                 if !model.pending.isEmpty {
                     Section {
@@ -429,8 +432,10 @@ private struct SamaeTerminusQueueReview: View {
                     } footer: {
                         Text(L("Applying downloads and installs or removes only the queued packages. Other installed tweaks keep their current settings. Start Live Tweaks to run installed JavaScript tweaks."))
                     }
+                    .themedCard()
                 }
             }
+            .samaeScreen()
             .navigationTitle(L("Install Queue"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -467,7 +472,7 @@ private struct SamaeTerminusQueueReview: View {
                 Text(item.sourceURL)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button(L("Apply")) {

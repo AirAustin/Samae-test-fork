@@ -29,6 +29,7 @@ private struct AccessCheckView: View {
                 } header: {
                     Text(L("Summary"))
                 }
+                .themedCard()
                 Section {
                     ForEach(report.checks) { check in
                         HStack(alignment: .top, spacing: 12) {
@@ -37,6 +38,7 @@ private struct AccessCheckView: View {
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(check.title).font(.headline)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(check.status.label)
                                     .font(.subheadline.weight(.medium))
                                     .foregroundStyle(statusColor(check.status))
@@ -53,6 +55,7 @@ private struct AccessCheckView: View {
                 } header: {
                     Text(L("Access Checks"))
                 }
+                .themedCard()
                 Section {
                     Text(report.signing)
                         .font(.footnote)
@@ -62,7 +65,9 @@ private struct AccessCheckView: View {
                 } footer: {
                     Text(L("Details are also available in Session Log. Use Share Logs to send this report with the session log."))
                 }
+                .themedCard()
             }
+            .samaeScreen()
             .navigationTitle(L("Access Check"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -367,13 +367,22 @@ struct SystemCachesView: View {
             }
             .buttonStyle(SamaeActionStyle(prominent: true))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background(.regularMaterial)
+        .cacheActionBarStyle()
     }
 
     private func refresh() async {
         await model.scan { await app.ensureAccessReady() }
+    }
+}
+
+extension View {
+    func cacheActionBarStyle() -> some View {
+        self
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .samaePanel(18)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 6)
     }
 }
 

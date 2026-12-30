@@ -567,6 +567,12 @@ struct SamaeTerminusSystemFontTool: View {
 
     var body: some View {
             List {
+                Section {
+                    SamaeTabHero(icon: "textformat", tint: .indigo, title: L("Font Overwrite"),
+                                 detail: L("Choose a target and review available fonts."))
+                }
+                .samaeBannerRow()
+
                 SamaeTerminusAccessNotice(isActive: model.isTerminusUser)
                 Section {
                     Picker(L("Target"), selection: $target) {
@@ -574,7 +580,7 @@ struct SamaeTerminusSystemFontTool: View {
                             Text(item.title).tag(item)
                         }
                     }
-                    .pickerStyle(.segmented)
+                    .samaeAdaptivePicker()
 
                     Text(target.summary)
                         .font(.footnote)
@@ -600,11 +606,13 @@ struct SamaeTerminusSystemFontTool: View {
                 } footer: {
                     Text(L("Replacement fonts cannot exceed the original file size. Changes revert after reboot."))
                 }
+                .themedCard()
 
                 if let feedback {
                     Section {
                         ToolFeedbackRow(feedback: feedback)
                     }
+                    .themedCard()
                 }
 
                 Section {
@@ -659,6 +667,7 @@ struct SamaeTerminusSystemFontTool: View {
                 } footer: {
                     Text(L("Each row renders the preview text in that font. Select a target above, then tap Apply on any font. Swipe left to delete."))
                 }
+                .themedCard()
 
                 Section {
                     HStack(spacing: 8) {
@@ -693,6 +702,7 @@ struct SamaeTerminusSystemFontTool: View {
                 } footer: {
                     Text(L("Replace the font at any system path with a font you pick — the bytes are written as-is, so pick a complete font that fits. The replacement cannot exceed the original file size. Reverts after reboot."))
                 }
+                .themedCard()
 
                 ForEach(catalog.repos) { repo in
                     Section {
@@ -727,6 +737,7 @@ struct SamaeTerminusSystemFontTool: View {
                         Text(repo.feed?.name ?? repo.url)
                             .textCase(nil)
                     }
+                    .themedCard()
                 }
 
                 Section {
@@ -741,6 +752,7 @@ struct SamaeTerminusSystemFontTool: View {
                 } footer: {
                     Text(L("Restores the original system fonts backed up before your first change. Rebooting your device also restores defaults."))
                 }
+                .themedCard()
 
                 Section {
                     Button {
@@ -751,10 +763,12 @@ struct SamaeTerminusSystemFontTool: View {
                     }
                     .disabled(isBusy)
                 }
+                .themedCard()
             }
             .safeAreaInset(edge: .bottom) {
                 SamaeTerminusActionBottomBar(mode: bottomBarMode)
             }
+        .samaeScreen()
         .navigationTitle(L("Font Overwrite"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -994,19 +1008,19 @@ struct SamaeTerminusSystemFontTool: View {
                 Text(font.name)
                     .font(catalog.previewFont(forPath: font.path, size: 17))
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.tail)
 
                 Text(previewText.isEmpty ? Self.defaultPreviewText : previewText)
                     .font(catalog.previewFont(forPath: font.path, size: 15))
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.tail)
 
                 Text(metaLine)
                     .font(.caption)
                     .foregroundStyle(isExceedingSize(fit) ? Color.red : Color.secondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 switch fit {
                 case .missingChineseForTarget:
@@ -1023,7 +1037,7 @@ struct SamaeTerminusSystemFontTool: View {
                         Text(L("Missing characters") + ": " + missing.joined())
                             .font(.caption2)
                             .foregroundStyle(.orange)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -1080,7 +1094,7 @@ struct SamaeTerminusSystemFontTool: View {
                         ? catalog.previewFont(forPath: localURL!.path, size: 17)
                         : .body)
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                     .truncationMode(.tail)
                 Text(isCached ? L("Downloaded") : L("Available to download"))
                     .font(.caption)
@@ -1536,7 +1550,7 @@ private struct FontRepoManagerSheet: View {
                                 Text(repo.url)
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
                             if repo.isLoading {
@@ -1554,7 +1568,9 @@ private struct FontRepoManagerSheet: View {
                         }
                     }
                 }
+                .themedCard()
             }
+            .samaeScreen()
             .navigationTitle(L("Font Repositories"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

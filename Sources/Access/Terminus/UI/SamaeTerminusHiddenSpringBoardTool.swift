@@ -152,6 +152,12 @@ struct SamaeTerminusHiddenSpringBoardTool: View {
     var body: some View {
             List {
                 Section {
+                    SamaeTabHero(icon: "switch.2", tint: .indigo, title: L("Hidden SpringBoard Settings"),
+                                 detail: L("Review SpringBoard and system preferences."))
+                }
+                .samaeBannerRow()
+
+                Section {
                     Button {
                         model.load()
                     } label: {
@@ -169,6 +175,7 @@ struct SamaeTerminusHiddenSpringBoardTool: View {
                 } header: {
                     Text(L("Hidden Preference Toggles"))
                 }
+                .themedCard()
 
                 Section {
                     ForEach(model.toggles) { toggle in
@@ -190,7 +197,9 @@ struct SamaeTerminusHiddenSpringBoardTool: View {
                 } footer: {
                     Text(L("Off removes the key so iOS returns to its default. Most switches need Refresh SpringBoard or a daemon restart to take effect. Switches already covered by System Tweaks are not repeated here."))
                 }
+                .themedCard()
             }
+        .samaeScreen()
         .navigationTitle(L("Hidden SpringBoard Settings"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.load() }

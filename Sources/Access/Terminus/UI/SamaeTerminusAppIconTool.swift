@@ -14,6 +14,7 @@ import UIKit
 
 struct SamaeTerminusAppIconTool: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
     // Set whenever an icon is applied/restored without respringing, so the user
     // can change several icons and reload them all with a single respring.
     @AppStorage("samae.terminus.appicon.pendingRespring") private var pendingRespring = false
@@ -38,6 +39,12 @@ struct SamaeTerminusAppIconTool: View {
 
     var body: some View {
             List {
+                Section {
+                    SamaeTabHero(icon: "app.badge.checkmark", tint: .indigo, title: L("Modify App Icon"),
+                                 detail: L("Choose an app to preview its icon settings."))
+                }
+                .samaeBannerRow()
+
                 if pendingRespring {
                     Section {
                         Button {
@@ -51,27 +58,35 @@ struct SamaeTerminusAppIconTool: View {
                     } footer: {
                         Text(L("You changed one or more icons. They are already saved — refresh once to reload them all at the same time."))
                     }
+                    .themedCard()
                 }
                 Section {
                     if !appsLoaded {
                         HStack { ProgressView(); Text(L("Loading installed apps…")).foregroundStyle(.secondary) }
                     } else if filteredApps.isEmpty {
-                        Text(L("No installed apps found.")).foregroundStyle(.secondary)
+                        if search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            ContentUnavailableView(L("No installed apps found."), systemImage: "app.dashed")
+                        } else {
+                            ContentUnavailableView.search(text: search)
+                        }
                     } else {
                         ForEach(filteredApps) { app in
                             NavigationLink {
                                 SamaeTerminusAppIconDetailView(bundleID: app.bundleID, appName: app.name)
                             } label: {
                                 HStack(spacing: 12) {
-                                    SamaeTerminusAppIconThumbnail(bundleID: app.bundleID).frame(width: 44, height: 44)
+                                    SamaeTerminusAppIconThumbnail(bundleID: app.bundleID)
+                                        .frame(width: interfaceSize.points(44), height: interfaceSize.points(44))
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(app.name.isEmpty ? app.bundleID : app.name)
                                         Text(app.bundleID).font(.caption.monospaced())
-                                            .foregroundStyle(.secondary).lineLimit(1)
+                                            .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
                                     if !app.hasCar {
-                                        Text(L("no CAR")).font(.caption2).foregroundStyle(.tertiary)
+                                        Image(systemName: "minus.circle")
+                                            .foregroundStyle(.tertiary)
+                                            .accessibilityLabel(L("no CAR"))
                                     }
                                 }
                             }
@@ -81,9 +96,11 @@ struct SamaeTerminusAppIconTool: View {
                 } footer: {
                     Text(L("Pick an app, then replace its real icon by rebuilding its Assets.car. Apps without an Assets.car are not supported."))
                 }
+                .themedCard()
             }
-            .searchable(text: $search, prompt: L("Search apps"))
+            .samaeSearch(text: $search, prompt: "Search apps")
             .task { await loadApps() }
+        .samaeScreen()
         .navigationTitle(L("Modify App Icon"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -112,6 +129,7 @@ struct SamaeTerminusAppIconDetailView: View {
     let appName: String
 
     @EnvironmentObject private var model: AppModel
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
     @AppStorage("samae.terminus.appicon.pendingRespring") private var pendingRespring = false
     @State private var lightItem: PhotosPickerItem?
     @State private var lightImage: UIImage?
@@ -126,13 +144,17 @@ struct SamaeTerminusAppIconDetailView: View {
         List {
             Section {
                 HStack(spacing: 16) {
-                    SamaeTerminusAppIconThumbnail(bundleID: bundleID).frame(width: 60, height: 60)
+                    SamaeTerminusAppIconThumbnail(bundleID: bundleID)
+                        .frame(width: interfaceSize.points(60), height: interfaceSize.points(60))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(appName).font(.headline)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(bundleID).font(.caption.monospaced()).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
+            .themedCard()
 
             if let iconInfo, iconInfo.isEmpty {
                 Section {
@@ -140,12 +162,14 @@ struct SamaeTerminusAppIconDetailView: View {
                           systemImage: "exclamationmark.triangle")
                         .font(.footnote).foregroundStyle(.orange)
                 }
+                .themedCard()
             } else if layered {
                 Section {
                     Label(L("This app uses an iOS 26 layered (Liquid Glass) icon. Replacing it may not fully take effect — support is not guaranteed."),
                           systemImage: "square.3.layers.3d")
                         .font(.footnote).foregroundStyle(.orange)
                 }
+                .themedCard()
             }
 
             Section {
@@ -158,6 +182,7 @@ struct SamaeTerminusAppIconDetailView: View {
             } footer: {
                 Text(L("Set a light and/or dark icon, then tap Apply — it saves to this app without respringing. Change as many apps as you want, then refresh once from the list to reload them all. A backup is saved first; use Restore to revert."))
             }
+            .themedCard()
 
             Section {
                 Button { refresh() } label: {
@@ -169,11 +194,13 @@ struct SamaeTerminusAppIconDetailView: View {
             } footer: {
                 Text(L("If the home screen still shows the old icon, tap Refresh to invalidate the icon cache and respring."))
             }
+            .themedCard()
 
             if let feedback {
                 Section { ToolFeedbackRow(feedback: feedback) }
             }
         }
+        .samaeScreen()
         .navigationTitle(appName)
         .navigationBarTitleDisplayMode(.inline)
         .overlay { if busy { ProgressView().controlSize(.large) } }

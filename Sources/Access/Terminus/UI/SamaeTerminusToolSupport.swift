@@ -54,10 +54,12 @@ struct ToolFeedbackRow: View {
                     Text(feedback.title)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let detail = feedback.detail, !detail.isEmpty {
                         Text(detail)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -90,6 +92,16 @@ struct SamaeTerminusActionBottomBar: View {
     }
 
     let mode: Mode
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var actionLayout: AnyLayout {
+        if interfaceSize == .large || textSize >= .xLarge {
+            return AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+        }
+        return AnyLayout(HStackLayout(spacing: 10))
+    }
 
     var body: some View {
         Group {
@@ -103,12 +115,12 @@ struct SamaeTerminusActionBottomBar: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(title)
                                 .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let subtitle, !subtitle.isEmpty {
                                 Text(subtitle)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         Spacer(minLength: 4)
@@ -117,67 +129,61 @@ struct SamaeTerminusActionBottomBar: View {
             case .pending(let title, let subtitle, let actionTitle,
                           let discardTitle, let onDiscard, let onApply):
                 barContainer {
-                    HStack(spacing: 10) {
+                    actionLayout {
                         Image(systemName: "circle.badge.exclamationmark")
                             .font(.title3)
                             .foregroundStyle(.tint)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(title)
                                 .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(subtitle)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         if let discardTitle, let onDiscard {
                             Button(discardTitle, action: onDiscard)
                                 .font(.subheadline)
-                                .buttonStyle(.bordered)
-                                .buttonBorderShape(.capsule)
+                                .buttonStyle(SamaeActionStyle())
                                 .controlSize(.small)
-                                .fixedSize()
                         }
                         Button(action: onApply) {
                             Text(actionTitle)
                                 .font(.subheadline.weight(.semibold))
                         }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
+                        .buttonStyle(SamaeActionStyle(prominent: true))
                         .controlSize(.small)
-                        .fixedSize()
                     }
                 }
             case .refreshReady(let title, let subtitle, let actionTitle, let onRefresh):
                 barContainer {
-                    HStack(spacing: 10) {
+                    actionLayout {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.title3)
                             .foregroundStyle(.green)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(title)
                                 .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(subtitle)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Button(action: onRefresh) {
                             Text(actionTitle)
                                 .font(.subheadline.weight(.semibold))
                         }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
+                        .buttonStyle(SamaeActionStyle(prominent: true))
                         .controlSize(.small)
-                        .fixedSize()
                     }
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: stateKey)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: stateKey)
     }
 
     private var stateKey: Int {
@@ -194,12 +200,8 @@ struct SamaeTerminusActionBottomBar: View {
         content()
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75)
-            )
-            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .samaePanel(18)
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
             .transition(.move(edge: .bottom).combined(with: .opacity))

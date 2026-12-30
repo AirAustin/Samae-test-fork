@@ -32,9 +32,16 @@ struct SamaeTerminusLockScreenClockTool: View {
     var body: some View {
             List {
                 Section {
+                    SamaeTabHero(icon: "clock", tint: .indigo, title: L("Lock Screen Clock Font"),
+                                 detail: L("Preview an imported font and adjust the clock digits."))
+                }
+                .samaeBannerRow()
+
+                Section {
                     Text(L("Replaces the Lock Screen clock digits with a font you import, keeping every clock style working. It does not change the system UI font. The original is backed up; use Restore to revert."))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                .themedCard()
 
                 SamaeTerminusAccessNotice(isActive: model.isTerminusUser)
 
@@ -52,6 +59,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                         }
                         .disabled(busy)
                     }
+                    .themedCard()
                 }
 
                 if !loaded {
@@ -61,6 +69,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                         Text(L("Could not find the Lock Screen clock font on this device."))
                             .foregroundStyle(.secondary)
                     }
+                    .themedCard()
                 } else {
                     // Preview
                     Section {
@@ -68,6 +77,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                     } header: {
                         Text(L("Preview"))
                     }
+                    .themedCard()
 
                     // Import
                     Section {
@@ -80,6 +90,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                             LabeledContent(L("Font"), value: fontName).font(.caption)
                         }
                     }
+                    .themedCard()
 
                     // Tuning
                     if fontData != nil {
@@ -97,6 +108,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                         } footer: {
                             Text(L("Drag to fit. If the clock looks too wide on the Lock Screen, lower Size or Spacing."))
                         }
+                        .themedCard()
 
                         Section {
                             Button { apply() } label: {
@@ -104,6 +116,7 @@ struct SamaeTerminusLockScreenClockTool: View {
                             }
                             .disabled(busy)
                         }
+                        .themedCard()
                     }
 
                     if SamaeTerminusClockFont.hasBackup() {
@@ -113,10 +126,12 @@ struct SamaeTerminusLockScreenClockTool: View {
                             }
                             .disabled(busy)
                         }
+                        .themedCard()
                     }
                 }
             }
             .task { await load() }
+        .samaeScreen()
         .navigationTitle(L("Lock Screen Clock Font"))
         .navigationBarTitleDisplayMode(.inline)
         .overlay { if busy { ProgressView().controlSize(.large) } }
@@ -211,6 +226,7 @@ struct SamaeTerminusLockScreenClockTool: View {
 /// Lock-screen-style time preview rendered from the imported font.
 private struct SamaeTerminusClockPreview: View {
     let image: UIImage?
+    @Environment(\.samaeInterfaceSize) private var interfaceSize
 
     var body: some View {
         ZStack {
@@ -220,10 +236,14 @@ private struct SamaeTerminusClockPreview: View {
             if let image {
                 Image(uiImage: image).resizable().scaledToFit().padding(12)
             } else {
-                Text(L("Import a font to preview")).foregroundStyle(.secondary).font(.footnote)
+                Text(L("Import a font to preview"))
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.84))
+                    .multilineTextAlignment(.center)
+                    .padding(12)
             }
         }
-        .frame(height: 120)
+        .frame(height: interfaceSize.points(120))
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
     }

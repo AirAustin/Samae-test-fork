@@ -32,6 +32,12 @@ struct SamaeTerminusKeyboardSkinTool: View {
 
     var body: some View {
             List {
+                Section {
+                    SamaeTabHero(icon: "keyboard", tint: .indigo, title: L("Keyboard Skin"),
+                                 detail: L("Preview a skin in light or dark appearance."))
+                }
+                .samaeBannerRow()
+
                 SamaeTerminusAccessNotice(isActive: model.isTerminusUser)
                 statusSection
                 if let snapshot, snapshot.located {
@@ -47,6 +53,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
                     Section { ToolFeedbackRow(feedback: feedback) }
                 }
             }
+        .samaeScreen()
         .navigationTitle(L("Keyboard Skin"))
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)
@@ -102,6 +109,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
         } footer: {
             Text(L("Only existing files inside the plug-in are overwritten in place. Originals are backed up before the first change."))
         }
+        .themedCard()
     }
 
     /// Top light/dark switcher. WeType stores both appearances as paired
@@ -113,10 +121,11 @@ struct SamaeTerminusKeyboardSkinTool: View {
                 Text(L("Light")).tag(false)
                 Text(L("Dark")).tag(true)
             }
-            .pickerStyle(.segmented)
+            .samaeAdaptivePicker()
         } footer: {
             Text(L("Switch which appearance the editor and preview show."))
         }
+        .themedCard()
     }
 
     @ViewBuilder private var previewSection: some View {
@@ -126,6 +135,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
                 .padding(.vertical, 4)
                 .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         }
+        .themedCard()
     }
 
     @ViewBuilder private var colorSection: some View {
@@ -145,6 +155,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
         } footer: {
             Text(L("Light and dark values are edited separately. Edits are length-preserving so the file is never enlarged."))
         }
+        .themedCard()
     }
 
     @ViewBuilder private func iconSection(_ snapshot: SamaeTerminusKeyboardSkinStore.Snapshot) -> some View {
@@ -171,6 +182,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
             } footer: {
                 Text(L("The replacement PNG must be the same size or smaller than the original. Keep the same pixel dimensions for best results."))
             }
+            .themedCard()
         }
     }
 
@@ -187,6 +199,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
         } footer: {
             Text(L("Each file in the archive whose name matches an existing plug-in file is overwritten. Nothing new is created."))
         }
+        .themedCard()
     }
 
     @ViewBuilder private func backupSection(_ snapshot: SamaeTerminusKeyboardSkinStore.Snapshot) -> some View {
@@ -207,6 +220,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
         } footer: {
             Text(L("After applying a skin, switch keyboards or respring so the WeType keyboard extension reloads."))
         }
+        .themedCard()
     }
 
     // MARK: Color rows
@@ -285,7 +299,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
                             Image(systemName: "paintpalette")
                                 .foregroundStyle(.secondary)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(theme.name).foregroundStyle(.primary).lineLimit(1)
+                                Text(theme.name).foregroundStyle(.primary).fixedSize(horizontal: false, vertical: true)
                                 Text(ByteCountFormatter.string(fromByteCount: Int64(theme.size), countStyle: .file))
                                     .font(.caption).foregroundStyle(.secondary)
                             }
@@ -306,6 +320,7 @@ struct SamaeTerminusKeyboardSkinTool: View {
             } footer: {
                 Text(L("Imported theme packages are kept here. Tap one to re-apply it; swipe left to delete."))
             }
+            .themedCard()
         }
     }
 
