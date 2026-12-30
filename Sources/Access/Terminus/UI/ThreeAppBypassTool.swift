@@ -84,37 +84,114 @@ private func bypassSideloadedApps(_ paths: [String]) -> (Int, [String]) {
             continue
         }
         let name = URL(fileURLWithPath: path).lastPathComponent
+        var st = stat()
+        guard lstat(path, &st) == 0 else {
+            failures.append("\(name): \(String(cString: strerror(errno)))")
+            continue
+        }
+        let originalUID = st.st_uid
+        let originalGID = st.st_gid
+        let originalMode = mode_t(st.st_mode & 0o7777)
+        var ownerChanged = false
+        var modeChanged = false
+        var savedFlags: UInt32?
+        var failure: String?
+        defer {
+            if let savedFlags {
+                _ = SamaeTerminusFileFlags.restore(path, savedFlags)
+            }
+            if modeChanged {
+                var modeError: NSString?
+                if !SamaeTerminusSetFileMode(path, originalMode, &modeError) {
+                    failures.append("\(name): mode restore failed")
+                }
+            }
+            if ownerChanged {
+                var ownerError: NSString?
+                if !SamaeTerminusSetFileOwner(path, originalUID, originalGID, &ownerError) {
+                    failures.append("\(name): owner restore failed")
+                }
+            }
+        }
+        // First try the marker directly. Most bundles are already owned by
+        // mobile and need nothing else.
         errno = 0
         if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
             changed += 1
             continue
         }
-        let code = errno
-        if code == ENOATTR {
+        if errno == ENOATTR {
             changed += 1
             continue
         }
-        if code == EPERM || code == EACCES {
-            var ownerError: NSString?
-            if SamaeTerminusSetFileOwner(path, 501, 501, &ownerError) {
-                errno = 0
-                if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
-                    changed += 1
-                    continue
-                }
-                let retryCode = errno
-                if retryCode == ENOATTR {
-                    changed += 1
-                    continue
-                }
-                failures.append("\(name): \(String(cString: strerror(retryCode)))")
-            } else {
-                let detail = (ownerError as String?) ?? "ownership change failed"
-                failures.append("\(name): \(detail)")
-            }
-        } else {
-            failures.append("\(name): \(String(cString: strerror(code)))")
+        // The broad /private/var token does not cover another app's bundle on
+        // iOS 27, so request a grant for this exact bundle and retry.
+        var grantError: NSString?
+        _ = SamaeTerminusGrantPath(path, &grantError)
+        errno = 0
+        if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
+            changed += 1
+            continue
         }
+        if errno == ENOATTR {
+            changed += 1
+            continue
+        }
+        // Immutable/append flags fail writes even with the right owner and mode.
+        if let flags = SamaeTerminusFileFlags.clear(path) {
+            savedFlags = flags
+        }
+        errno = 0
+        if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
+            changed += 1
+            continue
+        }
+        if errno == ENOATTR {
+            changed += 1
+            continue
+        }
+        // Widen the owner and, if needed, the mode. The defer above restores
+        // every attribute after the xattr operation.
+        if originalUID != getuid() || originalGID != getgid() {
+            var ownerError: NSString?
+            if SamaeTerminusSetFileOwner(path, getuid(), getgid(), &ownerError) {
+                ownerChanged = true
+            } else {
+                failure = (ownerError as String?) ?? "ownership change failed"
+            }
+        }
+        if failure == nil {
+            errno = 0
+            if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
+                changed += 1
+                continue
+            }
+            if errno == ENOATTR {
+                changed += 1
+                continue
+            }
+        }
+        if failure == nil {
+            var modeError: NSString?
+            if SamaeTerminusSetFileMode(path, originalMode | mode_t(S_IWUSR), &modeError) {
+                modeChanged = true
+            } else {
+                failure = (modeError as String?) ?? "mode change failed"
+            }
+        }
+        if failure == nil {
+            errno = 0
+            if path.withCString({ removexattr($0, freeProfileMarker, 0) }) == 0 {
+                changed += 1
+                continue
+            }
+            if errno == ENOATTR {
+                changed += 1
+                continue
+            }
+            failure = String(cString: strerror(errno))
+        }
+        failures.append("\(name): \(failure ?? "the marker could not be removed")")
     }
     return (changed, failures)
 }

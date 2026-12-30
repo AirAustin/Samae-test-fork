@@ -1,8 +1,10 @@
 # Terminus device support
 
-Samae runs the latest Terminus integration as of upstream **Beta 6**, main at
-`620b70d` (which includes `test/beta-6-test2` at `599427b` and
-`test/beta-6-test1` at `8fc7264`). Everything is under
+Samae runs the Terminus integration with the applicable fixes and tweaks from
+upstream **Beta 7**, main at `43efef8` (the Beta 6 base is `620b70d`, which
+includes `test/beta-6-test2` at `599427b` and `test/beta-6-test1` at
+`8fc7264`). Samae keeps its iOS 26 support and does not import upstream-only
+tools or the iOS 27-only release floor. Everything is under
 `Sources/Access/Terminus`: `Engine/` contains the upstream ANE core,
 `Engine/Resources/` holds the sealed model files, `TaskRop/` contains
 RemoteCall, `Kernel/` contains the full exploit entry point, adapter,
@@ -42,7 +44,10 @@ contains the SpringBoard actions Samae exposes.
 - **Process lookup:** live `allproc`/PID-hash lookup covers the iPhone 13
   family again, and iPhone 17 (`iPhone18,3`) on 27.2.1 has its own `allproc`
   row. The A17 Pro SpringBoard shared-cache slide scan now also runs for
-  iPhone 15 Pro and 15 Pro Max on `24B156`.
+  iPhone 15 Pro and 15 Pro Max on `24B156`. Beta 7 corrects the iPhone 15
+  Pro/Pro Max `24A446` allproc and kernproc anchors, the `24B119` allproc
+  anchor and the iOS 27 `p_ucred` offset, adds iPhone 18 allproc anchors, and
+  uses pointer-aware process-list decoding.
 - **iPad Air 5 (M1, `iPad13,17`)** is admitted on iPadOS 27.0 and 27.0.1.
   Samae's shipping app target remains iPhone-only; the SBCustomizer source
   carries the upstream iPad landscape-grid change, but the Samae UI does not
@@ -70,8 +75,8 @@ contains the SpringBoard actions Samae exposes.
 
 - The Terminus core in `Engine/`: ANE read/write, socket carrier, KASLR
   resolver, exact kernelcache loader and target profiles. The 11 sealed `.hwx`
-  templates live in `Engine/Resources/` and match the upstream Beta 6 tree
-  byte-for-byte.
+  templates live in `Engine/Resources/` and are unchanged from the upstream
+  Beta 6/Beta 7 trees.
 - The exploit layer in `Kernel/`: `kexploit_opa334.m`, `persistence.m`,
   `terminus_backend.m`, the live PID-hash lookup
   (`terminus_proc_lookup.h`), beta-build gate (`terminus_beta_build.h`),
@@ -91,9 +96,18 @@ contains the SpringBoard actions Samae exposes.
   the one-shot switches (App Library, icon fly-in, new-app
   dots, Dock background, page dots, wake animation, backlight fade and
   Double-Tap to Lock), Drag Coefficient, and Home Layout Extras.
-  **FastLockX Lite** is not included because upstream marks it unconfirmed on
-  iOS 27. Upstream's upstream-only app surfaces (installer, File Browser, Plist
-  Editor, queue and log viewer) are not part of Samae's UI.
+  Beta 7's Double-Tap Home gesture is included, and SBCustomizer carries its
+  iPhone Duo floating-Dock fix. **FastLockX Lite**, **Carrier Alias**,
+  **CarPlay without Siri**, **Powercuff**, **App Decrypt** and the live-tweaks
+  mode are upstream-only features that Samae does not expose, so their Beta 7
+  changes are not included. Upstream's app surfaces (installer, File Browser,
+  Plist Editor, queue and log viewer) are not part of Samae's UI.
+- **File-backed tools:** **Real App Icon** (CoreUI `Assets.car` writer),
+  **Keyboard Skin**, the patched **System Font** tool, **Lock Screen Clock
+  Font**, **Hidden SpringBoard Settings** and the icon-color sorter use the
+  shared `SamaeTerminusFileBackend`. They use the active Terminus tokens and
+  never start a fresh kernel chain. Live-ticking status-bar seconds are part
+  of the existing SpringBoard RemoteCall tool and are opt-in.
 - The Terminus kernel core is GPL-3.0. The upstream Terminus integration and
   tweak sources are AGPL-3.0-only; see the README credits and the license file
   under `Sources/Access/Terminus/`.

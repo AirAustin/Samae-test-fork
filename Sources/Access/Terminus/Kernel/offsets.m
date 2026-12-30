@@ -959,7 +959,10 @@ void offsets_init(void) {
         off_proc_p_textvp = 0x548;  
         off_proc_p_name = 0x57D;    
         off_proc_ro_pr_task = 0x8;
-        off_proc_ro_p_ucred = 0x28;
+        // Every iOS 27 exact profile records 0x30 here, including the
+        // file-tools-only beta builds. 0x28 was carried over from iOS 18
+        // and made the sandbox-label walk miss (upstream issue #106).
+        off_proc_ro_p_ucred = 0x30;
         off_ucred_cr_label = 0x78;
         off_task_itk_space = 0x310;     //same PER DEVICES;
         off_task_threads_next = 0x50;

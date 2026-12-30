@@ -14,7 +14,8 @@ int SamaeTerminusSpringBoardHideIconLabels(RemoteCall *proc);
 int SamaeTerminusSpringBoardSetDockIconCount(RemoteCall *proc, int count);
 int SamaeTerminusSpringBoardFiveIconDock(RemoteCall *proc);
 
-void SamaeTerminusSpringBoardStatusBarTimeFormat(RemoteCall *proc, const char *dateFormat);
+bool SamaeTerminusSpringBoardStatusBarTimeFormat(RemoteCall *proc, const char *dateFormat,
+                                                 bool liveSeconds);
 int SamaeTerminusSpringBoardEnableUpsideDown(RemoteCall *proc);
 int SamaeTerminusSpringBoardEnableDebugOverlay(RemoteCall *proc);
 int SamaeTerminusSpringBoardGetPerformanceHUD(RemoteCall *proc);

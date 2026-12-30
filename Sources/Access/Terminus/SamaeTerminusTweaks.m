@@ -230,14 +230,19 @@ static BOOL RunSpringBoardHandler(int (^handler)(RemoteCall *proc),
 }
 
 BOOL SamaeTerminusSetStatusBarTimeFormat(NSString *format, NSString **error) {
+    return SamaeTerminusSetStatusBarTimeFormatLive(format, NO, error);
+}
+
+BOOL SamaeTerminusSetStatusBarTimeFormatLive(NSString *format, BOOL liveSeconds,
+                                             NSString **error) {
     if (!format.length) {
         SetError(error, @"A date format is required.");
         return NO;
     }
     NSString *value = [format copy];
     return RunSpringBoardHandler(^int(RemoteCall *proc) {
-        SamaeTerminusSpringBoardStatusBarTimeFormat(proc, value.UTF8String);
-        return 0;
+        return SamaeTerminusSpringBoardStatusBarTimeFormat(proc, value.UTF8String,
+            liveSeconds) ? 0 : -2;
     }, error);
 }
 
@@ -408,6 +413,29 @@ BOOL SamaeTerminusSetFileOwner(NSString *path, uid_t uid, gid_t gid,
     EndSession();
     if (result != 0) {
         SetError(error, @"Could not update the file's ownership record");
+        return NO;
+    }
+    return YES;
+}
+
+BOOL SamaeTerminusGrantPath(NSString *path, NSString **error) {
+    if (!path.length) {
+        SetError(error, @"A path is required.");
+        return NO;
+    }
+    return terminus_sbx_grant_path(path.fileSystemRepresentation, error);
+}
+
+BOOL SamaeTerminusSetFileMode(NSString *path, mode_t mode, NSString **error) {
+    if (!path.length) {
+        SetError(error, @"A path is required.");
+        return NO;
+    }
+    if (!BeginSession(error)) return NO;
+    int result = terminus_apfs_chmod(path.fileSystemRepresentation, mode);
+    EndSession();
+    if (result != 0) {
+        SetError(error, @"Could not update the file's mode record");
         return NO;
     }
     return YES;

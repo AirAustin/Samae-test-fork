@@ -1,6 +1,75 @@
 {
   "versions": [
     {
+      "version": "3.5",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.5\n\nThe applicable fixes and tweaks from upstream Terminus Beta 7, plus fixes to Samae's file-based tools.\n\n## Terminus Beta 7 engine\n\n- Corrected the iOS 27 `p_ucred` offset so the sandbox-label walk no longer fails.\n- Updated the iPhone 15 Pro and iPhone 15 Pro Max `24A446` process anchors and the `24B119` `allproc` anchor, and added the iPhone 18 anchors from upstream. This addresses the restart reported on iPhone 15 Pro models running iOS 27.0.1.\n- RemoteCall now keeps the canonical NO_PTRAUTH path on hosts without working local PAC signing, such as an arm64-hosted LiveContainer install. The standalone arm64e path is unchanged.\n- Terminus process lookups now decode process-list pointers through the pointer-aware reader.\n\n## File access\n\n- The 3-App Bypass, Configuration Profiles (including Supervision) and MobileGestalt cache request a Terminus sandbox extension for their exact path when the broad root tokens are not enough.\n- Immutable and append file flags are cleared and restored around 3-App Bypass and configuration-profile writes.\n- 3-App Bypass restores each bundle's original owner, mode and flags.\n\n## Tweaks\n\n- Double-Tap to Lock now attaches to the whole Home Screen, with page-level catchers as a fallback, and removes old catchers. It should keep working after installing apps.\n- SBCustomizer now finds the iPhone Duo Dock through the root, folder and floating-Dock views, patches portrait and landscape layout providers, and refreshes every Scene's floating Dock.\n\n## Build\n\n- Version **3.5 (19)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "cpu",
+          "title": "Terminus Beta 7 fixes",
+          "detail": "Corrected iOS 27 p_ucred, iPhone 15 Pro/Pro Max 24A446 anchors, iPhone 18 anchors, pointer-aware process lookups and the no-PAC fallback."
+        },
+        {
+          "icon": "lock.shield",
+          "title": "Protected-path file access",
+          "detail": "Exact-path grants and lock-flag restoration for 3-App Bypass, Configuration Profiles and the MobileGestalt cache."
+        },
+        {
+          "icon": "hand.tap",
+          "title": "Double-Tap to Lock",
+          "detail": "A whole-Home-Screen recognizer with page catchers as fallback, so it keeps working after installing apps."
+        },
+        {
+          "icon": "dock.rectangle",
+          "title": "iPhone Duo Dock",
+          "detail": "Resolves the floating Dock, patches portrait and landscape layouts and refreshes every Scene."
+        }
+      ]
+    },
+    {
+      "version": "3.4",
+      "date": "2026-12-29",
+      "notes": "# Samae 3.4\n\nA new set of icon, keyboard, font, clock and Home Screen tools, all with SamaeTerminus naming.\n\n## Real App Icon\n\n- Replace an app's actual Home Screen icon by rebuilding its `Assets.car` with CoreUI. Light and dark icons can be set separately, and a dark icon is synthesized when the app does not ship one.\n- iOS 26 layered icons are detected and flagged as possibly unsupported. Apps whose icon is a loose PNG are reported instead of being written blindly.\n- Originals are backed up automatically and can be restored. Changes batch: apply several icons, then refresh the Home Screen once. Flat internal-link AppIcon renditions are handled too.\n\n## Keyboard Skin\n\n- New Keyboard Skin tool for the WeType input method: recolor the keyboard, replace key and toolbar icons, import `.zip` skin packs, and keep separate light and dark appearances.\n- Original files are backed up before the first change and can be restored. The tool only overwrites files that already exist in the keyboard extension.\n\n## System Font\n\n- The Font Overwrite tool now uses a font patcher that adapts ordinary fonts for iOS system-font use while keeping the system font's names and weight axes.\n- Adds a Chinese target alongside Regular, Mono, Italic and Emoji. Importing a Chinese font selects the Chinese target automatically.\n- Local font import uses a copy-mode document picker so fonts supplied by other apps can be selected. Fonts can also be applied to a custom system path.\n- Includes a local font catalog, preview text, font repositories, and restore-default-fonts support.\n\n## Lock Screen Clock Font\n\n- Import a font to restyle the Lock Screen clock digits while keeping every clock style working. Size and spacing are adjustable with a live preview.\n- The original clock collection is backed up automatically and can be restored.\n\n## Home Screen and clock\n\n- **Sort by icon color** is a new option in Layout & Sorting. It analyzes each app icon's dominant color and places apps in a color order; folders stay intact, and icon artwork is cached.\n- **Live-ticking seconds** is an opt-in switch for the Terminus status-bar time format. It is off by default because a per-second status-bar refresh costs battery and can make SpringBoard feel laggy. Applying a non-live format cancels the ticker started earlier in that SpringBoard lifetime.\n\n## Hidden SpringBoard Settings\n\n- New quick switches for Show Touches, Show Build Version, Metal HUD in All Apps, Low Battery alerts, breadcrumbs, lock after respring, paste sound and notifications, App Store and Notes debug gestures, and Reduce Motion.\n- Values are read from cfprefsd where possible. Plist writes are verified and use an atomic replacement when the filesystem allows.\n\n## Naming\n\n- New files and symbols use `SamaeTerminus...` names. Upstream source and license notices remain.\n\n## Build\n\n- Version **3.4 (18)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "app.badge",
+          "title": "Real App Icon",
+          "detail": "Replace an app's actual Home Screen icon with light and dark versions, verified backups and batched refreshing."
+        },
+        {
+          "icon": "keyboard",
+          "title": "Keyboard Skin",
+          "detail": "Recolor the WeType keyboard, replace key and toolbar icons, and import ZIP skin packs."
+        },
+        {
+          "icon": "textformat",
+          "title": "System Font",
+          "detail": "Chinese and custom-path targets, a font patcher, local font import and automatic target selection."
+        },
+        {
+          "icon": "clock.fill",
+          "title": "Lock Screen Clock Font",
+          "detail": "Use any imported font for the Lock Screen clock, with size and spacing controls and a live preview."
+        },
+        {
+          "icon": "paintpalette.fill",
+          "title": "Sort by icon color",
+          "detail": "Adds a color-order option to Home Screen layout sorting while keeping folders intact."
+        },
+        {
+          "icon": "clock.arrow.circlepath",
+          "title": "Live-ticking seconds",
+          "detail": "Optional live seconds for the Terminus status bar clock, off by default to avoid SpringBoard lag."
+        },
+        {
+          "icon": "slider.horizontal.3",
+          "title": "Hidden SpringBoard Settings",
+          "detail": "Quick switches for hidden SpringBoard and system preferences with verified plist writes."
+        }
+      ]
+    },
+    {
       "version": "3.3",
       "date": "2026-12-29",
       "notes": "# Samae 3.3\n\nA major Terminus update with more confirmed devices, Experimental device support, and a new set of one-shot SpringBoard tweaks.\n\n## Terminus Beta 6 engine\n\n- Synced the bundled Terminus integration to upstream Beta 6 (main at `620b70d`), including **560 exact device/build profiles** and a kernel manifest. The default allowlist admits 151 pairs; 21 more can be tried through Experimental; beta builds get kernel access and file tools only.\n- **iPhone 16, 16 Plus and 16 Pro Max** on iOS 27.2.1 get the new write method and lower memory use while getting kernel access.\n- **iPhone 15 Pro and 15 Pro Max** on 27.2 and 27.2.1 can reach the Home Screen again; the engine finds the required value on the phone itself.\n- **iPhone 11 on 27.2** (build `24B120`) uses the `24B119` kernelcache and offsets. **iPhone 16 Pro Max** on 27.2 beta 2 (`24B5089g`) now has a runtime-validated RemoteCall target and supports tweaks.\n- **iPhone 13** models resolve their live process list again, iPhone 17 on 27.2.1 has its own `allproc` row, and the **A17 Pro shared-cache slide** fix covers 27.0.1.\n- The sealed model set is now **11 HWX templates**; the iPad Air 5/M1 profile is admitted on iPadOS 27.0 and 27.0.1.\n- Terminus kernel access remains limited to iOS 27.0–27.2.1. iOS 27.3 and later keep the hotd0g/Splork route.\n\n## Experimental devices\n\n- **Settings → Access** now has an **Experimental Terminus** switch when the device has a provisional manifest profile that is not on the default allowlist yet. Enabling it can make a run fail or restart the iPhone; the existing **Run Terminus** confirmation still applies.\n- Devices that the upstream project has not confirmed can now be tried without waiting for a new Samae build.\n\n## One-Shot Tweaks\n\n- New **One-Shot Tweaks** tool: Disable App Library, Disable Icon Fly-In, Hide New App Dots, Hide Dock Background, Hide Page Dots, Zero Wake Animation, Zero Backlight Fade, Double-Tap to Lock, and Drag Coefficient.\n- **Home Layout Extras** adds Home Screen and Dock padding and per-icon scaling, including smaller icons.\n- **iPad Dock** now works on iOS 27. The installed Dock and SBCustomizer include the upstream Beta 6 fixes.\n- One Apply handles all selected one-shot tweaks in a single SpringBoard session. Terminus still allows one session per launch, so reopen Samae before another Apply or Restore.\n\n## Names and cleanup\n\n- App-visible names, errors, logs, localization and release history now use **Samae** and **Terminus** instead of third-party names. Upstream source and license notices remain.\n- The Terminus tree is reorganized for clarity: TitleCase folders (`Tweaks`, `Kernel`, `Utils`, `Research`, `Engine/Sources`, `Engine/Resources`, `Engine/ThirdParty`) and `SamaeTerminus...` names for Samae-owned files and symbols. Legacy third-party internal identifiers are gone; the bundled AGPL license file is `LICENSE-AGPL-3.0.txt`.\n\n## Build\n\n- Version **3.3 (17)**, arm64e.\n",

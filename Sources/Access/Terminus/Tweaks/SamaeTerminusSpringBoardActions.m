@@ -228,10 +228,76 @@ int SamaeTerminusSpringBoardFiveIconDock(RemoteCall *proc) {
 
 // MARK: - Additional Terminus Terminus RemoteCall actions
 
-void SamaeTerminusSpringBoardStatusBarTimeFormat(RemoteCall *proc, const char *dateFormat) {
-    if (!proc) {
+static uint64_t rc_remote_symbol(RemoteCall *proc, const char *name) {
+    uint64_t string = remote_NSString(proc, name);
+    if (!string) return 0;
+    uint64_t utf8Sel = remote_sel(proc, "UTF8String");
+    uint64_t cstring = utf8Sel
+        ? remote_msg(proc, string, utf8Sel, 0, 0, 0, 0) : 0;
+    uint64_t symbol = 0;
+    if (cstring) {
+        symbol = r_dlsym_call(R_TIMEOUT, "dlsym",
+            (uint64_t)(intptr_t)RTLD_DEFAULT, cstring,
+            0, 0, 0, 0, 0, 0);
+    }
+    RemoteArbCall(proc, CFRelease, string);
+    return symbol;
+}
+
+static void rc_remove_second_ticker(uint64_t aggregator, uint64_t updateSelector) {
+    if (!aggregator || !updateSelector) return;
+    uint64_t source = r_dlsym_call(R_TIMEOUT, "objc_getAssociatedObject",
+        aggregator, updateSelector, 0, 0, 0, 0, 0, 0);
+    if (!source) return;
+    r_dlsym_call(R_TIMEOUT, "dispatch_source_cancel",
+        source, 0, 0, 0, 0, 0, 0, 0);
+    r_dlsym_call(R_TIMEOUT, "objc_setAssociatedObject",
+        aggregator, updateSelector, 0, 0, 0, 0, 0, 0);
+}
+
+// RemoteCall's ABI passes integer x0-x7 arguments, so NSTimer (whose interval
+// lives in d0) cannot be called. A GCD source timer uses only integers. Attach
+// it to the aggregator under the _updateTimeItems selector so repeated applies
+// do not stack timers.
+static bool rc_install_second_ticker(RemoteCall *proc, uint64_t aggregator, uint64_t updateSelector) {
+    if (!aggregator || !updateSelector) return false;
+    uint64_t existing = r_dlsym_call(R_TIMEOUT, "objc_getAssociatedObject",
+        aggregator, updateSelector, 0, 0, 0, 0, 0, 0);
+    if (existing) return true;
+
+    uint64_t methodSel = remote_sel(proc, "methodForSelector:");
+    uint64_t updateIMP = methodSel
+        ? remote_msg(proc, aggregator, methodSel, updateSelector, 0, 0, 0) : 0;
+    if (!updateIMP) return false;
+
+    uint64_t timerType = rc_remote_symbol(proc, "_dispatch_source_type_timer");
+    uint64_t mainQueue = rc_remote_symbol(proc, "_dispatch_main_q");
+    if (!timerType || !mainQueue) return false;
+
+    uint64_t source = r_dlsym_call(R_TIMEOUT, "dispatch_source_create",
+        timerType, 0, 0, mainQueue, 0, 0, 0, 0);
+    if (!source) return false;
+    (void)r_dlsym_call(R_TIMEOUT, "dispatch_set_context",
+        source, aggregator, 0, 0, 0, 0, 0, 0);
+    (void)r_dlsym_call(R_TIMEOUT, "dispatch_source_set_event_handler_f",
+        source, updateIMP, 0, 0, 0, 0, 0, 0);
+    // DISPATCH_TIME_NOW = 0; one second period; 10 ms leeway.
+    (void)r_dlsym_call(R_TIMEOUT, "dispatch_source_set_timer",
+        source, 0, 1000000000ULL, 10000000ULL, 0, 0, 0, 0);
+    (void)r_dlsym_call(R_TIMEOUT, "dispatch_resume",
+        source, 0, 0, 0, 0, 0, 0, 0);
+    // OBJC_ASSOCIATION_ASSIGN = 0. The timer's +1 reference is intentionally
+    // never released, so it stays alive for SpringBoard's lifetime.
+    (void)r_dlsym_call(R_TIMEOUT, "objc_setAssociatedObject",
+        aggregator, updateSelector, source, 0, 0, 0, 0, 0);
+    return true;
+}
+
+bool SamaeTerminusSpringBoardStatusBarTimeFormat(RemoteCall *proc, const char *dateFormat,
+                                                 bool liveSeconds) {
+    if (!proc || !dateFormat) {
         printf("(rc) RemoteCall not initialized\n");
-        return;
+        return false;
     }
 
     uint64_t fmtNSStr = remote_NSString(proc, dateFormat);
@@ -270,9 +336,26 @@ void SamaeTerminusSpringBoardStatusBarTimeFormat(RemoteCall *proc, const char *d
 
         uint64_t selPerform = remote_sel(proc, "performSelectorOnMainThread:withObject:waitUntilDone:");
         remote_msg(proc, agg, selPerform, selUpdateTime, 0 /*nil*/, 0 /*NO*/, 0);
+
+        bool hasSeconds = strchr(dateFormat, 's') != NULL ||
+                          strchr(dateFormat, 'S') != NULL;
+        if (liveSeconds && hasSeconds) {
+            if (!rc_install_second_ticker(proc, agg, selUpdateTime)) {
+                RemoteArbCall(proc, CFRelease, fmtNSStr);
+                printf("(rc) second ticker could not be installed\n");
+                return false;
+            }
+            printf("(rc) second ticker installed\n");
+        } else {
+            // No live seconds requested (or the format has none): make sure a
+            // ticker installed by an earlier apply cannot keep running.
+            rc_remove_second_ticker(agg, selUpdateTime);
+        }
     }
 
+    RemoteArbCall(proc, CFRelease, fmtNSStr);
     printf("(rc) done\n");
+    return agg != 0;
 }
 
 // only works on processes with get_task_allow

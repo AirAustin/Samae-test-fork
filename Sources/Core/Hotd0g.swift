@@ -232,6 +232,64 @@ enum Hotd0g {
         tokenLock.unlock()
     }
 
+    #if !WIDGET_EXTENSION
+    /// SystemGroup containers sit under /private/var but the broad root and
+    /// /private/var extensions do not cover them on every iOS 27 build. A
+    /// per-path extension is needed for the MobileGestalt cache and the
+    /// configuration-profile plists. Keep the request narrow: the extension is
+    /// issued only for this subtree and only when ordinary access is refused.
+    private static let terminusSystemGroupRoot =
+        "/private/var/containers/Shared/SystemGroup"
+    private static let terminusPathGrantLock = NSLock()
+    private static var terminusPathGrants = Set<String>()
+    private static var terminusPathGrantFailures = Set<String>()
+
+    private static func isTerminusSystemGroupPath(_ path: String) -> Bool {
+        let target = normalizePath(path)
+        return target == terminusSystemGroupRoot ||
+            target.hasPrefix(terminusSystemGroupRoot + "/")
+    }
+
+    /// Issues and consumes one Terminus read-write extension for `path` when
+    /// the existing broad tokens cannot reach it. Returns true only after the
+    /// sandbox accepts a real access check for the requested operation.
+    @discardableResult
+    private static func grantTerminusSystemGroupPath(_ path: String, writable: Bool) -> Bool {
+        guard SamaeTerminusAccess.shouldUseTerminus, SamaeTerminusAccess.isActive,
+              isTerminusSystemGroupPath(path) else { return false }
+        let target = normalizePath(path)
+        let required = writable ? W_OK : R_OK
+        if access(target, required) == 0 { return true }
+        guard access(target, F_OK) == 0 else { return false }
+
+        terminusPathGrantLock.lock()
+        let alreadyGranted = terminusPathGrants.contains(target)
+        let alreadyFailed = terminusPathGrantFailures.contains(target)
+        terminusPathGrantLock.unlock()
+        if alreadyFailed { return false }
+        if alreadyGranted { return access(target, required) == 0 }
+
+        var error: NSString?
+        let granted = SamaeTerminusGrantPath(target, &error)
+        terminusPathGrantLock.lock()
+        if granted {
+            terminusPathGrants.insert(target)
+            terminusPathGrantFailures.remove(target)
+        } else {
+            terminusPathGrantFailures.insert(target)
+        }
+        terminusPathGrantLock.unlock()
+        if granted {
+            adoptTokenRoot(target)
+            SamaeLog.shared.append("[access] Terminus path grant acquired for " + target)
+        } else {
+            SamaeLog.shared.append("[access] Terminus path grant failed for " + target
+                + ": " + ((error as String?) ?? "unknown error"))
+        }
+        return granted && access(target, required) == 0
+    }
+    #endif
+
     // MARK: - Connection
 
     /// True when the binary carries the TrollStore no-sandbox entitlement, so
@@ -322,6 +380,9 @@ enum Hotd0g {
 
     static func grant(_ path: String) throws {
         try ensureTerminus(for: path, writable: true)
+        #if !WIDGET_EXTENSION
+        _ = grantTerminusSystemGroupPath(path, writable: true)
+        #endif
         if isUnsandboxed { return }
         if needsStorageClassGrant(path) {
             do {
@@ -580,6 +641,7 @@ enum Hotd0g {
         try ensureTerminus(for: path)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
+        _ = grantTerminusSystemGroupPath(path, writable: false)
         if SamaeTerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, R_OK) != 0, access(path, F_OK) != 0 {
             return nil
@@ -621,6 +683,7 @@ enum Hotd0g {
         try ensureTerminus(for: path, writable: true)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
+        _ = grantTerminusSystemGroupPath(path, writable: true)
         if SamaeTerminusAccess.shouldUseTerminus, !hasTokenCoverage(for: path),
            access(path, W_OK) != 0, access(path, F_OK) != 0 {
             throw Hotd0gError.io("No such file or directory (open)")
@@ -665,6 +728,9 @@ enum Hotd0g {
     static func writeCreating(_ path: String, _ data: Data) throws {
         try withTransportLock {
             let dir = (path as NSString).deletingLastPathComponent
+            #if !WIDGET_EXTENSION
+            _ = grantTerminusSystemGroupPath(dir, writable: true)
+            #endif
             try grant(dir)
             try openWriteCreate(path, data, regrantDir: dir)
         }

@@ -1,5 +1,77 @@
 # Samae changelog
 
+## 3.5 (2026-12-30)
+
+Terminus Beta 7 reliability update, plus fixes to Samae's file-based tools.
+
+## Terminus Beta 7 engine
+
+- Updated the bundled Terminus integration with the applicable fixes from upstream Beta 7 (`43efef8`), while keeping Samae's iOS 26 support and its existing fallback routes. Upstream-only new tools and iOS 27-only release-floor changes are not included.
+- Fixed the iOS 27 `p_ucred` offset (`0x30`) so the sandbox-label walk no longer fails.
+- Updated the iPhone 15 Pro and iPhone 15 Pro Max `24A446` process anchors and the `24B119` `allproc` anchor, and added the iPhone 18 anchors from upstream. This addresses the restart reported on iPhone 15 Pro models running iOS 27.0.1.
+- RemoteCall now keeps the canonical NO_PTRAUTH path on hosts without working local PAC signing, such as an arm64-hosted LiveContainer install. The standalone arm64e path is unchanged.
+- Terminus process lookups now decode `le_next` and `le_prev` through the pointer-aware reader.
+
+## File access
+
+- The 3-App Bypass, Configuration Profiles (including Supervision) and MobileGestalt cache now request a sandbox extension for their protected path when the broad root tokens do not cover it.
+- Immutable and append file flags are cleared and restored around 3-App Bypass and configuration-profile writes, so those files no longer fail with EPERM.
+- 3-App Bypass restores the original owner, mode and flags after the marker removal.
+
+## Tweaks
+
+- Double-Tap to Lock now installs its recognizer on the whole Home Screen, with page-level catchers as a fallback, and removes the old catchers. It keeps working after installing apps.
+- SBCustomizer now finds the Dock through the root, folder and floating-Dock views on iPhone Duo, patches the portrait and landscape layout providers, and refreshes every Scene's floating Dock.
+
+## Build
+
+- Version **3.5 (19)**, arm64e.
+
+## 3.4 (2026-12-29)
+
+A new set of icon, keyboard, font, clock and Home Screen tools, all with SamaeTerminus naming.
+
+## Real App Icon
+
+- Replace an app's actual Home Screen icon by rebuilding its `Assets.car` with CoreUI. Light and dark icons can be set separately, and a dark icon is synthesized when the app does not ship one.
+- iOS 26 layered icons are detected and flagged as possibly unsupported. Apps whose icon is a loose PNG are reported instead of being written blindly.
+- Originals are backed up automatically and can be restored. Changes batch: apply several icons, then refresh the Home Screen once. Flat internal-link AppIcon renditions are handled too.
+
+## Keyboard Skin
+
+- New Keyboard Skin tool for the WeType input method: recolor the keyboard, replace key and toolbar icons, import `.zip` skin packs, and keep separate light and dark appearances.
+- Original files are backed up before the first change and can be restored. The tool only overwrites files that already exist in the keyboard extension.
+
+## System Font
+
+- The Font Overwrite tool now uses a font patcher that adapts ordinary fonts for iOS system-font use while keeping the system font's names and weight axes.
+- Adds a Chinese target alongside Regular, Mono, Italic and Emoji. Importing a Chinese font selects the Chinese target automatically.
+- Local font import uses a copy-mode document picker so fonts supplied by other apps can be selected. Fonts can also be applied to a custom system path.
+- Includes a local font catalog, preview text, font repositories, and restore-default-fonts support.
+
+## Lock Screen Clock Font
+
+- Import a font to restyle the Lock Screen clock digits while keeping every clock style working. Size and spacing are adjustable with a live preview.
+- The original clock collection is backed up automatically and can be restored.
+
+## Home Screen and clock
+
+- **Sort by icon color** is a new option in Layout & Sorting. It analyzes each app icon's dominant color and places apps in a color order; folders stay intact, and icon artwork is cached.
+- **Live-ticking seconds** is an opt-in switch for the Terminus status-bar time format. It is off by default because a per-second status-bar refresh costs battery and can make SpringBoard feel laggy. Applying a non-live format cancels the ticker started earlier in that SpringBoard lifetime.
+
+## Hidden SpringBoard Settings
+
+- New quick switches for Show Touches, Show Build Version, Metal HUD in All Apps, Low Battery alerts, breadcrumbs, lock after respring, paste sound and notifications, App Store and Notes debug gestures, and Reduce Motion.
+- Values are read from cfprefsd where possible. Plist writes are verified and use an atomic replacement when the filesystem allows.
+
+## Naming
+
+- New files and symbols use `SamaeTerminus...` names. Upstream source and license notices remain.
+
+## Build
+
+- Version **3.4 (18)**, arm64e.
+
 ## 3.3 (2026-12-29)
 
 A major Terminus update with more confirmed devices, Experimental device support, and a new set of one-shot SpringBoard tweaks.

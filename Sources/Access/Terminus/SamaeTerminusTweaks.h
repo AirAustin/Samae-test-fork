@@ -36,6 +36,10 @@ FOUNDATION_EXPORT BOOL SamaeTerminusOverwriteFile(
 FOUNDATION_EXPORT BOOL SamaeTerminusSetFileOwner(
     NSString *path, uid_t uid, gid_t gid,
     NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusGrantPath(
+    NSString *path, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusSetFileMode(
+    NSString *path, mode_t mode, NSString * _Nullable * _Nullable error);
 
 /// Additional Terminus SpringBoard RemoteCall actions. These reuse the live
 /// Terminus backend and open a SpringBoard session for the action, releasing it
@@ -43,6 +47,10 @@ FOUNDATION_EXPORT BOOL SamaeTerminusSetFileOwner(
 /// Terminus's Duo worker accepts one session per process.
 FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormat(
     NSString *format, NSString * _Nullable * _Nullable error);
+/// Same as above, with an opt-in one-second SpringBoard timer when the format
+/// contains seconds. Leave `liveSeconds` off for the low-power minute update.
+FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormatLive(
+    NSString *format, BOOL liveSeconds, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusSetHomeScreenGrid(
     NSInteger columns, NSInteger rows, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusEnableUpsideDown(

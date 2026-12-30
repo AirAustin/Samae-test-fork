@@ -33,7 +33,7 @@ final class SamaeTerminusRemoteTweaksModel: ObservableObject {
         finish(outcome)
     }
 
-    func applyTimeFormat(_ format: String) async {
+    func applyTimeFormat(_ format: String, liveSeconds: Bool) async {
         guard !busy else { return }
         await run {
             guard SamaeTerminusAccess.ensureAccess() else {
@@ -41,7 +41,7 @@ final class SamaeTerminusRemoteTweaksModel: ObservableObject {
                     ? "Terminus is not active." : SamaeTerminusAccess.statusText)
             }
             var error: NSString?
-            let ok = SamaeTerminusSetStatusBarTimeFormat(format, &error)
+            let ok = SamaeTerminusSetStatusBarTimeFormatLive(format, liveSeconds, &error)
             return ok
                 ? (true, L("The status bar time format was applied."))
                 : (false, (error as String?) ?? "SpringBoard did not accept the format.")
@@ -139,6 +139,7 @@ struct SamaeTerminusRemoteTweaksTool: View {
     @StateObject private var model = SamaeTerminusRemoteTweaksModel()
 
     @State private var dateFormat = "HH:mm"
+    @AppStorage("samae.terminus.liveSeconds") private var liveSeconds = false
     @State private var columns = 4
     @State private var rows = 6
     @State private var hudSelection = -1
@@ -172,8 +173,15 @@ struct SamaeTerminusRemoteTweaksTool: View {
                     .font(.body.monospaced())
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                Toggle(L("Live-ticking seconds"), isOn: $liveSeconds)
+                    .disabled(model.busy || !app.isTerminusUser)
+                if liveSeconds {
+                    Text(L("Live seconds re-render the status bar every second, which uses more battery and can make SpringBoard feel laggy. Leave off unless you want the seconds to tick."))
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                }
                 Button {
-                    Task { await model.applyTimeFormat(dateFormat) }
+                    Task { await model.applyTimeFormat(dateFormat, liveSeconds: liveSeconds) }
                 } label: {
                     Label(L("Apply Status Bar Format"), systemImage: "clock")
                 }
@@ -181,7 +189,7 @@ struct SamaeTerminusRemoteTweaksTool: View {
             } header: {
                 Text(L("Status Bar"))
             } footer: {
-                Text(L("Example: HH:mm. The clock updates at the next minute."))
+                Text(L("Example: HH:mm or HH:mm:ss. Live ticking is off by default so a seconds format updates once a minute."))
             }
             .themedCard()
 

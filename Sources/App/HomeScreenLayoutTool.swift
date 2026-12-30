@@ -211,6 +211,7 @@ struct HomeScreenLayoutTool: View {
                     Label(L("Name Z–A"), systemImage: "arrow.up").tag(IconLayout.SortMode.nameDesc)
                     Label(L("Apple apps first"), systemImage: "apple.logo").tag(IconLayout.SortMode.appleFirst)
                     Label(L("Group by first letter"), systemImage: "folder").tag(IconLayout.SortMode.firstLetter)
+                    Label(L("Sort by icon color"), systemImage: "paintpalette").tag(IconLayout.SortMode.iconColor)
                 } label: {
                     Label(L("Sort by"), systemImage: "arrow.up.arrow.down")
                 }

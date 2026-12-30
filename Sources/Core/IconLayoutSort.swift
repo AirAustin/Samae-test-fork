@@ -13,6 +13,7 @@ extension IconLayout {
         case nameDesc
         case appleFirst
         case firstLetter
+        case iconColor
         var id: String { rawValue }
     }
 
@@ -63,6 +64,8 @@ extension IconLayout {
         case .firstLetter:
             ordered = groupByFirstLetter(slots, names: names)
             preserveShape = false
+        case .iconColor:
+            ordered = byIconColor(slots, names: names)
         }
 
         var out = layout
@@ -81,6 +84,21 @@ extension IconLayout {
             if r == .orderedSame { return a.offset < b.offset }
             return ascending ? (r == .orderedAscending) : (r == .orderedDescending)
         }.map { $0.element }
+    }
+
+    /// Loose apps are ordered by their icon colour; folders and other
+    /// non-app slots stay intact and follow in name order.
+    private static func byIconColor(_ slots: [Any], names: [String: String]) -> [Any] {
+        let apps = slots.filter { $0 is String }
+        let other = slots.filter { !($0 is String) }
+        SamaeTerminusIconColorIndex.warmUp(apps.compactMap { $0 as? String })
+        let sortedApps = apps.enumerated().sorted { a, b in
+            let ia = a.element as? String ?? ""
+            let ib = b.element as? String ?? ""
+            if ia == ib { return a.offset < b.offset }
+            return SamaeTerminusIconColorIndex.less(ia, ib)
+        }.map { $0.element }
+        return sortedApps + byName(other, names: names, ascending: true)
     }
 
     /// Loose apps are grouped into new letter folders; existing folders are kept
