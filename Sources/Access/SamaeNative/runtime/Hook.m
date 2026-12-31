@@ -49,6 +49,7 @@
 #define DM_REP     0xEB00u
 #define DM_REP2    0xEC80u
 #define DM_MARK    0xEE00u
+#define DM_HELD    0xEE80u                              // the answer "run on unchanged" to the exception this app is working on (see deadman_setup)
 #define BLK_OFF    0x18000u                             // block objects for SpringBoard, in the same file
 #define BLK_SIZE   0x100u
 #define BLK_MAX    96
@@ -63,7 +64,7 @@ typedef struct { mach_msg_header_t h; NDR_record_t ndr; kern_return_t ret; int32
 // One entry per fault address: a hook (MSHookMessageEx), a method whose implementation is local code (a method of a
 // tweak class's twin, %new), or a block handed to SpringBoard.
 enum { E_HOOK, E_METHOD, E_BLOCK };
-typedef struct { uint8_t kind, meta, installed, fam; int stub, hits, slot, gk; char cname[64], sel[128], types[224]; IMP repl; rl_generic_hook gfn; void *gctx; uint64_t rcls, rsel, alias, orig, rmethod, fimp; const rl_layout *lay;
+typedef struct { uint8_t kind, meta, installed, fam; int stub, hits, slot, gk; char cname[64], sel[768], types[224]; IMP repl; rl_generic_hook gfn; void *gctx; uint64_t rcls, rsel, alias, orig, rmethod, fimp; const rl_layout *lay;
                  __unsafe_unretained id clsobj; void *blk; } rl_ent;
 static rl_ent *g_ent; static int g_nent, g_nstub, g_stub_ent[RL_MAXSTUB], g_armed = 1; static pthread_mutex_t g_entlock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t g_owner; static int g_depth; static rstate g_entry[MAXDEPTH + 1];
@@ -71,6 +72,7 @@ static xmsg g_cur; static int g_have;                   // the exception SpringB
 static xrep g_reply; static int g_reply_pending;        // its answer, sent together with the next receive
 static NSMutableDictionary *g_sigcache;
 static volatile int g_pb_waiters;        // threads waiting for the background pump (the idle hook thread makes room)
+static int g_retk[MAXDEPTH + 1]; static uint64_t g_rettgt[MAXDEPTH + 1]; static volatile int g_dm_gen, g_lost;   // see rl_parked_call
 static void ents(void) { static dispatch_once_t once; dispatch_once(&once, ^{ g_ent = calloc(RL_MAXENT, sizeof(rl_ent)); g_sigcache = [NSMutableDictionary dictionary]; for (int i = 0; i < RL_MAXSTUB; i++) g_stub_ent[i] = -1; }); }
 static int ent_new(void) { ents(); pthread_mutex_lock(&g_entlock); int i = g_nent < RL_MAXENT ? g_nent++ : -1; if (i >= 0) { g_ent[i].gk = -1; g_ent[i].stub = -1; } pthread_mutex_unlock(&g_entlock); if (i < 0) rl_log(@"[HOOK] out of hook entries"); return i; }
 #define NST 1024
@@ -93,6 +95,10 @@ static int xchg_turn(const xrep *rep, int timeout_ms, uint32_t *skr) {
     p->patient = rep ? 0 : g_quiet_turns;      // a plain wait after waits in which nothing came: see pump_run
     int e = pump_run(p, k + 1, timeout_ms + 60000); p->patient = 0; uint32_t kr = e ? 0xffffffffu : *(uint32_t *)pump_ret(p, k); if (!e && rep) *skr = *(uint32_t *)pump_ret(p, 0);
     int r = e ? -1 : !kr ? 0 : kr == MACH_RCV_TIMED_OUT ? 1 : -1;
+    if (!e) {        // what SpringBoard has to send by itself should this app end before it answers
+        xrep *held = (xrep *)(p->L + DM_HELD); int got = !kr && ((xmsg *)buf)->h.msgh_id == 2406; if (got || rep) held->h.msgh_remote_port = MACH_PORT_NULL;
+        if (got) { const xmsg *m = (const xmsg *)buf; memset(held, 0, sizeof *held); held->h.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0); held->h.msgh_size = sizeof *held; held->h.msgh_id = 2506; held->ndr = NDR_record; held->flavor = 6; held->cnt = 68;
+            held->st = m->st; __sync_synchronize(); held->h.msgh_remote_port = m->h.msgh_remote_port; } }
     if (!e && !kr) { memcpy(&g_cur, buf, sizeof g_cur); if (g_cur.h.msgh_id == 2406) g_have = 1; else r = 2;      // 2406 = mach_exception_raise_state
         // From here on this exception is ours to answer. The dead-man switch answers what it finds in this buffer (an
         // exception the pump received but a dead app never read): taking the reply port out of the buffer keeps it
@@ -164,25 +170,33 @@ static int hook_of(const xmsg *m) {     // index of the entry an exception belon
     return -2;
 }
 
-static void handle_hook(int idx);
+static void handle_hook(int idx); static int gate_set(int k, uint64_t target);
 // g_owner = the local thread that is running hook code right now; it alone drives the parked SpringBoard thread
 int rl_parked(void) { return g_depth > 0 && pthread_equal(pthread_self(), g_owner); }
-// one call on the parked thread: ___invoking___(fn, return registers, frame, size), fake return address FA_RET
+// one call on the parked thread: ___invoking___(fn, return registers, frame, size). Its return address is a gate entry
+// (one per nesting level) whose slot holds the return address of the hooked method: while this app is there the return
+// faults and comes back here; once the gate is open it goes on to the caller of the hooked method. (Until 1.0.13 it was
+// the invalid address FA_RET: a call that returned after this app had ended left SpringBoard's main thread waiting
+// there for ever, and its watchdog restarted it a minute later.)
 int rl_parked_call(uint64_t fn, const void *frame, uint32_t flen, void *ret) {
-    int d = g_depth; Pump *p = &g_pumpB; if (d < 1 || d > MAXDEPTH || flen > 0x400 || !g_have) return -1;
+    int d = g_depth; Pump *p = &g_pumpB; if (g_lost && g_lost == d) return -1; if (d < 1 || d > MAXDEPTH || flen > 0x400 || !g_have) return -1;
     memcpy(p->L + PARK(d), frame, flen); if (flen < RL_FRAME) flen = RL_FRAME;
     rstate st = g_entry[d]; uint32_t fl = g_cur.st.flags;
     st.x[0] = fn; st.x[1] = p->T + PARK(d) + 0x400; st.x[2] = p->T + PARK(d); st.x[3] = (flen + 15) & ~15u;
-    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(FA_RET, fl, 1); st.flags = fl & 0xff000000u;
-    xrep rep; mkrep(&rep, KERN_SUCCESS, &st); const xrep *send = &rep; int waited = 0;
+    uint64_t back = FA_RET, to = st.lr & USTRIP; int k = g_retk[d] - 1;
+    if (k >= 0) { if (g_rettgt[d] != to) { if (gate_set(k, to)) return -1; g_rettgt[d] = to; } back = g_st[k].x; }
+    st.pc = sg(pump_invoking(), fl, 0); st.lr = sg(back, fl, 1); st.flags = fl & 0xff000000u;
+    xrep rep; mkrep(&rep, KERN_SUCCESS, &st); const xrep *send = &rep; int waited = 0, gen = g_dm_gen;
     for (;;) {
         // short turns: the background pump also carries the dead-man switch's heartbeat, which must get its turn
         // while a long call is running in SpringBoard (a 5 s receive here once kept it out for longer than the deadline)
         int r = xchg(send, 500); send = NULL;
         if (r < 0) { rl_log(@"[HOOK] lost the parked thread during a call"); return -1; }
+        if (r == 1 && k >= 0 && (gen != g_dm_gen || *(volatile uint8_t *)(p->L + DM_MARK))) {       // SpringBoard had opened the gate meanwhile: the call may have returned to the caller without this app
+            rl_log(@"[HOOK] SpringBoard ran on by itself during a call: this hook is given up"); g_lost = d; return -1; }
         if (r == 1) { if (g_pb_waiters) usleep(2000); if (++waited >= 240) { rl_log(@"[HOOK] a call on the parked thread did not return within 2 minutes"); return -1; } continue; }
         int i = hook_of(&g_cur); if (i == -1) break;
-        if (i >= 0) { handle_hook(i); send = &g_reply; g_reply_pending = 0; continue; }
+        if (i >= 0) { handle_hook(i); send = g_reply_pending ? &g_reply : NULL; g_reply_pending = 0; continue; }
         rl_log(@"[HOOK] SpringBoard crashed inside a call (exception %d at 0x%llx) - passing it on", g_cur.exc, g_cur.code[1]);
         mkrep(&g_reply, KERN_FAILURE, NULL); xchg(&g_reply, 100); return -1;
     }
@@ -254,6 +268,7 @@ static void handle_hook(int idx) {
     if (g_test_abort_next && g_inj_local && d == 1) {      // self test: the kernel gives this exception exchange up while the hook code runs
         g_test_abort_next = 0; kern_return_t k = thread_abort((thread_act_t)g_inj_main_thread_port); usleep(100000);
         rl_log(@"[TEST] thread_abort of the thread that waits in the hook: 0x%x", k); }
+    if (g_lost == d) { g_lost = 0; g_depth--; g_reply_pending = 0; return; }        // nobody waits for this answer any more
     // back to the caller: ___invoking___(ret, scratch, frame) loads x0 / x1 / d0-d3 from the frame and returns to lr
     RL_X(out, 0) = x0; RL_X(out, 1) = x1; RL_X(out, 8) = E.x[8]; memcpy(p->L + PARK(d), out, RL_FRAME);
     rstate st = E; uint32_t fl = g_cur.st.flags;
@@ -312,6 +327,8 @@ void *rl_hook_thread_main(void *unused) {
         if (g_frozen) continue;                 // (self test: the exception stays unanswered, as if this app had been killed right now)
         int i = hook_of(&g_cur);
         if (i >= 0) { run_hook(i); continue; }
+        if (i == -1) { int d = 0; for (int k = 1; k <= MAXDEPTH; k++) if (g_retk[k] && g_st[g_retk[k] - 1].slot == (uint64_t)g_cur.code[1]) d = k;       // the late return of a call that was given up: on to the caller
+            if (d) { rstate st = g_cur.st; uint32_t fl = st.flags; st.pc = sg(g_rettgt[d], fl, 0); st.lr = sg(st.lr & USTRIP, fl, 1); st.flags = fl & 0xff000000u; mkrep(&g_reply, KERN_SUCCESS, &st); g_reply_pending = 1; continue; } }
         rl_log(@"[HOOK] exception %d (codes 0x%llx 0x%llx) on SpringBoard's main thread is not a hook - passing it on", g_cur.exc, g_cur.code[0], g_cur.code[1]);
         mkrep(&g_reply, KERN_FAILURE, NULL); g_reply_pending = 1;           // a real crash: let the system's handler have it
     }
@@ -464,6 +481,7 @@ static int gate_setup(void) {
     int e = g_gate_ok ? 0 : -1; pthread_mutex_unlock(&g_gatelock); return e;
 }
 static int gate_alloc(int ent) { pthread_mutex_lock(&g_gatelock); int k = g_stused < g_nst ? g_stused : -1; if (k >= 0) { g_st[k].ent = ent; g_stused++; } pthread_mutex_unlock(&g_gatelock); if (k < 0) rl_log(@"[HOOK] out of gate entries"); return k; }
+static void gate_returns(void) { for (int d = 1; d <= MAXDEPTH; d++) if (!g_retk[d]) g_retk[d] = gate_alloc(-1) + 1; }
 static int gate_set(int k, uint64_t target) { uint64_t v = inj_sign(1, target & USTRIP, g_st[k].slot); if (!v) return -1; *g_st[k].lslot = v; return 0; }       // where the stub jumps once the gate is open
 
 // ---------------- dead-man switch ----------------
@@ -495,7 +513,7 @@ static uint64_t pb(const char *fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64
 }
 static void rearm_all(void) {       // the gate is closed again, the tweak's windows come back
     for (int i = 0; i < g_ngot; i++) pb("mprotect", g_gotpage[i], 0x4000, 0, 0);
-    *(volatile uint8_t *)(g_pumpB.L + DM_MARK) = 0;
+    g_dm_gen++; *(volatile uint8_t *)(g_pumpB.L + DM_MARK) = 0;
     for (int i = 0; i < g_dm_nmsgs; i++) if (!strcmp(g_dm_msgs[i].sel, "setHidden:")) rl_m(g_dm_msgs[i].target, "setHidden:", 1, (uint64_t)!g_dm_msgs[i].arg);
     g_armed = 1;
 }
@@ -543,6 +561,14 @@ static int deadman_setup(void) {
         rl_c("dispatch_set_context", 2, src, master);
         rl_c("dispatch_source_set_event_handler_f", 2, src, g_pump_sign((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP));
         rl_c("dispatch_source_set_timer", 4, src, (uint64_t)dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC), ~0ull, 0ull); rl_c("dispatch_resume", 1, src);
+        // The end of this app is noticed at once: a process source runs the same list, then answers the exception this app
+        // was working on (which the timer must not do: this app may only be slow, and its own answer still come).
+        uint64_t gone = rl_m_retained(rl_class("NSMutableArray"), "array", 0), ps = gone ? rl_c("dispatch_source_create", 4, pump_sym("_dispatch_source_type_proc"), (uint64_t)getpid(), 0x80000000ull /* DISPATCH_PROC_EXIT */, q) : 0;
+        if (ps) { uint64_t list = g_dm_list; g_dm_list = gone; rl_m(gone, "addObject:", 1, master); int no = dm_call("mach_msg", T + DM_HELD, MACH_SEND_MSG, sizeof(xrep), 0, 0, 0, 0); g_dm_list = list;
+            uint64_t ga[8] = { gone, rl_sel("makeObjectsPerformSelector:"), rl_sel("invoke") }, gm = no ? 0 : mkinv(ga);
+            if (gm) { rl_c("dispatch_set_context", 2, ps, gm); rl_c("dispatch_source_set_event_handler_f", 2, ps, g_pump_sign((uint64_t)class_getMethodImplementation(NSInvocation.class, @selector(invoke)) & USTRIP)); rl_c("dispatch_resume", 1, ps); } }
+        if (!ps) rl_log(@"[HOOK] SpringBoard cannot watch this app: if it ends inside a hook, SpringBoard stops");
+        gate_returns();
         g_dm_master = master; g_dm_timer = src; pthread_create(&g_dm_thread, NULL, deadman_main, NULL); e = 0;
         rl_log(@"[HOOK] dead-man switch armed: SpringBoard opens the gate by itself 4 s after this app stops answering");
     } while (0);

@@ -1,5 +1,19 @@
 # Samae changelog
 
+## 3.8.8 (2026-12-31)
+
+JinSB 1.0.14 runtime safety and speed fix for Samae Native Runtime.
+
+- Pulled JinSB tag 1.0.14 (`4c60d89`) into the Samae Native Runtime's `Hook.m` and `Inject.m`. If Samae is closed while SpringBoard is inside a hook, the dead-man switch now completes the held exception and SpringBoard runs on instead of waiting for the app. Hook returns go through a per-depth gate so a late return reaches the hooked method's caller.
+- The injector holds its helper lock for less time: lock polling drops from 50 ms to 3 ms, the previous stack slot is reused for later injections, and candidate threads are limited from seven to three.
+- Hook-name storage grows from 128 to 768 bytes, with gate generation tracking and a lost-thread path.
+- JinSB 1.0.14 changes only the hook/injector layer. Samae's single Terminus engine, Samae naming, native source system and credits are unchanged.
+- **Experimental:** still needs arm64e and iOS 27.0–27.2.1, and still has no physical-device validation. Existing built-in RemoteCall tools are unchanged.
+
+## Build
+
+- Version **3.8.8 (33)**, arm64e.
+
 ## 3.8.7 (2026-12-31)
 
 One Terminus, Samae naming and native sources.

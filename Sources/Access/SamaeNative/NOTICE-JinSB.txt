@@ -2,16 +2,16 @@ Samae Native Runtime - JinSB credit
 ===================================
 
 Source: https://github.com/34306/jinsb
-Tag: 1.0.13
-Commit: 6a774cb3b89fbf8eaedad8e4f27a1188750aae18
+Tag: 1.0.14
+Commit: 4c60d8942c00865770b4a0083587473fdf35053f
 Author: 34306 (Little 34306)
 
-Samae uses JinSB 1.0.13's native hook runtime (Inject, Pump, Hook, Bridge,
+Samae uses JinSB 1.0.14's native hook runtime (Inject, Pump, Hook, Bridge,
 TweakRT, RLtweak, the call-pump support and its UI) and its native tweaks
 (MilkyWay, Atria, DuoMirror, Dock5, 2nd and NetHUD). Samae also uses JinSB's
 source format, source template and built-in JavaScript tweaks (ClearDock,
 LabelFade and NoPageDots). These are included after the user confirmed
-permission from the author. Upstream tag 1.0.13 declares no explicit licence
+permission from the author. Upstream tag 1.0.14 declares no explicit licence
 for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5, the source format or
 the JavaScript source; this copy is included on that stated permission and is
 not a claim that those parts are GPL.

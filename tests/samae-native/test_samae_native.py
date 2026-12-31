@@ -77,6 +77,8 @@ check(all_engine_text.count("@interface KRWContext : NSObject") == 1
       and not list(SRC.rglob("krw_ext.m"))
       and not list(SRC.rglob("krw_ext.h")),
       "there is exactly one KRWContext engine and no JinSB KRW extension fork")
+check(not list(SRC.rglob("*.orig")) and not list(SRC.rglob("*.rej")),
+      "no patch backup or reject files remain in the sources")
 
 for symbol in ("terminus_warm_kernel_backend()", "terminus_sbx_escape(",
                "krw_kreadbuf", "krw_kwritebuf", "krw_kwrite64_exact",
@@ -86,6 +88,16 @@ for symbol in ("terminus_warm_kernel_backend()", "terminus_sbx_escape(",
 check("krw_ext.h" not in kernel and "sandbox_token.h" not in kernel
       and "krw_init(" not in kernel and "krw_deinit(" not in kernel,
       "kernel adapter no longer opens its own Terminus session")
+hook_m = text(RUNTIME / "Hook.m")
+inject_m = text(RUNTIME / "Inject.m")
+check('#define SAMAENATIVE_RUNTIME_VERSION @"1.0.14"' in text(RUNTIME / "SamaeNativeBundle.h")
+      and "DM_HELD" in hook_m and "gate_returns();" in hook_m
+      and "char cname[64], sel[768], types[224]" in hook_m
+      and "g_lost" in hook_m and "SpringBoard ran on by itself during a call" in hook_m,
+      "JinSB 1.0.14's held-exception and gate-return hook fix is ported")
+check("usleep(3000)" in inject_m and "if (slot) seen = (int)(slot - ks);" in inject_m
+      and "g_ncand < 3" in inject_m and "the lock was held for" in inject_m,
+      "JinSB 1.0.14's shorter injection lock hold is ported")
 check("samaeNativeResourceBundle()" in sources_m
       and "samaeNativeResourceBundle()" in text(RUNTIME / "Respring.m")
       and "samaeNativeOwnHeader()" in text(RUNTIME / "TweakRT.m")
@@ -248,7 +260,8 @@ with tempfile.TemporaryDirectory() as td:
           "source_template builds with the Samae source tool")
 
 # Attribution.
-check("Samae's single, newer Terminus engine" in notice
+check("Tag: 1.0.14" in notice and "4c60d89" in notice
+      and "Samae's single, newer Terminus engine" in notice
       and "Not copied from JinSB" in notice
       and "not a claim that those parts are GPL" in notice
       and "Atria: GPL-3.0" in notice
@@ -263,23 +276,24 @@ check("34306 — jinsb" in readme and "source_template" in readme
       and "JinSB native runtime, source format & tweaks" in about,
       "README and in-app credits include the native runtime and sources")
 check("No second Terminus" in doc and "SamaeNativeKernel" in doc
-      and "source_template" in doc and "not device-validated" in doc.lower(),
+      and "source_template" in doc and "not device-validated" in doc.lower()
+      and "JinSB 1.0.14" in doc,
       "the integration audit documents the single-engine native runtime and sources")
 
 # Release metadata.
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
 latest = changelog["versions"][0]
-check(latest["version"] == "3.8.7"
-      and "One Terminus" in json.dumps(latest, ensure_ascii=False)
+check(latest["version"] == "3.8.8"
+      and "JinSB 1.0.14" in json.dumps(latest, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(latest, ensure_ascii=False)
       and latest["items"],
-      "in-app release notes list 3.8.7 single-engine native runtime and sources")
-check("# Samae 3.8.7" in latest["notes"] and "3.8.7 (32)" in latest["notes"],
-      "3.8.7 notes carry the build number")
-check("## 3.8.7" in text(ROOT / "CHANGELOG.md")
-      and "source-3.8.7-blue" in readme
-      and 'MARKETING_VERSION: "3.8.7"' in project
-      and 'CURRENT_PROJECT_VERSION: "32"' in project,
-      "source version is 3.8.7 (32)")
+      "in-app release notes list 3.8.8's JinSB 1.0.14 runtime fix")
+check("# Samae 3.8.8" in latest["notes"] and "3.8.8 (33)" in latest["notes"],
+      "3.8.8 notes carry the build number")
+check("## 3.8.8" in text(ROOT / "CHANGELOG.md")
+      and "source-3.8.8-blue" in readme
+      and 'MARKETING_VERSION: "3.8.8"' in project
+      and 'CURRENT_PROJECT_VERSION: "33"' in project,
+      "source version is 3.8.8 (33)")
 
 raise SystemExit(0 if ok else 1)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  SamaeNativeTool.swift
-//  Opt-in native SpringBoard hook runtime (from JinSB 1.0.13), compiled into
+//  Opt-in native SpringBoard hook runtime (from JinSB 1.0.14), compiled into
 //  the Samae app and running on Samae's single Terminus engine.
 //
 

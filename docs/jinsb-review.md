@@ -1,7 +1,7 @@
 # JinSB integration and Samae Native Runtime
 
-Reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
-(`6a774cb`). The project describes iOS 27.0–27.2.1 and the betas from
+Initially reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
+(`6a774cb`); the native runtime is now updated to tag **1.0.14** (`4c60d89`). The project describes iOS 27.0–27.2.1 and the betas from
 27.0 beta 3 to 27.2.
 
 ## 3.8.7: one Terminus, Samae naming, native sources
@@ -33,7 +33,7 @@ older snapshot inside the embedded JinSB runtime. That duplication is gone.
   `com.hitori.samae` prefix and the source name **Samae**.
 - **JinSB stays credited.** The original JinSB attribution is kept in
   `Sources/Access/SamaeNative/NOTICE-JinSB.txt`, `THIRD_PARTY_NOTICES.md`,
-  the README and the in-app Credits screen. Upstream tag 1.0.13 does not declare
+  the README and the in-app Credits screen. Upstream tags 1.0.13 and 1.0.14 do not declare
   an explicit licence for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5,
   the source format or the JavaScript source. Those parts are included on the
   author's permission, confirmed by the user, and are not presented as GPL.
@@ -55,6 +55,34 @@ older snapshot inside the embedded JinSB runtime. That duplication is gone.
   The injector installs hooks inside SpringBoard, so a bad hook can freeze or
   restart SpringBoard. It needs arm64e and iOS 27.0–27.2.1. Native mode is
   process-scoped; terminate Samae to return to its own Terminus route.
+
+## 3.8.8: JinSB 1.0.14 runtime fix
+
+JinSB tag **1.0.14** (`4c60d89`) fixes a freeze when the app is closed while
+SpringBoard is inside one of its hooks and shortens the injector's lock hold.
+Only `Hook.m` and `Inject.m` changed; the Terminus, source-format and bundled
+tweaks were untouched. Both files are ported into
+`Sources/Access/SamaeNative/runtime`.
+
+- **Closing inside a hook.** The dead-man switch now arms a process-exit
+  source and keeps a prepared "run on unchanged" reply for the exception the
+  app was working on. A hook call returns through a per-depth gate entry
+  instead of the invalid `FA_RET` address. If the app ends first, SpringBoard
+  opens the gate and runs on; a late return is forwarded to the hooked
+  method's caller instead of leaving SpringBoard's main thread waiting.
+- **Shorter injection lock.** The injector polls the helper lock every 3 ms
+  instead of 50 ms, remembers the previous stack slot so later injections
+  find the helper faster, limits the candidate threads from seven to three,
+  and logs how long the lock was held.
+- **Larger hook names.** The selector buffer in a hook entry grows from 128
+  to 768 bytes, with generation tracking for gate re-arming and a lost-thread
+  path if SpringBoard runs on by itself.
+- **Same local boundary.** The 1.0.14 changes are in JinSB's hook/injector
+  layer, not its Terminus. They therefore apply unchanged to Samae's single
+  Terminus engine and keep Samae's naming and permission attribution.
+- **Not device-validated.** The build has compile and static verification
+  only. The freeze scenario addressed by 1.0.14 still needs a physical device
+  to confirm.
 
 ## Permission and the two engines
 

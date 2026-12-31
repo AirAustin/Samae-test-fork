@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "version": "3.8.8",
+      "date": "2026-12-31",
+      "notes": "# Samae 3.8.8\n\nJinSB 1.0.14 runtime safety and speed fix for Samae Native Runtime.\n\n## Fix\n\n- If Samae is closed while SpringBoard is inside a hook, the dead-man source now completes the held exception and SpringBoard runs on. Hook calls return through a per-depth gate, so a late return reaches the hooked method's caller instead of leaving SpringBoard waiting.\n- Injector lock polling drops from 50 ms to 3 ms, the previous stack slot is reused and the candidate thread limit drops from seven to three. Hook selector storage grows from 128 to 768 bytes.\n- JinSB 1.0.14 only changes Hook.m and Inject.m. Samae's single Terminus engine, Samae naming, native sources and credits are unchanged.\n\n## Important\n\n- Experimental. Requires arm64e and iOS 27.0-27.2.1. A bad hook can freeze or restart SpringBoard. This build has compile and static verification only.\n\n## Build\n\n- Version **3.8.8 (33)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "snowflake",
+          "title": "No freeze when closing inside a hook",
+          "detail": "JinSB 1.0.14 completes the held exception if Samae disappears and forwards late hook returns on to SpringBoard."
+        },
+        {
+          "icon": "hare.fill",
+          "title": "Shorter injection lock",
+          "detail": "The injector polls the helper lock every 3 ms, reuses the previous stack slot and checks fewer candidate threads."
+        },
+        {
+          "icon": "cpu.fill",
+          "title": "One Terminus, unchanged",
+          "detail": "The 1.0.14 fix is limited to the hook/injector layer. Samae's single engine and Samae-native sources stay as they are."
+        }
+      ]
+    },
+    {
       "version": "3.8.7",
       "date": "2026-12-31",
       "notes": "# Samae 3.8.7\n\nOne Terminus, Samae naming and native sources.\n\n## Changed\n\n- Removed JinSB's duplicate terminus/ engine and its templates. The native runtime now opens and closes Samae's single newer Terminus engine through SamaeNativeKernel. There is no second engine, second template set or duplicate kernel setup.\n- Merged the native runtime into the Samae app as Samae Native Runtime. Paths and UI use Samae naming. It stays opt-in, process-scoped and mutually exclusive with Samae's Terminus route for the run.\n- Removed the duplicate native Cylinder and its Lua copy. Samae's existing Cylinder remains.\n- Tweak Sources now uses the source_template format and the native JavaScript runtime. Added source_template/, the built-in source/ folder and tools/make_source.py. Built-in package IDs use the com.hitori.samae prefix and the source is named Samae. Installed copies of the bundled JavaScript tweaks are migrated from the old JinSB IDs.\n- Removed the old Samae RepoTweaks source engine and the Live Tweaks downloaded-JS toggle. Existing built-in RemoteCall tools remain for a later pass.\n\n## Credit\n\n- JinSB's runtime, tweaks and source format are included with the author's permission and remain credited in the notices, README and Credits screen.\n\n## Important\n\n- Experimental native hooks. Requires arm64e and iOS 27.0-27.2.1. A bad hook can freeze or restart SpringBoard. This build has compile and static verification only.\n\n## Build\n\n- Version **3.8.7 (32)**, arm64e.\n\n",

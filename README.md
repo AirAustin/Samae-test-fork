@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.7-blue" alt="Source version 3.8.7"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.8-blue" alt="Source version 3.8.8"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,19 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.8.7** removes the duplicated Terminus engine. The opt-in native hook runtime is now compiled into the app as **Samae Native Runtime** and runs on Samae's single newer Terminus core, with MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and the built-in JavaScript source. The duplicate native Cylinder/Lua was removed while Samae's existing Cylinder remains. Tweak Sources now uses the native source manager, JavaScript runtime and `source_template` format; the repository includes `source_template/` and `source/`. JinSB remains credited. The release keeps 3.8.5's beta-build fixes, 3.8.4's calibrated Terminus waits, 5 App Dock path, PosterBoard routing and earlier fixes. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
+Version **3.8.8** pulls JinSB 1.0.14's native-runtime freeze and injection-speed fixes into **Samae Native Runtime**: closing Samae while SpringBoard is inside a hook no longer leaves SpringBoard waiting, and the injector's helper lock is held for less time. The runtime still runs on Samae's single newer Terminus engine, compiled into the app with Samae naming and MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and the built-in JavaScript source. Tweak Sources uses the native source manager, JavaScript runtime and `source_template` format; the repository includes `source_template/` and `source/`. JinSB remains credited. The release keeps 3.8.7's single-engine cleanup, 3.8.5's beta-build fixes, 3.8.4's calibrated Terminus waits, 5 App Dock path, PosterBoard routing and earlier fixes. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-387) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-388) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.8.8
+
+- **Freeze fix when closing inside a hook.** JinSB 1.0.14's dead-man change now answers the exception SpringBoard was working on if Samae disappears, and hook calls return through a per-depth gate. A late return reaches the hooked method's caller instead of waiting on an invalid address.
+- **Shorter injection lock.** Helper-lock polling drops from 50 ms to 3 ms, a previous stack slot is reused for later injections, and the candidate thread limit drops from seven to three.
+- **Hook-name safety.** Hook selector storage grows from 128 to 768 bytes and gains gate-generation and lost-thread handling.
+- **No architecture change.** 1.0.14 only changes the hook/injector layer. The single Terminus engine, Samae naming, native Tweak Sources, source IDs and JinSB credits remain as in 3.8.7.
+- **Experimental and device-unvalidated.** Still needs arm64e and iOS 27.0–27.2.1; a bad hook can freeze or restart SpringBoard. No physical-device validation was possible.
 
 ## What’s new in 3.8.7
 
