@@ -156,6 +156,20 @@ Samae therefore keeps the current core rather than importing that rewrite.
   shared `SamaeTerminusFileBackend`. They use the active Terminus tokens and
   never start a fresh kernel chain. Live-ticking status-bar seconds are part
   of the existing SpringBoard RemoteCall tool and are opt-in.
+- **Icon Themes real icons:** the engine searches the user-app containers
+  first and `/Applications` and `/System/Applications` as fallbacks, so
+  non-removable system apps such as Settings (`com.apple.Preferences`) can be
+  themed. These system-app folders are written through the sealed-volume
+  in-place path. An icon that fails is logged and reported without stopping the
+  rest of the batch; successful records remain restorable.
+- **Samae Native Runtime:** the JinSB 2.1.2 runtime translates shared-cache
+  addresses for apps whose system libraries load at another address, sleeps
+  its call pump until SpringBoard wakes it, and rests compiled and JavaScript
+  timers while the display is off. ANE model copies are purged after each
+  kernel session. The native runtime's Log tab offers model cleanup plus
+  Inject-when-runtime-opens and Return to Home Screen settings. The standalone
+  background `Inject` Shortcuts action is not built because native mode is an
+  explicit per-run choice.
 - The Terminus kernel core is GPL-3.0. The upstream Terminus integration and
   tweak sources are AGPL-3.0-only; see the README credits and the license file
   under `Sources/Access/Terminus/`. The Cylinder engine and Lua runtime notices

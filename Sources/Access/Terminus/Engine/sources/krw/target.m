@@ -216,13 +216,22 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
     const KRWTemplate *zero = &kZeroGeneric;
     switch (hwxCPUSubtype) {
         case 3:
-            if (!legacyGeometry) break;
-            configured.readCarrierKind = KRWReadCarrierNative;
-            configured.transientZeroWrite = YES;
-            configured.zeroMapCount = 1;
-            configured.cloneArchitecture = "h12";
-            read = &kReadH12;
-            zero = &kZeroH12;
+            if (legacyGeometry) {
+                configured.readCarrierKind = KRWReadCarrierNative;
+                configured.transientZeroWrite = YES;
+                configured.zeroMapCount = 1;
+                configured.cloneArchitecture = "h12";
+                read = &kReadH12;
+                zero = &kZeroH12;
+            } else if (redirectGeometry) {
+                // A13/H12 on the 27.0.1 24A446 kernel derives redirect planes.
+                // The subtype-3 native read template is baked for 235/236;
+                // use the generic read graph with the two-map redirect zero
+                // carrier, the same transport shape as subtype 4 legacy.
+                configured.transientZeroWrite = YES;
+                configured.zeroMapCount = 2;
+                zero = &kZeroRedirect;
+            }
             break;
         case 4:
             if (m1IPad) {
