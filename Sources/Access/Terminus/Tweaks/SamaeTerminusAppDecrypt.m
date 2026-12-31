@@ -286,7 +286,11 @@ static BOOL ad_header_uuid(const uint8_t *buf, size_t len, uint8_t uuid[16], siz
 
 // Collects the app's map entries and finds where each wanted image (by
 // UUID) starts. Kernel reads only on the app's own map entries.
-static void ad_process_scan_once(ADProcess *proc, NSSet<NSData *> *wanted, BOOL verbose, NSUInteger *execCount)
+typedef struct {
+    NSUInteger executable, candidates, readable, imageHeaders;
+} ADScanCounts;
+
+static void ad_process_scan_once(ADProcess *proc, NSSet<NSData *> *wanted, BOOL verbose, ADScanCounts *counts)
 {
     NSMutableData *entries = [NSMutableData data];
     vm_map_iterate_entries(proc.vmMap, ^(uint64_t start, uint64_t end, uint64_t entry, BOOL *stop) {
@@ -300,14 +304,15 @@ static void ad_process_scan_once(ADProcess *proc, NSSet<NSData *> *wanted, BOOL 
     const struct VMEntryInfo *e = entries.bytes;
     NSUInteger n = entries.length / sizeof(*e), logged = 0;
     size_t page = (size_t)getpagesize();
-    *execCount = 0;
+    *counts = (ADScanCounts){0};
     for (NSUInteger i = 0; i < n; i++) {
         BOOL exec = (e[i].protection & VM_PROT_EXECUTE) != 0;
-        if (exec) (*execCount)++;
+        if (exec) counts->executable++;
         if (proc.bases.count >= wanted.count) continue;
         // A header starts code, or the read-only part right in front of it.
         BOOL beforeExec = i + 1 < n && e[i + 1].start == e[i].end && (e[i + 1].protection & VM_PROT_EXECUTE);
         if ((!exec && !beforeExec) || e[i].offset % page) continue;
+        counts->candidates++;
         uint64_t size = e[i].end - e[i].start;
         size_t len = page, need = 0;
         uint8_t uuid[16];
@@ -321,6 +326,8 @@ static void ad_process_scan_once(ADProcess *proc, NSSet<NSData *> *wanted, BOOL 
             if (isImage || need <= len || need > size || need > (1u << 20)) break;
             len = (need + page - 1) & ~(page - 1);   // the whole header, then look again
         }
+        if (mapped) counts->readable++;
+        if (isImage) counts->imageHeaders++;
         BOOL hit = isImage && [wanted containsObject:ad_uuid_key(uuid)];
         if (verbose && logged < 60) {
             logged++;
@@ -349,17 +356,33 @@ static BOOL ad_process_scan(ADProcess *proc, NSSet<NSData *> *wanted, NSString *
     proc.vmMap = task ? task_get_vm_map(task) : 0;
     if (!proc.vmMap) { *why = @"the app's memory map wasn't found"; return NO; }
 
-    NSUInteger execCount = 0;
+    ADScanCounts counts = {0};
     for (int attempt = 0; attempt < 3; attempt++) {
         // Still starting up: give dyld a moment, then look again (with the
         // entries in the log on the last try).
         if (attempt) usleep(1500000);
-        ad_process_scan_once(proc, wanted, attempt == 2, &execCount);
+        ad_process_scan_once(proc, wanted, attempt == 2, &counts);
         if (proc.bases.count >= wanted.count) break;
     }
     printf("[DECRYPT] process %d (%s): %lu executable entries, %lu of %lu images found\n", proc.pid, comm,
-           (unsigned long)execCount, (unsigned long)proc.bases.count, (unsigned long)wanted.count);
-    if (!proc.bases.count) { *why = @"the app's code wasn't found in its memory"; return NO; }
+           (unsigned long)counts.executable, (unsigned long)proc.bases.count, (unsigned long)wanted.count);
+    if (!proc.bases.count) {
+        NSUInteger entryCount = proc.entries.length / sizeof(struct VMEntryInfo);
+        // Distinguish an empty scan, no executable entries and unmatched images.
+        // Counts describe the existing scan only; no extra target pages are read.
+        NSString *detail = entryCount == 0 ? @"no usable map entries"
+            : counts.candidates == 0 ? @"no candidate image entries"
+            : counts.readable == 0 ? @"candidate image entries were unreadable"
+            : counts.imageHeaders == 0 ? @"no image headers recognized"
+            : @"no matching executable image identifiers";
+        *why = [NSString stringWithFormat:
+            @"The app's code wasn't found in its memory (%@). Map entries: %lu; executable: %lu; candidates: %lu; readable: %lu; image headers: %lu; requested images: %lu.",
+            detail, (unsigned long)entryCount, (unsigned long)counts.executable,
+            (unsigned long)counts.candidates, (unsigned long)counts.readable,
+            (unsigned long)counts.imageHeaders, (unsigned long)wanted.count];
+        log_user("[DECRYPT] Scan diagnosis: %s\n", (*why).UTF8String);
+        return NO;
+    }
     return YES;
 }
 

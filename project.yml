@@ -10,7 +10,9 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "3.9.3"
     CURRENT_PROJECT_VERSION: "38"
-    "ARCHS[sdk=iphoneos*]": arm64e
+    "ARCHS[sdk=iphoneos*]": "arm64e arm64e.x1"
+    ENABLE_POINTER_AUTHENTICATION: "YES"
+    ENABLE_HARDWARE_CHECKED_POINTER_ARITHMETIC_SLICE: "YES"
     "ARCHS[sdk=iphonesimulator*]": arm64
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic

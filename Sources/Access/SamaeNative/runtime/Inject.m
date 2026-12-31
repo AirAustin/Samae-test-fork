@@ -556,7 +556,7 @@ static int bootstrap_main(void) {
 #if !__has_feature(ptrauth_calls)
     CHECK(0, "the app must be built for arm64e");
 #endif
-    CHECK(slice_ok(), "this copy of Samae lacks the arm64e.x1 part this iPhone needs: your signing tool removed it, use another one");
+    CHECK(slice_ok(), "the running Samae architecture does not match the system; verify that the original IPA and signed installation contain both arm64e and arm64e.x1");
     uint8_t w[WIN]; uint64_t q[3];
     // This task's port table moves when it grows (port_of): make it grow now, to a size the session will not exceed.
     { enum { NP = 2048 }; static mach_port_t ps[NP]; for (int i = 0; i < NP; i++) if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &ps[i])) ps[i] = 0;

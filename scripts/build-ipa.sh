@@ -45,7 +45,7 @@ if command -v python3 >/dev/null 2>&1 && [ -f tools/make_app_engine.py ]; then
 fi
 
 xcodebuild -project Samae.xcodeproj -scheme Samae \
-  -configuration Release -sdk iphoneos ARCHS=arm64e \
+  -configuration Release -sdk iphoneos ARCHS="arm64e arm64e.x1" \
   -destination 'generic/platform=iOS' \
   -derivedDataPath "$DERIVED_DATA_PATH" \
   -parallelizeTargets -quiet \
@@ -69,6 +69,10 @@ codesign -f -s - --entitlements Sources/Widgets/SamaeWidgets.entitlements \
   "$APP/PlugIns/SamaeWidgets.appex"
 codesign -f -s - --entitlements Samae.entitlements "$APP"
 codesign --verify --deep --strict "$APP"
+
+# Verify both actual Mach-O slices after signing, before IPA packaging.
+python3 scripts/verify-architectures.py "$APP/Samae" \
+  "$APP/PlugIns/SamaeWidgets.appex/SamaeWidgets"
 
 mkdir -p "$(dirname "$IPA_PATH")"
 rm -f "$IPA_PATH"

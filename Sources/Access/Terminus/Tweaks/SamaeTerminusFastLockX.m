@@ -1101,7 +1101,7 @@ bool SamaeTerminusFastLockXSetAlwaysOnActiveInSession(bool active)
     uint64_t jsTimer = flx_assoc_object(manager, kFastLockXJSTimerKey);
     if (r_is_objc_ptr(jsTimer)) {
         // The native JS engine runs inside SpringBoard and gates itself on
-        // isUILocked/isPresented/isInScreenOffMode. Keep its timer armed across
+        // an observed isUILocked cycle and screen state. Keep its timer armed across
         // app suspension so wake + Face ID dismiss never waits for host IPC.
         uint64_t wakeDate = active ? date : flx_date(false);
         bool jsOK = r_is_objc_ptr(wakeDate) ? flx_set_timer_firedate_now(jsTimer, wakeDate) : true;
@@ -1298,6 +1298,10 @@ static const char *const kFastLockXNativeJS =
     "var _flxLastDismissMs = 0;\n"
     "var _flxLastPulseMs = 0;\n"
     "var _flxPulseWaitingOn = false;\n"
+    // A cover sheet is also Notification Centre, so presentation alone
+    // must not start a lock cycle. Allow only one dismissal per observed lock.
+    "var _flxLastLocked = false;\n"
+    "var _flxLockCycleArmed = false;\n"
     "function _flxStillLocked() {\n"
     "  var l = false;\n"
     "  if (mgr) { try { if (mgr.isUILocked) l = true; } catch(e) {} }\n"
@@ -1312,11 +1316,20 @@ static const char *const kFastLockXNativeJS =
     "  return false;\n"
     "}\n"
     "function flxTick() {\n"
-    "  var locked = false;\n"
-    "  if (mgr) { try { locked = !!mgr.isUILocked; } catch(e) {} }\n"
+    "  var lockValue;\n"
+    "  if (mgr) { try { lockValue = mgr.isUILocked; } catch(e) {} }\n"
+    "  if (lockValue !== true && lockValue !== false && lockValue !== 0 && lockValue !== 1) {\n"
+    "    _flxLockCycleArmed = false;\n"
+    "    _flxPulseWaitingOn = false;\n"
+    "    return 'unknown-lock-state';\n"
+    "  }\n"
+    "  var locked = !!lockValue;\n"
+    "  if (locked && !_flxLastLocked) _flxLockCycleArmed = true;\n"
+    "  _flxLastLocked = locked;\n"
     "  var presented = false;\n"
     "  if (csMgr) { try { presented = !!(csMgr.isPresented || csMgr.isCoverSheetPresented); } catch(e) {} }\n"
-    "  if (!locked && !presented) {\n"
+    "  if (!locked && !presented) _flxLockCycleArmed = false;\n"
+    "  if (!_flxLockCycleArmed) {\n"
     "    _flxPulseWaitingOn = false;\n"
     "    return 'unlocked';\n"
     "  }\n"
@@ -1331,7 +1344,11 @@ static const char *const kFastLockXNativeJS =
     "    _flxPulseWaitingOn = false;\n"
     "    var unlocking = false;\n"
     "    if (mgr) { try { unlocking = !!mgr.isUIUnlocking; } catch(e) {} }\n"
-    "    if (!unlocking && (now - _flxLastDismissMs) >= 220) {\n"
+    // A user-initiated swipe is already handling this lock cycle.
+    "    if (unlocking) { _flxLockCycleArmed = false; return 'already-unlocking'; }\n"
+    "    if ((now - _flxLastDismissMs) >= 220) {\n"
+    // Consume this lock cycle before invoking any dismissal (including failures).
+    "      _flxLockCycleArmed = false;\n"
     "      _flxLastDismissMs = now;\n"
     "      if (invIntent3) { try { invIntent3.invoke(); } catch(e) {} }\n"
     "      if (_flxStillLocked() && invUnlock) { try { invUnlock.invoke(); } catch(e) {} }\n"
@@ -1760,8 +1777,12 @@ bool SamaeTerminusFastLockXEnableAlwaysOnInSession(SamaeTerminusFastLockXConfig 
 
     flx_disable_always_on_in_session(FastLockXDisableLogPreparingEnable);
 
-    if (config.attemptUnlock &&
-        flx_install_native_auto_unlock_engine(manager, resource, screenOn, config, retry)) {
+    if (config.attemptUnlock) {
+        if (!flx_install_native_auto_unlock_engine(manager, resource, screenOn, config, retry)) {
+            flx_disable_always_on_in_session(FastLockXDisableLogPreparingEnable);
+            log_user("[FLX] Auto-dismiss unavailable: the lock-cycle-aware engine could not initialize.\n");
+            return false;
+        }
         gFastLockXAlwaysOnApplied = true;
         log_user("[FLX] FastLockX Always On enabled (native Face ID auto-scroll engine; instant dismiss on authentication).\n");
         return true;
