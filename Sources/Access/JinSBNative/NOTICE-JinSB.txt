@@ -1,0 +1,42 @@
+JinSB native runtime and tweaks
+===============================
+
+Source: https://github.com/34306/jinsb
+Tag: 1.0.13
+Commit: 6a774cb3b89fbf8eaedad8e4f27a1188750aae18
+Author: 34306 (Little 34306)
+
+Samae embeds the JinSB native hook runtime (Inject, Pump, Hook, Bridge,
+TweakRT, RLtweak, the call-pump support and kernels), the native tweaks
+(MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and Cylinder), and the
+built-in JavaScript source (ClearDock, LabelFade, NoPageDots) after the user
+confirmed permission from the author. The upstream repository did not declare
+an explicit licence for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5 or
+the JavaScript source at tag 1.0.13; this copy is included on that stated
+permission and is not a claim that those parts are GPL.
+
+Bundled third-party and upstream licences:
+- Terminus: GPL-3.0 (jinsb/terminus/LICENSE-terminus.txt).
+- Cylinder integration: AGPL-3.0; Cylinder scripts and Lua: MIT
+  (jinsb/Cylinder/LICENSE-*).
+- Atria: GPL-3.0 (jinsb/Tweaks/Atria/LICENSE).
+- libgrabkernel2 and partial: MIT (jinsb/terminus/third_party/*).
+
+Local changes for embedding:
+- The runtime is built as the JinSBNative framework instead of the jinsb app.
+- JinSB's main/AppDelegate/SceneDelegate and application plist are not built.
+- Mach-O sections for the runtime's own tweak tables are found through the
+  framework header, and resources are loaded from the framework bundle.
+- The CydiaSubstrate linker option is removed from the generated tweak
+  assembly; the runtime's own Hook.m supplies the API.
+- Six Objective-C classes (KRWContext, KRWTransport, KRWModelLoadResult,
+  KRWModelUnloadTicket, Partial, PartialOrderedMutableDictionary) are prefixed
+  with JinSB because Samae's own Terminus tree defines the same runtime class
+  names. The NSValue category is renamed as well.
+- JinSB's SIGTERM cleanup from its AppDelegate moves into the Samae facade and
+  is installed when native mode is prepared. applicationWillTerminate also
+  removes the hooks before Samae's own cleanup.
+
+Samae's facade is SamaeJinSBNative.{h,m}. The user-visible screen is
+JinSBNativeTool.swift. The runtime is opt-in and mutually exclusive with
+Samae's own Terminus engine.

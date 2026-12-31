@@ -82,6 +82,8 @@ final class AppModel: ObservableObject {
     @Published var terminusActive = false
     @Published var terminusStatus = ""
     @Published var isStartingTerminus = false
+    /// True while the opt-in JinSB native SpringBoard runtime owns the hooks.
+    @Published private(set) var isJinSBNativeMode = false
     private var isEstablishingAccess = false
     private var isPreparingFallback = false
     /// True once the selected iOS-version route has finished the same full
@@ -125,11 +127,45 @@ final class AppModel: ObservableObject {
     var hasCarrier: Bool { carrierPath != nil }
     /// The effective route. This flips to false after Terminus fails, so the
     /// Settings screen offers the hotd0g fallback instead of another dead end.
-    var isTerminusMode: Bool { SamaeTerminusAccess.shouldUseTerminus }
+    var isTerminusMode: Bool {
+        !isJinSBNativeMode && SamaeTerminusAccess.shouldUseTerminus
+    }
     /// Terminus-only tools are shown only while Terminus access is actually
     /// active, not merely because the device is on a Terminus-capable build.
     var isTerminusUser: Bool {
         isTerminusMode && (terminusActive || SamaeTerminusAccess.isActive)
+    }
+
+    /// Releases Samae's Terminus engine before JinSB's own kernel engine is
+    /// allowed to start. The two SpringBoard exception channels cannot own the
+    /// main thread at the same time.
+    @MainActor
+    func enterJinSBNativeMode() async {
+        guard !isJinSBNativeMode else {
+            SamaeJinSBNativePrepare()
+            return
+        }
+        isJinSBNativeMode = true
+        SamaeTerminusAccess.setNativeHookMode(true)
+        SamaeTerminusLiveMode.shared.stop()
+        if SamaeTerminusKernelSessionActive() {
+            await Task.detached(priority: .userInitiated) {
+                SamaeTerminusReleaseKernelSession()
+            }.value
+        }
+        SamaeLog.shared.append("[jinsb] Native Hook Runtime selected; Samae Terminus released")
+        SamaeJinSBNativePrepare()
+    }
+
+    /// Called when the native screen closes. Once JinSB has installed hooks,
+    /// its exception channel lives until this process exits; in that case
+    /// Samae's Terminus engine stays disabled for the rest of this run.
+    @MainActor
+    func leaveJinSBNativeModeIfIdle() {
+        guard isJinSBNativeMode, !SamaeJinSBNativeRuntimeReady() else { return }
+        SamaeTerminusAccess.setNativeHookMode(false)
+        isJinSBNativeMode = false
+        SamaeLog.shared.append("[jinsb] Native runtime closed before injection; Samae Terminus route restored")
     }
     /// Whether file access actually works now — Terminus, a carrier, an
     /// imported token, or an unsandboxed build all count. A failed Terminus run

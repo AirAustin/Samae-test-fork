@@ -43,7 +43,8 @@ struct CreditsView: View {
             .init(name: "Terminus", license: "GPL-3.0", url: "https://github.com/ecc521")
         ]),
         .init(login: "34306", name: "Little 34306", projects: [
-            .init(name: "jinsb Terminus extensions", license: "GPL-3.0", url: "https://github.com/34306/jinsb")
+            .init(name: "jinsb Terminus extensions", license: "GPL-3.0", url: "https://github.com/34306/jinsb"),
+            .init(name: "JinSB native runtime & tweaks", license: "By permission; GPL-3.0/AGPL-3.0 parts", url: "https://github.com/34306/jinsb")
         ]),
         .init(login: "rooootdev", name: "roooot / ruter", projects: [
             .init(name: "blobswap", license: "GPL-3.0", url: "https://github.com/rooootdev/blobswap"),

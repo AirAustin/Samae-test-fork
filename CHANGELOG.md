@@ -1,12 +1,29 @@
 # Samae changelog
 
+## 3.8.6 (2026-12-31)
+
+JinSB 1.0.13 embedded as an opt-in native hook runtime.
+
+- Added JinSB's native SpringBoard hook runtime and its native tweaks (MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and Cylinder) plus the built-in JavaScript source (ClearDock, LabelFade, NoPageDots) as a separate embedded `JinSBNative.framework`. Samae's own Terminus core is unchanged.
+- The runtime is opt-in: **Tools → Tweaks & Sources → JinSB Native Runtime**. Starting it releases Samae's Terminus kernel session and disables Samae's Terminus routes for the rest of the run, because both use SpringBoard's exception/hook channel.
+- Native mode is process-scoped. JinSB cannot remove its hook channel without ending the Samae process, so closing the JinSB screen after injection does not remove the hooks. To return to normal Samae/Terminus, terminate Samae; the next launch starts in normal mode. `applicationWillTerminate` asks JinSB to remove its hooks first.
+- The embedded runtime is built as a framework with its own Mach-O header and resource bundle, so its tweak sections and resources do not collide with Samae's. The CydiaSubstrate linker options were removed from its generated tweak assembly.
+- The six Objective-C classes that Samae's Terminus tree and JinSB both define are prefixed in the embedded copy, and its `NSValue` category is renamed, so the two runtimes cannot replace each other's classes. JinSB's SIGTERM cleanup is installed when native mode is prepared; termination removes the hooks too.
+- Included under the JinSB author's stated permission, confirmed by the user. Upstream tag 1.0.13 declares no explicit licence for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5 or the JavaScript source. Atria (GPL-3.0), Terminus (GPL-3.0), Cylinder (AGPL-3.0), the Cylinder scripts and Lua (MIT) and libgrabkernel2/partial (MIT) retain their licences. See `Sources/Access/JinSBNative/NOTICE-JinSB.txt`.
+- **Experimental:** the runtime installs hooks inside SpringBoard. It needs arm64e and iOS 27.0–27.2.1 (the build range JinSB 1.0.13 targets). A broken hook can freeze or restart SpringBoard. No physical-device validation was possible for this build.
+- 3.8.5 and earlier fixes are unchanged.
+
+## Build
+
+- Version **3.8.6 (31)**, arm64e.
+
 ## 3.8.5 (2026-12-31)
 
 JinSB 1.0.13 pulled; Terminus beta-build fixes ported.
 
 - Ported the GPL-3.0 Terminus beta-signature fixes from JinSB 1.0.13. KASLR now recognises directly-called functions without a `bti c` landing pad, and the host-statistics scan accepts the iOS 27.0 beta `umaddl` pattern.
 - iOS 27.0 beta 1 and beta 2 (`24A5355q`, `24A5370h`) are rejected before any kernel work. Their ANE driver takes two more objects from the forged context; earlier builds should not try them.
-- JinSB 1.0.9–1.0.13 runtime changes were reviewed but not imported. The native hook runtime, MilkyWay, Atria and DuoMirror integration remain pending explicit permission from the JinSB author; the user is obtaining it.
+- JinSB 1.0.9–1.0.13 runtime changes were reviewed but not imported in 3.8.5. 3.8.6 adds the native hook runtime, MilkyWay, Atria and DuoMirror as an opt-in embedded framework after the author's permission was confirmed.
 
 ## Build
 
@@ -19,7 +36,7 @@ Terminus store timing and the JinSB porting audit.
 - Ported the GPL-3.0 Terminus store-visibility calibration from JinSB. After freezing the acknowledgement cache, Samae probes three stores and measures the device's real visibility delay. Only a three-probe success may shorten the fixed 1.2 s store wait or the 1.5 s unload delay; any missing or inconclusive probe keeps the original waits. The launch argument `--no-store-calibration` disables it.
 - Added the missing visibility wait after installing the socket receive tail, so the kernel's next send cannot consume a stale tail.
 - The standalone **5 App Dock** action now uses SBCustomizer's all-scene dock patch for counts 4–7. This reaches the iPhone Duo's per-scene floating Docks without changing the Home Screen grid.
-- **JinSB audit:** Samae already had Cylinder, ClearDock, NoPageDots, the floating-dock five-icon path, status-bar network speed, and most Atria-style layout setters under other names. JinSB's Terminus is an older base than Samae's and was not imported. MilkyWay, DuoMirror Reachability, exact two-line 2nd and partial LabelFade need JinSB's unlicensed native hook runtime, which Samae does not bundle. See `docs/jinsb-review.md`.
+- **JinSB audit:** Samae already had Cylinder, ClearDock, NoPageDots, the floating-dock five-icon path, status-bar network speed, and most Atria-style layout setters under other names. JinSB's Terminus is an older base than Samae's and was not imported. MilkyWay, DuoMirror Reachability, exact two-line 2nd and partial LabelFade need JinSB's unlicensed native hook runtime, which 3.8.4 did not bundle; 3.8.6 adds it as an opt-in embedded runtime. See `docs/jinsb-review.md`.
 
 ## Build
 

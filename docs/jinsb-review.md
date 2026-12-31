@@ -1,10 +1,60 @@
 # JinSB review and porting decisions
 
 Reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
-(`6a774cb`) against Samae 3.8.4. The repository describes iOS 27.0–27.2.1 and
+(`6a774cb`) against Samae. The repository describes iOS 27.0–27.2.1 and
 the betas from 27.0 beta 3 to 27.2.
 
-## What was ported
+## 3.8.6: native runtime embedded
+
+Samae 3.8.6 embeds JinSB 1.0.13's native hook runtime and its tweaks as a
+separate `JinSBNative.framework`. The user confirmed the author's permission:
+34306 said it was no problem in a face-to-face conversation. Upstream tag
+1.0.13 declares **no explicit licence** for the runtime, MilkyWay, DuoMirror,
+NetHUD, 2nd, Dock5 or the built-in JavaScript source. Those parts are included
+on that stated permission and are not presented as GPL-licensed. Atria is
+GPL-3.0, Cylinder is AGPL-3.0, and the Cylinder scripts, Lua,
+libgrabkernel2 and partial are MIT. Samae's own Terminus core is not replaced.
+
+The framework contains:
+
+- **Runtime:** `Inject`, `Pump`, `Hook`, `Bridge`, `TweakRT`, `RLtweak`, the
+  call-pump support, `Prefs`, `Sources`, `Script`, the UI controllers,
+  `Respring` and `SelfTest`.
+- **Kernel engine:** JinSB's `terminus/` snapshot and sealed `.hwx` templates.
+- **Tweaks:** MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD, Cylinder, the
+  self-test and the built-in JavaScript source (ClearDock, LabelFade,
+  NoPageDots).
+- **Embedding adaptation:** `JinSBFramework.h/.m` resolves the framework's own
+  Mach-O header and resource bundle. `TweakRT`, `Bridge` and `Inject` use the
+  framework header; `Sources`, `Respring`, `cylinder_recorder` and
+  `ViewController` use the framework bundle. The CydiaSubstrate linker options
+  were removed from the generated tweak assembly because `Hook.m` supplies the
+  API. JinSB's app entry points (`main.m`, `AppDelegate`, `SceneDelegate`,
+  storyboards) are not part of the framework.
+- **Runtime isolation:** six Objective-C classes that both trees define
+  (`KRWContext`, `KRWTransport`, `KRWModelLoadResult`, `KRWModelUnloadTicket`,
+  `Partial`, `PartialOrderedMutableDictionary`) are prefixed with `JinSB` in
+  the embedded copy, and its `NSValue` category is renamed. JinSB's SIGTERM
+  cleanup from its app delegate is installed by the facade when native mode is
+  prepared; `applicationWillTerminate` also removes the hooks.
+
+Native mode:
+
+- **Entry:** Tools → Tweaks & Sources → JinSB Native Runtime.
+- **Opt-in and mutually exclusive.** Starting it stops Samae Live Tweaks,
+  releases Samae's Terminus kernel session and disables Samae's Terminus routes
+  for the rest of the process. Both engines use SpringBoard's exception/hook
+  channel, so they must not run together.
+- **Process-scoped.** JinSB cannot remove its hook channel without ending the
+  process. Closing the JinSB screen after injection leaves the hooks installed.
+  Terminate Samae to return to normal mode; the next launch starts without
+  JinSB's runtime. `applicationWillTerminate` asks JinSB to remove all hooks
+  first.
+- **Requirements and risk.** It needs arm64e and the iOS 27.0–27.2.1 range
+  JinSB targets. A bad hook can freeze or restart SpringBoard. This build has
+  compile and static validation only; no physical-device run was possible.
+
+## What else was ported
 
 1. **Terminus store-visibility timing** from `jinsb/terminus/krw/krw_ext.{h,m}`
    (GPL-3.0). After the bulk acknowledgement cache is frozen, Terminus probes
@@ -43,51 +93,41 @@ newer.
 
 | JinSB feature | Samae status |
 |---|---|
-| NetHUD | Core covered by NSBar, StatBar and NiceBar Lite network-speed items. Samae does not duplicate JinSB's Duo status-cluster placement. |
-| 2nd (date under clock) | Missing as an exact two-line clock. Samae can change the clock format and can place separate date/time text through NiceBar Lite, but has no two-line attributed clock. |
-| MilkyWay | Missing. Floating windows require custom SpringBoard classes, scene forcing and lifecycle hooks. |
-| Atria | Partial. SBCustomizer and Layout Extras cover grid rows/columns, dock count, icon scale, padding, hide labels, page dots and page arrangement. The Atria editor and its label/page-blur/per-page extras are missing. |
-| Dock5 | Covered by SBCustomizer's floating-Dock path; the standalone 5 App Dock action now uses it too. |
-| DuoMirror | Missing. The left-edge dock/grid part is implementable through existing setters; Reachability needs custom gesture callbacks inside SpringBoard. |
-| Cylinder | Present with the same effect set and integration lineage. |
-| ClearDock | Covered by OneShot → Hide Dock Background, including the glass and shadow. There is no separate shadow-only switch. |
-| LabelFade | Partial. Samae fully hides labels; it has no intermediate opacity slider. |
-| NoPageDots | Present through OneShot. |
-| Tweak Sources | Equivalent feature with a different JavaScript API; JinSB packages are not drop-in compatible. |
+| NetHUD | Bundled as JinSB's native tweak in JinSB Native Runtime. Samae's own NSBar, StatBar and NiceBar Lite network items remain separate. |
+| 2nd (date under clock) | Bundled with the native runtime. Samae still has no separate built-in two-line attributed clock outside that mode. |
+| MilkyWay | Bundled with the native runtime. |
+| Atria | Bundled with the native runtime. Samae's own SBCustomizer and Layout Extras remain for the non-native route. |
+| Dock5 | Covered by SBCustomizer's floating-Dock path and also bundled with the native runtime. |
+| DuoMirror | Bundled with the native runtime. |
+| Cylinder | Present with the same effect set and integration lineage; also bundled with the native runtime. |
+| ClearDock | Covered by OneShot → Hide Dock Background, and bundled as JinSB's JavaScript source. |
+| LabelFade | Bundled as JinSB's JavaScript source. |
+| NoPageDots | Present through OneShot, and bundled as JinSB's JavaScript source. |
+| Tweak Sources | Equivalent feature with a different JavaScript API; JinSB packages are not drop-in compatible. The JinSB source screen is bundled in native mode. |
 
-## Why the rest was not imported
+## Why the hook runtime was not imported at first
 
-JinSB's remaining differences need its custom native hook channel: methods
-are hooked through an exception port on SpringBoard's main thread, tweak
-classes are mirrored into SpringBoard, and compiled tweak code runs through a
-shared call pump. Samae's default architecture is Terminus RemoteCall, which
-can call existing SpringBoard functions but cannot install new callbacks or
-classes there. Importing the hook channel would mean porting JinSB's custom
-injection bootstrap, replacing or mutually excluding Samae's Duo session, and
-extending it beyond JinSB's arm64e/iOS 27 support. That is a separate
-high-risk project, not a feature port.
+Samae 3.8.4 and 3.8.5 did not copy the runtime. It has no explicit licence in
+tag 1.0.13, and the hook channel is a separate high-risk architecture:
+methods are hooked through an exception port on SpringBoard's main thread,
+tweak classes are mirrored into SpringBoard, and compiled tweak code runs
+through a shared call pump. Samae's default Terminus RemoteCall can call
+existing SpringBoard functions but cannot install new callbacks or classes
+there.
 
-The JinSB runtime files (`Inject.m`, `Pump.m`, `Hook.m`, `Bridge.m`,
-`TweakRT.m`, `RLTweak.h`, `tools/tweak_asm.py`) have no explicit licence in
-tag 1.0.8. The runtime was therefore not copied. The NetHUD, 2nd, MilkyWay,
-Dock5 and DuoMirror tweak source folders likewise have no licence file; their
-code was not copied, and their unsupported exact features were not recreated
-as approximations. Atria is GPL-3.0, but its editor and visual extras have the
-same hook-runtime dependency. Samae's existing independent implementations
-were kept.
+Rather than replace Samae's Duo session, 3.8.6 embeds JinSB's runtime in its
+own framework and makes the two modes mutually exclusive. Samae's Terminus
+route, Live Tweaks and RemoteCall-based SpringBoard tools stay off while native
+mode runs. Samae's existing independent implementations were kept.
 
-The only copied code is the GPL-3.0 Terminus timing extension and the
-GPL-3.0 Terminus beta-build fixes. Attribution is in
-`Sources/Access/Terminus/Engine/PROVENANCE.txt` and
+Attribution is in `Sources/Access/JinSBNative/NOTICE-JinSB.txt` and
 `THIRD_PARTY_NOTICES.md`.
 
 ## 1.0.13 runtime updates
 
 1.0.9–1.0.13 also changed JinSB's runtime: improved forwarded-method type
-lookup for hosted scenes, a faster Atria slider update, pointer
-pass-through in JavaScript, settings backup, MilkyWay's "Open in Window"
-action and the landscape window orientation fix, NetHUD's top-line
-persistence, and 2nd's clock matching for seconds. These changes remain in
-the unlicensed runtime/tweak tree and were not copied. Samae's native hook
-runtime, MilkyWay, Atria and DuoMirror integration is pending explicit
-permission from the JinSB author; the user is obtaining that permission.
+lookup for hosted scenes, a faster Atria slider update, pointer pass-through
+in JavaScript, settings backup, MilkyWay's "Open in Window" action and the
+landscape window orientation fix, NetHUD's top-line persistence, and 2nd's
+clock matching for seconds. These changes are included with the embedded
+1.0.13 runtime.

@@ -18,3 +18,4 @@
 #import "../SamaeStudio/Bridge/CAPackageHost.h"
 #import "../SamaeStudio/Bridge/CSStoreResolver.h"
 #import "SystemAppIcons.h"
+#import "JinSBNative/SamaeJinSBNative.h"

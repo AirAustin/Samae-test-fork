@@ -251,7 +251,7 @@ struct SettingsView: View {
                     }
                     .ignoresSafeArea()
                 }
-                if SamaeTerminusAccess.isSupported &&
+                if !model.isJinSBNativeMode && SamaeTerminusAccess.isSupported &&
                     (!SamaeTerminusAccess.isActive ||
                      (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive)) {
                     Button {
@@ -296,6 +296,7 @@ struct SettingsView: View {
                                 detail: L("Try this device's provisional Terminus profile"))
                     }
                     .tint(.orange)
+                    .disabled(model.isJinSBNativeMode)
                     if experimentalEnabled, !SamaeTerminusAccess.experimentalIdentifier.isEmpty {
                         LabeledContent(L("Profile"), value: SamaeTerminusAccess.experimentalIdentifier)
                     }
@@ -310,7 +311,11 @@ struct SettingsView: View {
             } header: {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
-                if SamaeTerminusAccess.isSupported && SamaeTerminusAccess.requiresManualStart &&
+                if model.isJinSBNativeMode {
+                    Text(L("JinSB native mode owns this run. Samae's Terminus engine is off; terminate Samae to return to the normal Terminus route."))
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                } else if SamaeTerminusAccess.isSupported && SamaeTerminusAccess.requiresManualStart &&
                     (!SamaeTerminusAccess.isActive || !kernelSessionActive) {
                     Text(L("A18/M4 requires a manual Terminus start because a fresh run can restart the iPhone. Save your work, then use Run Terminus."))
                         .font(.footnote)

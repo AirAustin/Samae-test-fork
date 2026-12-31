@@ -54,6 +54,9 @@ test -d "$APP" || {
 # sideloading tool still signs the IPA with your own certificate/profile.
 codesign -f -s - --entitlements Sources/Widgets/SamaeWidgets.entitlements \
   "$APP/PlugIns/SamaeWidgets.appex"
+if [ -d "$APP/Frameworks/JinSBNative.framework" ]; then
+  codesign -f -s - "$APP/Frameworks/JinSBNative.framework"
+fi
 codesign -f -s - --entitlements Samae.entitlements "$APP"
 codesign --verify --deep --strict "$APP"
 

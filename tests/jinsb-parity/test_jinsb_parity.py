@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """JinSB feature audit decisions and the 5 App Dock parity fix.
 
-Samae already has most JinSB features. The only imported code is the
-GPL-3.0 Terminus store-timing extension. The standalone 5 App Dock action must
-use the all-scene dock patch so it reaches the Duo floating Dock.
+Samae already has most JinSB features. The GPL-3.0 Terminus store-timing
+extension is imported into Samae's Terminus core; the native hook runtime is
+embedded separately as JinSBNative.framework. The standalone 5 App Dock action
+must use the all-scene dock patch so it reaches the Duo floating Dock.
 """
 import pathlib
 
@@ -51,7 +52,8 @@ check("ab98ffe002422df52f26d3480f6e839ac982f51f" in text(KRW.parents[1] / "PROVE
       "Samae's documented Terminus provenance remains the core baseline")
 check("SamaeTerminusStoreTiming" in text(KRW.parents[1] / "PROVENANCE.txt"),
       "the imported GPL-3.0 store-timing extension has provenance")
-check("not copied" in doc and "MilkyWay" in doc and "Atria" in doc,
-      "the audit records why the hook-runtime features were not imported")
+check("did not copy the runtime" in doc and "MilkyWay" in doc and "Atria" in doc
+      and "JinSBNative.framework" in doc and "mutually exclusive" in doc,
+      "the audit records why the hook runtime was deferred and how it is embedded")
 
 raise SystemExit(0 if ok else 1)
