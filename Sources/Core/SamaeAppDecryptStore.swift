@@ -68,6 +68,7 @@ final class SamaeAppDecryptModel: ObservableObject {
     }
 
     private var ipaRefreshGeneration = 0
+    private var lastLoggedDecryptPhase: Int?
 
     func begin(_ app: SamaeDecryptApp) {
         guard !busy else { return }
@@ -78,22 +79,27 @@ final class SamaeAppDecryptModel: ObservableObject {
         resultURL = nil
         warning = nil
         errorMessage = nil
+        lastLoggedDecryptPhase = nil
     }
 
     func run(_ app: SamaeDecryptApp) async {
         guard busy else { return }
+        SamaeLog.shared.append("[DECRYPT] Operation started")
         if SamaeTerminusLiveMode.shared.isActive {
             busy = false
             phaseTitle = L("Couldn't Decrypt")
             errorMessage = L("Live Tweaks is active. Stop it before decrypting an app.")
+            SamaeLog.shared.append("[DECRYPT] Not started: Live Tweaks active")
             return
         }
         guard SamaeTerminusLiveMode.shared.beginOperationKeepAlive() else {
             busy = false
             phaseTitle = L("Couldn't Decrypt")
             errorMessage = L("The background keep-alive couldn't start, so the decrypt session wasn't opened.")
+            SamaeLog.shared.append("[DECRYPT] Not started: background keep-alive unavailable")
             return
         }
+        SamaeLog.shared.append("[DECRYPT] Background keep-alive started")
         UIApplication.shared.isIdleTimerDisabled = true
         defer {
             UIApplication.shared.isIdleTimerDisabled = false
@@ -128,9 +134,18 @@ final class SamaeAppDecryptModel: ObservableObject {
             phaseTitle = L("IPA Ready")
             detail = url.lastPathComponent
             fraction = 1
+            SamaeLog.shared.append("[DECRYPT] Finished")
         } else {
-            errorMessage = result.2 ?? L("App Decrypt didn't return an IPA.")
+            let failure = result.2 ?? L("App Decrypt didn't return an IPA.")
+            errorMessage = failure
             phaseTitle = L("Couldn't Decrypt")
+            // Preserve the aggregate scanner report without logging arbitrary app paths,
+            // executable addresses, or selected app identities in the session log.
+            if failure.hasPrefix("The app's code wasn't found in its memory (") {
+                SamaeLog.shared.append("[DECRYPT] " + failure)
+            } else {
+                SamaeLog.shared.append("[DECRYPT] Failed; see App Decrypt error sheet")
+            }
         }
         await refreshIPAs()
     }
@@ -143,6 +158,10 @@ final class SamaeAppDecryptModel: ObservableObject {
         case 2: phaseTitle = L("Decrypting binaries")
         case 3: phaseTitle = L("Building the IPA")
         default: phaseTitle = L("Closing the session")
+        }
+        if lastLoggedDecryptPhase != phase {
+            lastLoggedDecryptPhase = phase
+            SamaeLog.shared.append("[DECRYPT] Phase \(phase): \(phaseTitle)")
         }
         detail = text
         fraction = min(max(value, 0), 1)
