@@ -1,4 +1,5 @@
 #import "krw_internal.h"
+#import "SamaeTerminusStoreTiming.h"
 
 #import <string.h>
 #import <unistd.h>
@@ -662,7 +663,7 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
         // Its bounded completion window does not apply to the synchronous
         // H12 post-store reject.
         if (_target.zeroMapCount == 2) {
-            usleep(1200 * 1000);
+            SamaeTerminusStoreTimingSettleAsyncStores(1200);
         }
         return YES;
     }
@@ -757,7 +758,7 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
     // forged end pointer.  Let every control store, especially logVector+0x10,
     // become visible before consuming the graph.
     if (_target.zeroMapCount == 2) {
-        usleep(1200 * 1000);
+        SamaeTerminusStoreTimingSettleAsyncStores(1200);
     }
 
     if (_exactWriteTemplate.length != _target.exactWriteTemplateSize ||

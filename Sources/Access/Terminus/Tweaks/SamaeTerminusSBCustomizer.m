@@ -2703,6 +2703,20 @@ bool SamaeTerminusSBCustomizerApplyInSession(int dockIcons, int hsCols, int hsRo
     return ok;
 }
 
+bool SamaeTerminusSBCustomizerSetDockIconsInSession(int dockIcons) {
+    // The Dock-specific entry point is used by the 5 App Dock tool. Reuse the
+    // same all-scene floating-Dock patch as SBCustomizer, but do not alter the
+    // Home Screen grid or its labels.
+    dockIcons = clamp(dockIcons, 4, 7);
+    const uint32_t oldSettleUS = r_settle_us(0);
+    bool ok = false;
+    const uint64_t cls = r_class("SBIconController");
+    const uint64_t iconCtrl = cls ? r_msg2(cls, "sharedInstance", 0, 0, 0, 0) : 0;
+    if (iconCtrl) ok = patch_dock(iconCtrl, dockIcons);
+    r_settle_us(oldSettleUS);
+    return ok;
+}
+
 bool SamaeTerminusSBCustomizerApply(int dockIcons, int hsCols, int hsRows,
                         int landscapeCols, int landscapeRows, bool hideLabels,
                         bool arrangePages, int firstPageIcons, int otherPageIcons,

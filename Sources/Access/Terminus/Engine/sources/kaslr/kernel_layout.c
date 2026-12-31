@@ -420,8 +420,18 @@ static bool KRWFindFunctionStart(const uint8_t *code, size_t length,
 {
     if (offset >= length || (offset & 3u)) return false;
     for (;;) {
-        if (KRWCodeWord(code, offset) == 0xd503245fu) {
+        const uint32_t instruction = KRWCodeWord(code, offset);
+        if (instruction == 0xd503245fu) {
             *start = offset;
+            return true;
+        }
+        // iOS 27.0 beta builds omit the landing pad on directly-called
+        // functions. Those begin with pacibsp; use that as the start unless
+        // the immediately preceding word is still bti c.
+        if (instruction == 0xd503237fu) {
+            *start = offset >= 4 &&
+                KRWCodeWord(code, offset - 4) == 0xd503245fu ?
+                offset - 4 : offset;
             return true;
         }
         if (offset < 4) return false;
@@ -882,13 +892,19 @@ static int KRWFindHostStats(const KRWReader *reader,
         bool x1 = KRWCodeWord(code, offset) == 0x2a1703e8u &&
             KRWCodeWord(code, offset + 12) == 0x5280050au &&
             KRWCodeWord(code, offset + 16) == 0x9b6a2508u;
-        if (!legacy && !x1) continue;
+        // iOS 27.0 beta builds:
+        //   adrp/add cache ; mov w9, #0x28 ; umaddl x8, w23, w9, x8
+        bool beta = KRWCodeWord(code, offset + 8) == 0x52800509u &&
+            KRWCodeWord(code, offset + 12) == 0x9ba922e8u;
+        if (!legacy && !x1 && !beta) continue;
         uint64_t pc = text->vmaddr + offset;
         uint64_t cache = 0;
         uint64_t backing = 0;
         bool decoded = legacy ?
             KRWADRPAdd(pc + 8, KRWCodeWord(code, offset + 8),
                        KRWCodeWord(code, offset + 12), &cache) :
+            beta ? KRWADRPAdd(pc, KRWCodeWord(code, offset),
+                       KRWCodeWord(code, offset + 4), &cache) :
             KRWADRPAdd(pc + 4, KRWCodeWord(code, offset + 4),
                        KRWCodeWord(code, offset + 8), &cache);
         decoded = decoded && KRWADRPAdd(

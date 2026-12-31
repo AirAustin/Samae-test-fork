@@ -1,6 +1,50 @@
 {
   "versions": [
     {
+      "version": "3.8.5",
+      "date": "2026-12-31",
+      "notes": "# Samae 3.8.5\n\nJinSB 1.0.13 pulled and the GPL-3.0 Terminus beta fixes ported.\n\n## Fix\n\n- The KASLR function-start scan now recognises directly-called functions without a bti c landing pad, and the host-statistics scan accepts the iOS 27.0 beta umaddl signature.\n- iOS 27.0 beta 1 and beta 2 builds 24A5355q and 24A5370h are rejected before kernel work. Their ANE driver takes two more objects from the forged context.\n- JinSB 1.0.9-1.0.13 runtime changes were reviewed. The opt-in native hook runtime, MilkyWay, Atria and DuoMirror remain pending explicit permission from the JinSB author. Atria is GPL-3.0 but depends on the unlicensed runtime.\n- Existing 3.8.4 Terminus timing, 5 App Dock, PosterBoard and access fixes are unchanged.\n\n## Build\n\n- Version **3.8.5 (30)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "arrow.triangle.2.circlepath",
+          "title": "JinSB 1.0.13 Terminus fixes",
+          "detail": "Beta function-start and host-statistics signatures are recognised, and the unsafe iOS 27.0 beta 1/2 builds are blocked."
+        },
+        {
+          "icon": "lock.shield.fill",
+          "title": "Native runtime pending permission",
+          "detail": "The native hook runtime, MilkyWay, Atria and DuoMirror are not copied until explicit permission from the JinSB author is confirmed."
+        }
+      ]
+    },
+    {
+      "version": "3.8.4",
+      "date": "2026-12-30",
+      "notes": "# Samae 3.8.4\n\nTerminus store timing and the JinSB porting audit.\n\n## Fix\n\n- Ported JinSB's GPL-3.0 Terminus store-visibility calibration. After three successful probes, Samae can shorten the fixed 1.2 s store wait and 1.5 s unload delay to the measured device bound. Incomplete or inconclusive probes keep the original waits; --no-store-calibration disables it.\n- Added the visibility wait after the socket receive tail install, before the next kernel send can consume a stale tail.\n- The standalone 5 App Dock action now uses SBCustomizer's all-scene Dock patch for counts 4-7, including the iPhone Duo's floating Docks, without changing the Home Screen grid.\n\n## JinSB audit\n\n- Samae already had Cylinder, ClearDock, NoPageDots, network speed, Atria-style layout setters and the floating-Dock five-icon path.\n- Samae's Terminus core is newer than JinSB's and was not replaced. JinSB's native hook runtime and MilkyWay, DuoMirror Reachability, exact two-line 2nd and partial LabelFade were not copied; those features need a new hook channel and, except Atria, have no explicit license in the reviewed tag.\n- Details are in docs/jinsb-review.md.\n\n## Build\n\n- Version **3.8.4 (29)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "speedometer",
+          "title": "Calibrated Terminus waits",
+          "detail": "Samae measures whether kernel stores are visible on return and shortens the fixed waits only after three successful probes."
+        },
+        {
+          "icon": "wrench.adjustable.fill",
+          "title": "Safer socket setup",
+          "detail": "The receive tail is now confirmed visible before the next kernel socket send uses it."
+        },
+        {
+          "icon": "rectangle.bottomthird.inset.filled",
+          "title": "5 App Dock on the Duo",
+          "detail": "The standalone five-icon action now uses the all-scene floating-Dock patch without touching the Home Screen grid."
+        },
+        {
+          "icon": "text.magnifyingglass",
+          "title": "JinSB audit",
+          "detail": "Most JinSB features already existed in Samae. The newer Terminus core was kept, and the hook-runtime features were not imported."
+        }
+      ]
+    },
+    {
       "version": "3.8.3",
       "date": "2026-12-30",
       "notes": "# Samae 3.8.3\n\nPosterBoard stays on Terminus when the Terminus route is active.\n\n## Fix\n\n- PosterBoard's native .tendies importer, remove/reset actions, Studio PosterBoard Bridge, installed-poster manager and C/CSStore reader all use Samae's shared access path.\n- SamaeAccess checks an active Terminus session before any hotd0g carrier discovery, so PosterBoard reads and writes through the Terminus tokens while Terminus is active.\n- The C/CSStore bridge no longer hardcodes hotd0g in its method label. PosterBoard imports now log the active route, for example (access: Terminus sandbox).\n- No separate PosterBoard access stack was added. When Terminus cannot run, the shared hotd0g/Splork fallback is still used.\n\n## Build\n\n- Version **3.8.3 (28)**, arm64e.\n\n",

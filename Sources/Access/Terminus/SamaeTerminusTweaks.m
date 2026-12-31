@@ -211,8 +211,13 @@ static BOOL RunSpringBoardAction(BOOL hideLabels, NSInteger count,
         return NO;
     }
 
+    // The 5 App Dock entry point used only the classic dock list. Route the
+    // 4-7 icon cases through the SBCustomizer dock patch, which also reaches
+    // the iPhone Duo's per-scene floating Dock, without touching the grid.
     int result = hideLabels ? SamaeTerminusSpringBoardHideIconLabels(proc)
-                            : SamaeTerminusSpringBoardSetDockIconCount(proc, (int)count);
+                            : ((count >= 4 && count <= 7)
+                               ? (SamaeTerminusSBCustomizerSetDockIconsInSession((int)count) ? 0 : -1)
+                               : SamaeTerminusSpringBoardSetDockIconCount(proc, (int)count));
     (void)[proc destroyRemoteCall];
     EndSession();
 

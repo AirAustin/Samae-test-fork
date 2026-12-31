@@ -1,4 +1,5 @@
 #import "transport.h"
+#import "SamaeTerminusStoreTiming.h"
 
 #import <dlfcn.h>
 #import <objc/message.h>
@@ -530,7 +531,8 @@ static BOOL KRWDirectLoadClonedModel(
     // Unobserved callers keep the conservative, device-bounded fallback.
     // A caller that has synchronously observed its exact mapped store may ask
     // for immediate teardown through acknowledgeObservedLoadResult:error:.
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, KRWUnloadDelayNS),
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,
+                    SamaeTerminusStoreTimingUnloadDelayNS(KRWUnloadDelayNS)),
                    _cleanupQueue, ^{
         [self performUnloadTicket:ticket];
     });

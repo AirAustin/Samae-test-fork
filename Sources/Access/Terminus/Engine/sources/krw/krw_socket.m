@@ -1,4 +1,5 @@
 #import "krw_internal.h"
+#import "SamaeTerminusStoreTiming.h"
 
 #import <errno.h>
 #import <limits.h>
@@ -582,6 +583,11 @@ typedef struct {
                     @"receive tail install failed: %@",
                     operationError.localizedDescription ?: @"unknown"];
                 break;
+            }
+            // Two-map carriers may return before that tail store is visible.
+            // Do not let the kernel's next socket send consume a stale tail.
+            if (_target.zeroMapCount == 2) {
+                SamaeTerminusStoreTimingSettleAsyncStores(1200);
             }
             uint64_t installQueue[6];
             memcpy(installQueue, savedQueue, sizeof(installQueue));

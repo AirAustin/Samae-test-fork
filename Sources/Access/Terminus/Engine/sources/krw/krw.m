@@ -744,6 +744,13 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return [self fail:@"could not identify the running machine and build"
                          code:11 error:error];
     }
+    // The ANE driver in the first two iOS 27.0 betas takes two more objects
+    // out of the forged context after a read. Stop before any kernel work.
+    if ([@[@"24A5355q", @"24A5370h"] containsObject:build]) {
+        return [self fail:@"iOS 27.0 beta 1 and beta 2 are not supported, "
+                           "please update"
+                         code:11 error:error];
+    }
     uint32_t hwxCPUSubtype = 0;
     NSString *subtypeError = nil;
     if (!KRWReadANECPUSubtype(&hwxCPUSubtype, &subtypeError)) {

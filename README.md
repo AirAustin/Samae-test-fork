@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.3-blue" alt="Source version 3.8.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.5-blue" alt="Source version 3.8.5"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,24 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.8.3** verifies that PosterBoard's native and Studio file access stay on an active Terminus session and updates the C/CSStore bridge to report that route. It keeps 3.8.2's Terminus-first routing and Terminus real-icon mode, plus the 3.8.1 status-bar reset/restore crash fix and the applicable Terminus Beta 8 updates. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+.
+Version **3.8.5** pulls JinSB 1.0.13 and ports its GPL-3.0 Terminus beta-build fixes. It rejects the unsafe iOS 27.0 beta 1/2 builds, recognises the newer beta function and host-statistics signatures, and keeps 3.8.4's calibrated Terminus waits, socket visibility fix, 5 App Dock floating-Dock path, PosterBoard routing, Terminus-first access and earlier fixes. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-383) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-385) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.8.5
+
+- **JinSB 1.0.13 pulled.** Its GPL-3.0 Terminus beta-build changes are now in Samae: the KASLR function-start scan handles direct-only functions without a `bti c` landing pad, and the host-statistics scan recognises the iOS 27.0 beta `umaddl` signature.
+- **Unsafe betas blocked.** iOS 27.0 beta 1 and beta 2 (`24A5355q`, `24A5370h`) are rejected before kernel work. Their ANE driver takes two more objects from the forged context.
+- **Native hook runtime pending permission.** The opt-in native hook runtime, MilkyWay, Atria and DuoMirror from JinSB remain outside Samae until explicit permission from the JinSB author is confirmed. Atria is GPL-3.0, but it only works on the unlicensed runtime. See [JinSB review](docs/jinsb-review.md).
+
+## What’s new in 3.8.4
+
+- **Faster when the device permits it.** Samae now measures whether Terminus' kernel stores are visible when the write returns. Only after three successful probes does it shorten the fixed 1.2 s settle and 1.5 s unload waits; otherwise the original waits remain. `--no-store-calibration` disables the measurement.
+- **Socket install safety.** The socket receive tail is now confirmed visible before the kernel's next send can use it.
+- **5 App Dock covers the Duo.** The standalone action now uses SBCustomizer's all-scene Dock patch for counts 4–7, so per-scene floating Docks are handled without changing the Home Screen grid.
+- **JinSB audit:** Samae already had Cylinder, ClearDock, NoPageDots, network speed, Atria-style layout setters and the floating-Dock five-icon path. Samae's Terminus core is newer than JinSB's and was kept. MilkyWay, DuoMirror Reachability, exact two-line 2nd and partial LabelFade require JinSB's native hook runtime, which is unlicensed and incompatible with the current architecture. Details: [JinSB review](docs/jinsb-review.md).
 
 ## What’s new in 3.8.3
 
@@ -379,6 +392,7 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - [rooootdev — Lara](https://github.com/rooootdev/lara) — the App Decrypt idea, 5 App Dock, 3 App Bypass, Font Overwrite, and Hide Labels reference
 - [Ping-2o — lara-f2](https://github.com/Ping-2o/lara-f2) — the SpringBoard clock-format, grid, rotation, debug-overlay and HUD tweak behaviour retained in Samae
 - [Terminus — Revealer-team](https://github.com/Revealer-team/Terminus) — the ANE kernel read/write core, KASLR resolver, sockets, RemoteCall and sealed templates
+- [34306 — jinsb](https://github.com/34306/jinsb) — the GPL-3.0 Terminus store-visibility calibration and iOS 27 beta-build signature fixes
 - [kolbicz — Cyanide](https://github.com/kolbicz/Cyanide-terminus) — Terminus integration, exact-build target table, RemoteCall orchestration, sandbox-token path, SBCustomizer, StatBar, NSBar, NiceBar Lite, Locked App Previews, iPad Dock, Hide Home Bar, Process Viewer telemetry, Daemon Manager catalog and App Decrypt
 - [kolbicz — DarkSword-Tweaks](https://github.com/kolbicz/DarkSword-Tweaks) — one-shot App Library, icon fly-in, new-app dots, Dock/page dots, wake/backlight, Double-Tap to Lock, Drag Coefficient and Home Layout Extras
 - [d1y — cyanide-ios](https://github.com/d1y/cyanide-ios) — SBCustomizer, StatBar, NSBar, NiceBar Lite and SnowBoard Lite sources adapted by Cyanide

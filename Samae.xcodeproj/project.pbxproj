@@ -92,6 +92,7 @@
 		4578244E5731E54A2221C9FE /* target.m in Sources */ = {isa = PBXBuildFile; fileRef = B63099DDD4A635CFBE731C3A /* target.m */; };
 		473AC51523E1F9109C2C2D6C /* SamaeTerminusIPadDock.m in Sources */ = {isa = PBXBuildFile; fileRef = A03C3F14A0B291D553AB7D9C /* SamaeTerminusIPadDock.m */; };
 		477F532EB2496E0011C8C5A9 /* lfunc.c in Sources */ = {isa = PBXBuildFile; fileRef = 23775B300B089858DCD94102 /* lfunc.c */; };
+		47A6DEFAA874007262E6FB66 /* SamaeTerminusStoreTiming.m in Sources */ = {isa = PBXBuildFile; fileRef = DE55BFE95F648B3B6EDACD74 /* SamaeTerminusStoreTiming.m */; };
 		482216D0ABCD6D7AF581B58F /* Displays.json in Resources */ = {isa = PBXBuildFile; fileRef = 3C228F75E87A40E233CF30A1 /* Displays.json */; };
 		4838EF1EC43C525DB4EC8ADE /* SamaeTerminusFontPatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 56F61A30478C7AC5053E741C /* SamaeTerminusFontPatcher.m */; };
 		49E49A421AF68F4133836B5E /* StorageMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4BB701D0C62860A0B32AB3 /* StorageMigration.swift */; };
@@ -751,6 +752,7 @@
 		CD51DAF190EC3E2AE4294E0E /* kaslr_slide.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kaslr_slide.h; sourceTree = "<group>"; };
 		CDBF51550E982C768507B1A3 /* SamaeTerminusNSBar.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusNSBar.m; sourceTree = "<group>"; };
 		CDEB753F80EB3D3802C0BCE3 /* lgc.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = lgc.h; sourceTree = "<group>"; };
+		CE2526CB750D876DF3B701C5 /* SamaeTerminusStoreTiming.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusStoreTiming.h; sourceTree = "<group>"; };
 		CF0217723C7D7B849B4E8F39 /* WhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewView.swift; sourceTree = "<group>"; };
 		CF38372AD03673B45181B610 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets.m; sourceTree = "<group>"; };
 		D0CA0E21F3C2607A9A4FC7D3 /* MotionTiltManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTiltManager.swift; sourceTree = "<group>"; };
@@ -774,6 +776,7 @@
 		DE03D91CC1A072C62B4F4C48 /* xpaci.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = xpaci.h; sourceTree = "<group>"; };
 		DE0D7B0603BD4060C92B6B71 /* SamaeTerminusTweakSourcesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusTweakSourcesModel.swift; sourceTree = "<group>"; };
 		DE11D475B280779EFBC50353 /* SamaeTerminusTweaks.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusTweaks.m; sourceTree = "<group>"; };
+		DE55BFE95F648B3B6EDACD74 /* SamaeTerminusStoreTiming.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusStoreTiming.m; sourceTree = "<group>"; };
 		DF04A0A9DA26D4E760011FFE /* SamaeTerminusKeyboardSkinStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeTerminusKeyboardSkinStore.swift; sourceTree = "<group>"; };
 		DF716C8CBEDD6B829E997E75 /* zero_h12_template.hwx */ = {isa = PBXFileReference; path = zero_h12_template.hwx; sourceTree = "<group>"; };
 		E04739F50263B40EF6621F77 /* file.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = file.h; sourceTree = "<group>"; };
@@ -1272,6 +1275,8 @@
 				0F290D13E9DCC48AE231C49E /* offsets_24a94425.h */,
 				5718F25D6148BF047986D7C3 /* rc_layout.h */,
 				AFFFA8C2D0E65AF46C281033 /* rc_layout.m */,
+				CE2526CB750D876DF3B701C5 /* SamaeTerminusStoreTiming.h */,
+				DE55BFE95F648B3B6EDACD74 /* SamaeTerminusStoreTiming.m */,
 				3E7023EA47057D33153B78ED /* SamaeTerminusVMStats.h */,
 				A88D3C5ACD84D4D474E8B963 /* target_profile.h */,
 				53AB6523FB2AEC265FB069DB /* target_profile.m */,
@@ -1971,6 +1976,7 @@
 				9701917DCD84012777C0402B /* SamaeTerminusSpringBoardTweaksTools.swift in Sources */,
 				B08510EEDFB112C8D77D7A5C /* SamaeTerminusSpringBoardWalk.m in Sources */,
 				78230798F16B86BAC88A4038 /* SamaeTerminusStatBar.m in Sources */,
+				47A6DEFAA874007262E6FB66 /* SamaeTerminusStoreTiming.m in Sources */,
 				F0F043DCE71992A95114F3E7 /* SamaeTerminusSystemFontTool.swift in Sources */,
 				90534CC7DAC386A8C797DD01 /* SamaeTerminusToolSupport.swift in Sources */,
 				BABFFBECD570DC2375448480 /* SamaeTerminusTweakSourcesModel.swift in Sources */,
@@ -2181,7 +2187,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 30;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2202,7 +2208,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.8.3;
+				MARKETING_VERSION = 3.8.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2294,7 +2300,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 28;
+				CURRENT_PROJECT_VERSION = 30;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2309,7 +2315,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.8.3;
+				MARKETING_VERSION = 3.8.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

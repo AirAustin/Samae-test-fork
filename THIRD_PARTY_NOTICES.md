@@ -8,6 +8,8 @@ Samae incorporates ideas, protocols, or code adapted from the following open-sou
   - https://github.com/lostfnm/hotd0g
 - **Terminus** — `0xjohnny`, `ecc521` and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox token generation, licensed under **GPL-3.0**.
   - Bundled under `Sources/Access/terminus` with its GPL-3.0 license.
+- **JinSB Terminus extensions** — `34306` (Little 34306), **GPL-3.0**, adapted in `Sources/Access/Terminus/Engine/Sources/KRW/SamaeTerminusStoreTiming.*` with calibrated waits in the KRW bulk, write, socket and transport paths, plus the 1.0.13 beta-build fixes to the function-start and host-statistics signature scans and the early rejection of iOS 27.0 beta 1/2. Only this GPL-3.0 Terminus-derived code is used; JinSB's app/runtime and its unlicensed tweak sources are not copied.
+  - https://github.com/34306/jinsb
 - **FilzaJailed27** — Terminus bridge and sandbox-escape reference, licensed under **GPL-3.0**.
   - Adapted in `Sources/Access/terminus_bridge.m`.
 - **libgrabkernel2** — Copyright 2024 Alfie CG, MIT; bundled via Terminus.

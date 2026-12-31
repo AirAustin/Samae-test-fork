@@ -18,6 +18,9 @@ bool SamaeTerminusSBCustomizerApplyInSession(int dockIcons, int hsCols, int hsRo
                                    int landscapeCols, int landscapeRows, bool hideLabels,
                                    bool arrangePages, int firstPageIcons, int otherPageIcons,
                                    bool autoDockApp, const char *dockAppBundleID);
+// Applies only the Dock icon count, including the Duo's per-scene floating
+// Docks, without touching the Home Screen grid. Session must be open.
+bool SamaeTerminusSBCustomizerSetDockIconsInSession(int dockIcons);
 
 // Hide home-screen icon labels per SBIconView (setLabelHidden:+_updateLabel).
 // iOS 17 has no config-level label toggle, so this is applied as the last

@@ -1,5 +1,30 @@
 # Samae changelog
 
+## 3.8.5 (2026-12-31)
+
+JinSB 1.0.13 pulled; Terminus beta-build fixes ported.
+
+- Ported the GPL-3.0 Terminus beta-signature fixes from JinSB 1.0.13. KASLR now recognises directly-called functions without a `bti c` landing pad, and the host-statistics scan accepts the iOS 27.0 beta `umaddl` pattern.
+- iOS 27.0 beta 1 and beta 2 (`24A5355q`, `24A5370h`) are rejected before any kernel work. Their ANE driver takes two more objects from the forged context; earlier builds should not try them.
+- JinSB 1.0.9–1.0.13 runtime changes were reviewed but not imported. The native hook runtime, MilkyWay, Atria and DuoMirror integration remain pending explicit permission from the JinSB author; the user is obtaining it.
+
+## Build
+
+- Version **3.8.5 (30)**, arm64e.
+
+## 3.8.4 (2026-12-30)
+
+Terminus store timing and the JinSB porting audit.
+
+- Ported the GPL-3.0 Terminus store-visibility calibration from JinSB. After freezing the acknowledgement cache, Samae probes three stores and measures the device's real visibility delay. Only a three-probe success may shorten the fixed 1.2 s store wait or the 1.5 s unload delay; any missing or inconclusive probe keeps the original waits. The launch argument `--no-store-calibration` disables it.
+- Added the missing visibility wait after installing the socket receive tail, so the kernel's next send cannot consume a stale tail.
+- The standalone **5 App Dock** action now uses SBCustomizer's all-scene dock patch for counts 4–7. This reaches the iPhone Duo's per-scene floating Docks without changing the Home Screen grid.
+- **JinSB audit:** Samae already had Cylinder, ClearDock, NoPageDots, the floating-dock five-icon path, status-bar network speed, and most Atria-style layout setters under other names. JinSB's Terminus is an older base than Samae's and was not imported. MilkyWay, DuoMirror Reachability, exact two-line 2nd and partial LabelFade need JinSB's unlicensed native hook runtime, which Samae does not bundle. See `docs/jinsb-review.md`.
+
+## Build
+
+- Version **3.8.4 (29)**, arm64e.
+
 ## 3.8.3 (2026-12-30)
 
 PosterBoard stays on Terminus when the Terminus route is active.

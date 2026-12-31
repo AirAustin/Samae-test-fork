@@ -1,5 +1,6 @@
 #import "krw_internal.h"
 #import "SamaeTerminusVMStats.h"
+#import "SamaeTerminusStoreTiming.h"
 
 #import <mach/mach.h>
 #import <mach/mach_host.h>
@@ -269,6 +270,13 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
                 cleanupError.localizedDescription] : @""]
                          code:84 error:error];
     }
+
+    // The frozen acknowledgement record makes a mapped store observable from
+    // user space. Measure how long this device takes, so the fixed settle
+    // waits below can be shortened only when the proof says it is safe.
+    SamaeTerminusStoreTimingCalibrate(self, _target.bulkReadAckFlavor,
+                                      _target.bulkReadAckCount,
+                                      ackOriginalData, ackFrozen);
 
     _bulk.ackPointerUncertain = YES;
     KRWModelLoadResult *ackZeroResult = nil;
@@ -997,7 +1005,7 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
             if (ackRestored && _target.zeroMapCount == 2) {
                 // This cache cannot acknowledge its own pointer. Only H18's
                 // asynchronous carrier needs the measured visibility bound.
-                usleep(1200 * 1000);
+                SamaeTerminusStoreTimingSettleAsyncStores(1200);
             }
         } else if (BulkUsesComposedExactWrite(&_target) &&
                    _target.zeroMapCount == 1) {
