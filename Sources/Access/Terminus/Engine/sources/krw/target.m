@@ -224,13 +224,16 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
                 read = &kReadH12;
                 zero = &kZeroH12;
             } else if (redirectGeometry) {
-                // A13/H12 on the 27.0.1 24A446 kernel derives redirect planes.
-                // The subtype-3 native read template is baked for 235/236;
-                // use the generic read graph with the two-map redirect zero
-                // carrier, the same transport shape as subtype 4 legacy.
+                // A13 redirect geometry: the native H12 read model is baked
+                // for 235/236, so use the generic read graph. The H12 one-map
+                // zero graph, max-write completion acceptance and the shifted
+                // exact-caller plane are the carrier set validated on the
+                // same-build A13 redirect profile.
                 configured.transientZeroWrite = YES;
-                configured.zeroMapCount = 2;
-                zero = &kZeroRedirect;
+                configured.zeroMapCount = 1;
+                zero = &kZeroH12;
+                configured.cloneArchitecture = "h12";
+                configured.writeMaxCompletes = YES;
             }
             break;
         case 4:
@@ -309,6 +312,11 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
     configured.exactCallerProcedureLowPlane =
         configured.zeroMapCount == 2 &&
         !(hwxCPUSubtype == 5 && legacyGeometry) ? 163 : 165;
+    // The redirected A13 consumer has shifted read-pair slots; its exact
+    // carrier reloads the caller procedure from plane 163, not 165.
+    if (hwxCPUSubtype == 3 && redirectGeometry) {
+        configured.exactCallerProcedureLowPlane = 163;
+    }
     KRWUseTemplates(&configured, read, zero);
 
     configured.staticKernelBase = layout->staticKernelBase;

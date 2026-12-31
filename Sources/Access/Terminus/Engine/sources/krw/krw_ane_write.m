@@ -329,18 +329,19 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
         operation:KRWModelOperationMaximum
         error:error];
     if (!result) return [self fail:@"write64_max transport failure" code:27 error:error];
-    BOOL redirectCompleted = _target.zeroMapCount == 2 &&
-        !result.exceptionRaised && result.loaded && result.programHandle != 0 &&
-        result.numInputs == 7 && result.numOutputs == 1;
+    const BOOL completedShape = !result.exceptionRaised && result.loaded &&
+        result.programHandle != 0 && result.numInputs == 7 &&
+        result.numOutputs == 1 && !result.loadError;
+    BOOL redirectCompleted = _target.zeroMapCount == 2 && completedShape;
     const BOOL s6Completed = _target.hwxCPUSubtype == 6 &&
-        _target.writeLowPlane == 93 && !result.exceptionRaised &&
-        result.loaded && result.programHandle != 0 &&
-        result.numInputs == 7 && result.numOutputs == 1;
+        _target.writeLowPlane == 93 && completedShape;
+    const BOOL a13RedirectCompleted =
+        _target.writeMaxCompletes && completedShape;
     const BOOL confirmedCompleted = _target.acceptsCompletedLoad &&
         !result.exceptionRaised && result.loaded &&
         result.programHandle != 0 && !result.loadError;
     if (!redirectCompleted && !s6Completed &&
-        !confirmedCompleted &&
+        !a13RedirectCompleted && !confirmedCompleted &&
         ![self expectedFailResult:result op:@"write64_max" error:error]) return NO;
     if (loadResult) *loadResult = result;
     return YES;

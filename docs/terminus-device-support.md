@@ -61,6 +61,15 @@ Samae therefore keeps the current core rather than importing that rewrite.
   active route, the old iOS 26 RemoteCall engine is refused for every process
   including SpringBoard; a process without a named Duo session fails closed
   instead of using the legacy offsets.
+- **iPhone 11 (`iPhone12,1`) on iOS 27.0.1 (`24A446`):** this kernel derives
+  the redirected A13 plane geometry (reads 237/238, writes 93/94). The native
+  H12 read model is baked for the legacy planes, so the redirect target uses
+  the generic read graph, the H12 one-map zero graph, the H12 compiler-clone
+  transport, max-write completion acceptance and the exact-write caller
+  procedure at plane 163. This carrier set was validated on a physical
+  iPhone 11: KRW became ready with the socket carrier, the kernel header was
+  read and Terminus consumed its sandbox tokens. A failed start now reports
+  the engine's actual error.
 - **iPhone 11 on 27.2:** build `24B120`, the OTA build, reads the `24B119`
   kernelcache and offsets. **iPhone 16 Pro Max (`iPhone17,2`)** on 27.2 beta 2
   (`24B5089g`) has a runtime-validated RemoteCall target and supports tweaks.
