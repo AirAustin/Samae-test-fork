@@ -177,25 +177,9 @@ FOUNDATION_EXPORT BOOL SamaeTerminusLiveTweaksHealthy(void);
 FOUNDATION_EXPORT BOOL SamaeTerminusStartLiveTweaks(
     BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
     BOOL statLabels, BOOL statNetworkOnly,
-    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar, BOOL repoTweaks,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar,
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT void SamaeTerminusStopLiveTweaks(void);
-
-/// User-managed tweak repositories. Adding/refreshing performs an HTTPS fetch
-/// and must run off the main thread. Packages are downloaded scripts; they do
-/// not execute until Live Tweaks starts.
-FOUNDATION_EXPORT NSArray<NSString *> *SamaeTerminusRepoSources(void);
-FOUNDATION_EXPORT NSArray<NSDictionary<NSString *, id> *> *SamaeTerminusRepoPackages(void);
-FOUNDATION_EXPORT BOOL SamaeTerminusRepoAddSource(NSString *url,
-                                                  NSString * _Nullable * _Nullable error);
-FOUNDATION_EXPORT BOOL SamaeTerminusRepoRefreshSource(NSString *url,
-                                                      NSString * _Nullable * _Nullable error);
-FOUNDATION_EXPORT void SamaeTerminusRepoRemoveSource(NSString *url);
-FOUNDATION_EXPORT BOOL SamaeTerminusRepoInstallTweak(
-    NSString *repoURL, NSString *tweakID, NSString *scriptURL, NSString *version,
-    NSString * _Nullable * _Nullable error);
-FOUNDATION_EXPORT BOOL SamaeTerminusRepoUninstallTweak(NSString *repoURL, NSString *tweakID);
-FOUNDATION_EXPORT NSInteger SamaeTerminusRepoInstalledCount(void);
 
 /// Applies Samae's one-shot SpringBoard tweaks in a single SpringBoard session.
 /// Tweak selections that are off are put back when they still hold a journal

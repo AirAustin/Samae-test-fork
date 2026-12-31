@@ -1,5 +1,22 @@
 # Samae changelog
 
+## 3.8.7 (2026-12-31)
+
+One Terminus, Samae naming and native sources.
+
+- Removed JinSB's duplicate `terminus/` engine and its templates. The native runtime's `Kernel.m` is now `SamaeNativeKernel.m`; it opens and closes Samae's single newer Terminus engine with `terminus_warm_kernel_backend`, `terminus_sbx_escape` and `SamaeTerminusReleaseKernelSession`. Reads, writes, pointer decoding and proc/task lookup use Samae's engine, including its MTE-aware path.
+- Merged the native runtime into the Samae app. There is no `JinSBNative.framework` and no second set of Terminus resources. Paths and identifiers use `SamaeNativeRuntime`, `SamaeNativeKernel`, `SamaeNativeBundle` and `Sources/Access/SamaeNative`; the Tools entry is **Samae Native Runtime**.
+- Removed JinSB's duplicate native Cylinder implementation and its Lua copy. Samae's existing Cylinder implementation, scripts and Lua remain.
+- Tweak Sources now uses JinSB's source manager and JavaScript runtime with the `source_template` format. Added `source_template/`, the built-in `source/` folder (ClearDock, LabelFade, NoPageDots) and `tools/make_source.py`. Built-in package IDs use the `com.hitori.samae` prefix and the source is named Samae. Samae's old RepoTweaks JSON-feed engine and the Live Tweaks "Run downloaded JavaScript tweaks" toggle were removed.
+- Installed copies of the three bundled JavaScript tweaks are migrated from the old JinSB package IDs to the Samae IDs on first load, so upgrading does not leave duplicate or orphaned tweaks.
+- Existing built-in Terminus RemoteCall tools remain unchanged for this pass.
+- JinSB attribution and the user-confirmed permission statement remain in `Sources/Access/SamaeNative/NOTICE-JinSB.txt`, `THIRD_PARTY_NOTICES.md`, the README and in-app credits. JinSB's older Terminus and native Cylinder/Lua are not copied.
+- **Experimental:** the native runtime still installs hooks inside SpringBoard. It needs arm64e and iOS 27.0–27.2.1; a bad hook can freeze or restart SpringBoard. No physical-device validation was possible. 3.8.6 and earlier fixes are unchanged.
+
+## Build
+
+- Version **3.8.7 (32)**, arm64e.
+
 ## 3.8.6 (2026-12-31)
 
 JinSB 1.0.13 embedded as an opt-in native hook runtime.
@@ -9,7 +26,7 @@ JinSB 1.0.13 embedded as an opt-in native hook runtime.
 - Native mode is process-scoped. JinSB cannot remove its hook channel without ending the Samae process, so closing the JinSB screen after injection does not remove the hooks. To return to normal Samae/Terminus, terminate Samae; the next launch starts in normal mode. `applicationWillTerminate` asks JinSB to remove its hooks first.
 - The embedded runtime is built as a framework with its own Mach-O header and resource bundle, so its tweak sections and resources do not collide with Samae's. The CydiaSubstrate linker options were removed from its generated tweak assembly.
 - The six Objective-C classes that Samae's Terminus tree and JinSB both define are prefixed in the embedded copy, and its `NSValue` category is renamed, so the two runtimes cannot replace each other's classes. JinSB's SIGTERM cleanup is installed when native mode is prepared; termination removes the hooks too.
-- Included under the JinSB author's stated permission, confirmed by the user. Upstream tag 1.0.13 declares no explicit licence for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5 or the JavaScript source. Atria (GPL-3.0), Terminus (GPL-3.0), Cylinder (AGPL-3.0), the Cylinder scripts and Lua (MIT) and libgrabkernel2/partial (MIT) retain their licences. See `Sources/Access/JinSBNative/NOTICE-JinSB.txt`.
+- Included under the JinSB author's stated permission, confirmed by the user. Upstream tag 1.0.13 declares no explicit licence for the runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5 or the JavaScript source. Atria (GPL-3.0), Terminus (GPL-3.0), Cylinder (AGPL-3.0), the Cylinder scripts and Lua (MIT) and libgrabkernel2/partial (MIT) retain their licences. See `Sources/Access/SamaeNative/NOTICE-JinSB.txt`.
 - **Experimental:** the runtime installs hooks inside SpringBoard. It needs arm64e and iOS 27.0–27.2.1 (the build range JinSB 1.0.13 targets). A broken hook can freeze or restart SpringBoard. No physical-device validation was possible for this build.
 - 3.8.5 and earlier fixes are unchanged.
 

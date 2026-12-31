@@ -22,15 +22,13 @@ struct SamaeTerminusLiveTweaksTool: View {
     @AppStorage("samae.live.nsBar") private var useNSBar = false
     @AppStorage("samae.live.nsBarPosition") private var nsBarPosition = 2
     @AppStorage("samae.live.niceBar") private var useNiceBar = false
-    @AppStorage("samae.live.repoTweaks") private var useRepoTweaks = false
-    @State private var installedRepoCount = 0
 
     @State private var busy = false
     @State private var alertMessage: String?
     @State private var confirmStart = false
 
     private var selectedCount: Int {
-        [useStatBar, useNSBar, useNiceBar, useRepoTweaks].filter { $0 }.count
+        [useStatBar, useNSBar, useNiceBar].filter { $0 }.count
     }
 
     var body: some View {
@@ -64,8 +62,7 @@ struct SamaeTerminusLiveTweaksTool: View {
                     } label: {
                         Label(L("Start Live Tweaks"), systemImage: "play.fill")
                     }
-                    .disabled(busy || !app.isTerminusUser || !live.isSupported || selectedCount == 0
-                              || (useRepoTweaks && installedRepoCount == 0))
+                    .disabled(busy || !app.isTerminusUser || !live.isSupported || selectedCount == 0)
                 }
             } header: {
                 Text(L("Session"))
@@ -101,14 +98,9 @@ struct SamaeTerminusLiveTweaksTool: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-                Toggle(L("Run downloaded JavaScript tweaks"), isOn: $useRepoTweaks)
-                if useRepoTweaks {
-                    Text(installedRepoCount > 0
-                         ? String(format: L("%d downloaded tweak(s) are enabled. Their scripts will run in this live session."), installedRepoCount)
-                         : L("No downloaded tweaks are installed. Add a source in Tweak Sources first."))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                Text(L("Downloaded JavaScript tweaks are managed in Tweak Sources and run through Samae Native Runtime."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             } header: {
                 Text(L("Live Tweaks"))
             } footer: {
@@ -150,8 +142,6 @@ struct SamaeTerminusLiveTweaksTool: View {
         }
         .onAppear {
             live.syncWithNative()
-            installedRepoCount = SamaeTerminusRepoInstalledCount()
-            if installedRepoCount == 0 { useRepoTweaks = false }
         }
     }
 
@@ -172,8 +162,7 @@ struct SamaeTerminusLiveTweaksTool: View {
             statBar: useStatBar, statCelsius: statCelsius,
             statNetwork: statNetwork, statCPU: statCPU,
             statLabels: statLabels, statNetworkOnly: statNetworkOnly,
-            nsBar: useNSBar, nsBarPosition: nsBarPosition, niceBar: useNiceBar,
-            repoTweaks: useRepoTweaks)
+            nsBar: useNSBar, nsBarPosition: nsBarPosition, niceBar: useNiceBar)
         busy = false
         if !outcome.0 { alertMessage = outcome.1 }
     }

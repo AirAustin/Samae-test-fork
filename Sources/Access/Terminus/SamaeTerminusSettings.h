@@ -34,7 +34,6 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionAppSwitcherGrid,
     SectionFastLockXLite,
     SectionQuickLoader,
-    SectionRepoTweaks,
     SectionLockScreenDuration,
     SectionPasscodeTheme,
     SectionFloatingDock,
@@ -190,8 +189,6 @@ extern NSString * const kSettingsLiveWPEnabled;
 extern NSString * const kSettingsLiveWPVideoPath;
 
 extern NSString * const kSettingsQuickLoaderEnabled;
-
-extern NSString * const kSettingsRepoTweaksEnabled;
 
 extern NSString * const kSettingsExperimentalTweaksEnabled;
 

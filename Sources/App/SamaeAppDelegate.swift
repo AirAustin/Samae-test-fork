@@ -16,7 +16,7 @@ final class SamaeAppDelegate: NSObject, UIApplicationDelegate {
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
-        SamaeJinSBNativeApplicationWillTerminate()
+        SamaeNativeRuntimeApplicationWillTerminate()
         SamaeTerminusLifecycle.shared.applicationWillTerminate()
     }
 }

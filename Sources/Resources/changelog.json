@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "version": "3.8.7",
+      "date": "2026-12-31",
+      "notes": "# Samae 3.8.7\n\nOne Terminus, Samae naming and native sources.\n\n## Changed\n\n- Removed JinSB's duplicate terminus/ engine and its templates. The native runtime now opens and closes Samae's single newer Terminus engine through SamaeNativeKernel. There is no second engine, second template set or duplicate kernel setup.\n- Merged the native runtime into the Samae app as Samae Native Runtime. Paths and UI use Samae naming. It stays opt-in, process-scoped and mutually exclusive with Samae's Terminus route for the run.\n- Removed the duplicate native Cylinder and its Lua copy. Samae's existing Cylinder remains.\n- Tweak Sources now uses the source_template format and the native JavaScript runtime. Added source_template/, the built-in source/ folder and tools/make_source.py. Built-in package IDs use the com.hitori.samae prefix and the source is named Samae. Installed copies of the bundled JavaScript tweaks are migrated from the old JinSB IDs.\n- Removed the old Samae RepoTweaks source engine and the Live Tweaks downloaded-JS toggle. Existing built-in RemoteCall tools remain for a later pass.\n\n## Credit\n\n- JinSB's runtime, tweaks and source format are included with the author's permission and remain credited in the notices, README and Credits screen.\n\n## Important\n\n- Experimental native hooks. Requires arm64e and iOS 27.0-27.2.1. A bad hook can freeze or restart SpringBoard. This build has compile and static verification only.\n\n## Build\n\n- Version **3.8.7 (32)**, arm64e.\n\n",
+      "items": [
+        {
+          "icon": "cpu.fill",
+          "title": "One Terminus",
+          "detail": "The duplicate Terminus engine is gone. Native hooks now run on Samae's single Terminus core."
+        },
+        {
+          "icon": "bolt.fill",
+          "title": "Samae Native Runtime",
+          "detail": "Compiled into the app instead of a separate framework, with Samae naming and MilkyWay, Atria, DuoMirror, Dock5, 2nd and NetHUD."
+        },
+        {
+          "icon": "shippingbox.fill",
+          "title": "Native Tweak Sources",
+          "detail": "Sources use source_template and the native JavaScript runtime. Built-in package IDs and the source now use Samae naming."
+        }
+      ]
+    },
+    {
       "version": "3.8.6",
       "date": "2026-12-31",
       "notes": "# Samae 3.8.6\n\nJinSB 1.0.13 embedded as an opt-in native hook runtime.\n\n## New\n\n- **Tools → Tweaks & Sources → JinSB Native Runtime** opens JinSB's log, tweak and source tabs. The embedded framework includes the native hook runtime, MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD, Cylinder and the built-in JavaScript source (ClearDock, LabelFade, NoPageDots).\n- Starting native mode stops Samae Live Tweaks and releases Samae's Terminus kernel session. Samae's Terminus route stays off for the rest of the run, because both engines use SpringBoard's exception/hook channel.\n- Samae's own Terminus core is unchanged. The runtime is a separate JinSBNative.framework with its own Mach-O header, tweak sections and resources.\n\n## Important\n\n- Native mode is process-scoped. JinSB cannot remove its hooks without ending the Samae process; closing the JinSB screen after injection does not remove them. Terminate Samae to return to normal Samae/Terminus; the next launch starts in normal mode. applicationWillTerminate asks JinSB to remove all hooks first.\n- Requires arm64e and iOS 27.0-27.2.1. This build has compile and static validation only; no physical-device validation was possible. A bad hook can freeze or restart SpringBoard.\n- The runtime, MilkyWay, DuoMirror, NetHUD, 2nd, Dock5 and JavaScript source have no explicit upstream licence at tag 1.0.13 and are included under the author's stated permission, confirmed by the user. Atria is GPL-3.0, Cylinder is AGPL-3.0, the Cylinder scripts and Lua are MIT, and libgrabkernel2 and partial are MIT.\n\n## Build\n\n- Version **3.8.6 (31)**, arm64e.\n\n",

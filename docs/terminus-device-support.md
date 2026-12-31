@@ -130,13 +130,14 @@ Samae therefore keeps the current core rather than importing that rewrite.
   force-quitting while it runs can freeze SpringBoard. CarPlay/Powercuff use
   named target sessions and need the Duo engine; A13 legacy supports
   SpringBoard-only FastLockX/Carrier Alias.
-- **Tweak Sources:** user-added HTTPS repositories supply the upstream
-  `tweaks` JSON format. The source manager fetches, validates and caches packages;
-  downloads are size-bounded and script execution happens only from Live
-  Tweaks. The queue supports per-package and whole-queue apply; failed rows
-  remain for retry. Upstream's single-file local QuickLoader UI is not
-  included. Third-party source JavaScript runs with Terminus SpringBoard
-  privileges and should be treated like any other untrusted tweak code.
+- **Tweak Sources:** user-added source addresses serve the Samae
+  `source_template` format (`source.json` plus packages with `script` and
+  `prefs`). The native source manager fetches, validates and caches packages.
+  Installed JavaScript runs through Samae Native Runtime after injection, not
+  through a Terminus RemoteCall session. Third-party source JavaScript runs
+  with the same SpringBoard access as native hooks and should be treated like
+  any other untrusted tweak code. Upstream's single-file local QuickLoader UI
+  is not included.
 - **File-backed tools:** **Real App Icon** (CoreUI `Assets.car` writer),
   **Keyboard Skin**, the patched **System Font** tool, **Lock Screen Clock
   Font**, **Hidden SpringBoard Settings** and the icon-color sorter use the

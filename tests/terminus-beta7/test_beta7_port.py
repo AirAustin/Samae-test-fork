@@ -95,9 +95,9 @@ check(len(re.findall(r'resolve_dock_list_view\(mgr, iconCtrl\)', sb_customizer))
       "Dock actions resolve the Dock through the version-tolerant helper")
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.8.6"' in project
-      and 'CURRENT_PROJECT_VERSION: "31"' in project,
-      "project version is 3.8.6 (31)")
+check('MARKETING_VERSION: "3.8.7"' in project
+      and 'CURRENT_PROJECT_VERSION: "32"' in project,
+      "project version is 3.8.7 (32)")
 check("## 3.5 (2026-12-30)" in text(ROOT / "CHANGELOG.md"),
       "CHANGELOG has the 3.5 entry")
 

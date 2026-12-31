@@ -38,7 +38,6 @@
 #import "Tweaks/SamaeTerminusCarrierAlias.h"
 #import "Tweaks/SamaeTerminusFastLockX.h"
 #import "Tweaks/SamaeTerminusCylinder.h"
-#import "Tweaks/SamaeTerminusRepoTweaks.h"
 #import "SamaeTerminusAppDecrypt.h"
 
 #import <fcntl.h>
@@ -83,7 +82,6 @@ static BOOL gSamaeLiveStatNetworkOnly = NO;
 static BOOL gSamaeLiveNSBar = NO;
 static NSInteger gSamaeLiveNSBarPosition = 0;
 static BOOL gSamaeLiveNiceBar = NO;
-static BOOL gSamaeLiveRepoTweaks = NO;
 
 static void SetError(NSString **error, NSString *message) {
     if (error) *error = message;
@@ -1544,13 +1542,13 @@ BOOL SamaeTerminusLiveTweaksHealthy(void) {
 BOOL SamaeTerminusStartLiveTweaks(
     BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
     BOOL statLabels, BOOL statNetworkOnly,
-    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar, BOOL repoTweaks,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar,
     NSString **error) {
     if (atomic_load(&gSamaeLiveActive)) {
         SetError(error, @"Live Tweaks mode is already running.");
         return NO;
     }
-    if (!statBar && !nsBar && !niceBar && !repoTweaks) {
+    if (!statBar && !nsBar && !niceBar) {
         SetError(error, @"Select at least one live tweak to run.");
         return NO;
     }
@@ -1582,7 +1580,6 @@ BOOL SamaeTerminusStartLiveTweaks(
     gSamaeLiveNSBar = nsBar;
     gSamaeLiveNSBarPosition = nsBarPosition;
     gSamaeLiveNiceBar = niceBar;
-    gSamaeLiveRepoTweaks = repoTweaks;
     atomic_store(&gSamaeLiveStop, 0);
     atomic_store(&gSamaeLiveFailed, 0);
     atomic_store(&gSamaeLiveActive, 1);
@@ -1600,14 +1597,10 @@ BOOL SamaeTerminusStartLiveTweaks(
         NiceBarLiteConfig cfg = SamaeTerminusLiveDefaultNiceBarConfig();
         initialOK &= SamaeTerminusNiceBarLiteApplyInSession(cfg);
     }
-    if (repoTweaks && initialOK) {
-        initialOK = samaeTerminusRepo_apply_in_session();
-    }
     if (!initialOK) {
         if (nsBar) (void)SamaeTerminusNSBarStopInSession();
         if (niceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
         if (statBar) (void)SamaeTerminusStatBarStopInSession();
-        if (repoTweaks) (void)samaeTerminusRepo_stop_in_session();
         remote_call_set_live_main_loop_pump(NO, 0);
         TerminusDuoGeneralSessionStop();
         atomic_store(&gSamaeLiveActive, 0);
@@ -1622,7 +1615,6 @@ BOOL SamaeTerminusStartLiveTweaks(
         if (nsBar) (void)SamaeTerminusNSBarStopInSession();
         if (niceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
         if (statBar) (void)SamaeTerminusStatBarStopInSession();
-        if (repoTweaks) (void)samaeTerminusRepo_stop_in_session();
         remote_call_set_live_main_loop_pump(NO, 0);
         TerminusDuoGeneralSessionStop();
         atomic_store(&gSamaeLiveActive, 0);
@@ -1650,7 +1642,6 @@ void SamaeTerminusStopLiveTweaks(void) {
         if (gSamaeLiveNSBar) (void)SamaeTerminusNSBarStopInSession();
         if (gSamaeLiveNiceBar) (void)SamaeTerminusNiceBarLiteStopInSession();
         if (gSamaeLiveStatBar) (void)SamaeTerminusStatBarStopInSession();
-        if (gSamaeLiveRepoTweaks) (void)samaeTerminusRepo_stop_in_session();
     }
     remote_call_set_live_main_loop_pump(NO, 0);
     if (TerminusDuoGeneralSessionActive()) {
@@ -1660,187 +1651,4 @@ void SamaeTerminusStopLiveTweaks(void) {
     atomic_store(&gSamaeLiveFailed, 0);
     atomic_store(&gSamaeLiveStop, 0);
     [TweakLock() unlock];
-}
-
-// MARK: - Tweak sources
-
-static NSString * const kSamaeRepoURLsKey = @"SamaeTerminusRepoURLs";
-static NSString * const kSamaeRepoCachesKey = @"SamaeTerminusRepoCaches";
-
-static BOOL SamaeTerminusRepoSyncFetch(NSString *url, BOOL add,
-                                       NSString **error) {
-    if (!url.length) {
-        SetError(error, @"Enter a source URL.");
-        return NO;
-    }
-    __block BOOL finished = NO, ok = NO;
-    __block NSString *message = nil;
-    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
-    void (^completion)(BOOL, NSString *) = ^(BOOL success, NSString *text) {
-        ok = success;
-        message = [text copy];
-        finished = YES;
-        dispatch_semaphore_signal(sem);
-    };
-    if (add) {
-        samaeTerminusRepo_add_repo(url, completion);
-    } else {
-        samaeTerminusRepo_refresh_repo(url, completion);
-    }
-    long timedOut = dispatch_semaphore_wait(sem,
-        dispatch_time(DISPATCH_TIME_NOW, 30 * NSEC_PER_SEC));
-    if (timedOut != 0 || !finished) {
-        SetError(error, @"The source did not answer within 30 seconds.");
-        return NO;
-    }
-    if (!ok) {
-        SetError(error, message.length ? message : @"The source could not be loaded.");
-        return NO;
-    }
-    return YES;
-}
-
-BOOL SamaeTerminusRepoAddSource(NSString *url, NSString **error) {
-    NSString *value = [url stringByTrimmingCharactersInSet:
-                       NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    return SamaeTerminusRepoSyncFetch(value, YES, error);
-}
-
-BOOL SamaeTerminusRepoRefreshSource(NSString *url, NSString **error) {
-    return SamaeTerminusRepoSyncFetch(url, NO, error);
-}
-
-NSArray<NSString *> *SamaeTerminusRepoSources(void) {
-    id raw = [NSUserDefaults.standardUserDefaults objectForKey:kSamaeRepoURLsKey];
-    if (![raw isKindOfClass:NSArray.class]) return @[];
-    NSMutableArray<NSString *> *out = [NSMutableArray array];
-    for (id value in (NSArray *)raw) {
-        if ([value isKindOfClass:NSString.class]) [out addObject:value];
-    }
-    return out;
-}
-
-static NSDictionary *SamaeTerminusRepoCaches(void) {
-    id raw = [NSUserDefaults.standardUserDefaults objectForKey:kSamaeRepoCachesKey];
-    return [raw isKindOfClass:NSDictionary.class] ? raw : @{};
-}
-
-NSArray<NSDictionary<NSString *, id> *> *SamaeTerminusRepoPackages(void) {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSDictionary *caches = SamaeTerminusRepoCaches();
-    NSMutableArray<NSDictionary<NSString *, id> *> *out = [NSMutableArray array];
-    for (NSString *url in SamaeTerminusRepoSources()) {
-        NSDictionary *repo = [caches[url] isKindOfClass:NSDictionary.class] ? caches[url] : nil;
-        NSArray *tweaks = [repo[@"tweaks"] isKindOfClass:NSArray.class] ? repo[@"tweaks"] : @[];
-        for (NSDictionary *tweak in tweaks) {
-            if (![tweak isKindOfClass:NSDictionary.class]) continue;
-            NSString *tweakID = [tweak[@"id"] isKindOfClass:NSString.class] ? tweak[@"id"] : @"";
-            if (!tweakID.length) continue;
-            NSString *enabledKey = samaeTerminusRepo_enabled_defaults_key(url, tweakID);
-            NSString *versionKey = samaeTerminusRepo_installed_version_key(url, tweakID);
-            NSString *unsupported = samaeTerminusRepo_unsupported_reason(tweak) ?: @"";
-            NSString *note = samaeTerminusRepo_compatibility_note(tweak) ?: @"";
-            [out addObject:@{
-                @"sourceURL": url,
-                @"repoName": [repo[@"repoName"] isKindOfClass:NSString.class]
-                    ? repo[@"repoName"] : url,
-                @"repoAuthor": [repo[@"author"] isKindOfClass:NSString.class]
-                    ? repo[@"author"] : @"",
-                @"id": tweakID,
-                @"name": [tweak[@"name"] isKindOfClass:NSString.class]
-                    ? tweak[@"name"] : tweakID,
-                @"detail": [tweak[@"description"] isKindOfClass:NSString.class]
-                    ? tweak[@"description"] : @"",
-                @"version": [tweak[@"version"] isKindOfClass:NSString.class]
-                    ? tweak[@"version"] : @"",
-                @"author": [tweak[@"author"] isKindOfClass:NSString.class]
-                    ? tweak[@"author"] : @"",
-                @"symbol": [tweak[@"symbol"] isKindOfClass:NSString.class]
-                    ? tweak[@"symbol"] : @"puzzlepiece.extension",
-                @"scriptURL": [tweak[@"scriptURL"] isKindOfClass:NSString.class]
-                    ? tweak[@"scriptURL"] : @"",
-                @"installed": @([d boolForKey:enabledKey]),
-                @"installedVersion": [d stringForKey:versionKey] ?: @"",
-                @"unsupportedReason": unsupported,
-                @"compatibilityNote": note,
-            }];
-        }
-    }
-    return out;
-}
-
-void SamaeTerminusRepoRemoveSource(NSString *url) {
-    if (!url.length) return;
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSArray *savedSources = SamaeTerminusRepoSources();
-    NSDictionary *savedCaches = SamaeTerminusRepoCaches();
-    NSMutableArray *urls = [[savedSources mutableCopy] ?: [NSMutableArray array] mutableCopy];
-    NSMutableDictionary *caches = [[savedCaches mutableCopy] ?: [NSMutableDictionary dictionary] mutableCopy];
-    NSDictionary *repo = [caches[url] isKindOfClass:NSDictionary.class] ? caches[url] : nil;
-    NSArray *tweaks = [repo[@"tweaks"] isKindOfClass:NSArray.class] ? repo[@"tweaks"] : @[];
-    for (NSDictionary *tweak in tweaks) {
-        if (![tweak isKindOfClass:NSDictionary.class]) continue;
-        NSString *tweakID = [tweak[@"id"] isKindOfClass:NSString.class] ? tweak[@"id"] : @"";
-        if (!tweakID.length) continue;
-        [d removeObjectForKey:samaeTerminusRepo_enabled_defaults_key(url, tweakID)];
-        [d removeObjectForKey:samaeTerminusRepo_installed_version_key(url, tweakID)];
-        [d removeObjectForKey:samaeTerminusRepo_script_defaults_key(url, tweakID)];
-        [d removeObjectForKey:samaeTerminusRepo_values_defaults_key(url, tweakID)];
-    }
-    [urls removeObject:url];
-    [caches removeObjectForKey:url];
-    [d setObject:urls forKey:kSamaeRepoURLsKey];
-    [d setObject:caches forKey:kSamaeRepoCachesKey];
-    samaeTerminusRepo_note_source_removed_by_user(url);
-    [d synchronize];
-}
-
-BOOL SamaeTerminusRepoInstallTweak(NSString *repoURL, NSString *tweakID,
-                                   NSString *scriptURL, NSString *version,
-                                   NSString **error) {
-    if (SamaeTerminusLiveTweaksActive()) {
-        SetError(error, @"Stop Live Tweaks before installing or removing downloaded tweaks.");
-        return NO;
-    }
-    if (!repoURL.length || !tweakID.length || !scriptURL.length) {
-        SetError(error, @"The package is missing a source, identifier or script URL.");
-        return NO;
-    }
-    NSString *message = nil;
-    if (!samaeTerminusRepo_download_script_sync(repoURL, tweakID, scriptURL,
-                                               25.0, &message)) {
-        SetError(error, message.length ? message : @"The tweak script could not be downloaded.");
-        return NO;
-    }
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSString *script = [d stringForKey:samaeTerminusRepo_script_defaults_key(repoURL, tweakID)];
-    if (!script.length) {
-        SetError(error, @"The downloaded tweak script is empty.");
-        return NO;
-    }
-    [d setBool:YES forKey:samaeTerminusRepo_enabled_defaults_key(repoURL, tweakID)];
-    [d setObject:(version ?: @"") forKey:samaeTerminusRepo_installed_version_key(repoURL, tweakID)];
-    [d synchronize];
-    return YES;
-}
-
-BOOL SamaeTerminusRepoUninstallTweak(NSString *repoURL, NSString *tweakID) {
-    if (!repoURL.length || !tweakID.length) return NO;
-    if (SamaeTerminusLiveTweaksActive()) return NO;
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    [d setBool:NO forKey:samaeTerminusRepo_enabled_defaults_key(repoURL, tweakID)];
-    [d removeObjectForKey:samaeTerminusRepo_installed_version_key(repoURL, tweakID)];
-    [d synchronize];
-    return YES;
-}
-
-NSInteger SamaeTerminusRepoInstalledCount(void) {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSInteger count = 0;
-    for (NSDictionary *pkg in SamaeTerminusRepoPackages()) {
-        if ([d boolForKey:samaeTerminusRepo_enabled_defaults_key(pkg[@"sourceURL"], pkg[@"id"])]) {
-            count++;
-        }
-    }
-    return count;
 }

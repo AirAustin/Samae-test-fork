@@ -86,12 +86,12 @@ struct ToolsView: View {
             ToolGroup(title: "Tweaks & Sources", tools: [
                 ToolDef(icon: "tray.and.arrow.down.fill", tint: .indigo,
                         title: L("Tweak Sources"),
-                        detail: L("Add repositories, download packages and review the queue"),
-                        destination: AnyView(SamaeTerminusTweakSourcesTool())),
+                        detail: L("Native JavaScript sources in the Samae source format"),
+                        destination: AnyView(SamaeNativeSourcesTool())),
                 ToolDef(icon: "bolt.fill", tint: .pink,
-                        title: L("JinSB Native Runtime"),
+                        title: L("Samae Native Runtime"),
                         detail: L("Opt-in native hooks: MilkyWay, Atria, DuoMirror and more"),
-                        destination: AnyView(JinSBNativeTool())),
+                        destination: AnyView(SamaeNativeTool())),
             ]),
             ToolGroup(title: "Software Updates", tools: [
                 ToolDef(icon: "arrow.triangle.2.circlepath.circle", tint: .green,

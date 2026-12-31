@@ -81,8 +81,10 @@ check("SamaeTerminusLiveTweaksActive()" in host_compat,
 check("SamaeTerminusLiveTweaks" in facade and "SamaeTerminusStartLiveTweaks" in facade,
       "facade exposes the live session")
 live_tool = text(SRC / "Access/Terminus/UI/SamaeTerminusLiveTweaksTool.swift")
-check("Start Live Tweaks" in live_tool and "Run downloaded JavaScript tweaks" in live_tool,
-      "Live Tweaks UI starts the session and opts into downloaded JS")
+check("Start Live Tweaks" in live_tool
+      and "Run downloaded JavaScript tweaks" not in live_tool
+      and "Samae Native Runtime" in live_tool,
+      "Live Tweaks keeps built-in overlays and points downloaded JS at the native runtime")
 check("force-quitting" in live_tool.lower() or "Force-quitting" in live_tool,
       "Live Tweaks UI warns about force-quitting")
 
@@ -113,36 +115,37 @@ check("SamaeTerminusApplyCylinder" in cyl_tool and "Combine effects" in cyl_tool
       and "Apply Cylinder Effect" in cyl_tool,
       "Cylinder UI supports single and combined effects")
 
-# Sources, downloads, queue and JS runtime.
-repo = text(SRC / "Access/Terminus/Tweaks/SamaeTerminusRepoTweaks.m")
-check("samaeTerminusRepo_add_repo" in repo and "samaeTerminusRepo_download_script_sync" in repo
-      and "samaeTerminusRepo_apply_in_session" in repo,
-      "RepoTweaks engine can add sources, download scripts and run them")
-check("https" in repo.lower() and "maxBytes" in repo,
-      "Repo fetch code is HTTPS-only and size-bounded")
-check("quickloader_clear_repo_tweak_if_matches" in repo,
-      "downloaded scripts are separated from the unsupported local JS loader")
-sources_tool = text(SRC / "Access/Terminus/UI/SamaeTerminusTweakSourcesTool.swift")
-model = text(SRC / "Access/Terminus/UI/SamaeTerminusTweakSourcesModel.swift")
-check("Add Source" in sources_tool and "Refresh All Sources" in sources_tool
-      and "Install Queue" in sources_tool,
-      "Tweak Sources UI adds/refreshes sources and reviews the queue")
-check(".safeAreaInset(edge: .bottom)" in sources_tool and "Queue Install" in sources_tool,
-      "queue uses a safe-area bottom bar and supports per-package queueing")
-check("apply(_ items:" in model and "pending.removeAll { result.0.contains($0.id) }" in model,
-      "queue applies selected items and clears only successful ones")
-check("SamaeTerminusRepoInstallTweak" in model and "SamaeTerminusRepoUninstallTweak" in model,
-      "queue downloads installed packages and can remove them")
-check("samaeTerminusRepo_apply_in_session" in tweak_m and "repoTweaks" in tweak_m,
-      "Live Tweaks can run installed repo JavaScript tweaks")
-check("SamaeTerminusLiveTweaksActive" in tweak_m
-      and "Stop Live Tweaks before installing or removing downloaded tweaks" in tweak_m,
-      "install/uninstall is blocked while a live session is using scripts")
+# Sources now use the native source manager and JavaScript runtime.
+native_runtime = SRC / "Access/SamaeNative/runtime"
+native_sources = text(native_runtime / "Sources.m")
+native_script = text(native_runtime / "Script.m")
+native_sources_h = text(native_runtime / "Sources.h")
+check("NSString *sources_add(" in native_sources_h
+      and "void sources_install(" in native_sources_h
+      and "sources_available_package" in native_sources_h
+      and "void sources_refresh(" in native_sources_h,
+      "the native source manager adds, refreshes and installs packages")
+check("script_start_all" in native_script and "script_start(" in native_script
+      and "rl_hook_generic" in native_script and "rl_hook_orig" in native_script,
+      "installed JavaScript uses the native hook bridge")
+check((SRC / "Access/Terminus/Tweaks/SamaeTerminusRepoTweaks.m").exists() is False
+      and (SRC / "Access/Terminus/UI/SamaeTerminusTweakSourcesTool.swift").exists() is False,
+      "the old Samae RepoTweaks source engine is removed")
+check((ROOT / "source_template/source.json").is_file()
+      and (ROOT / "source_template/tweaks/Hello/package.json").is_file()
+      and (ROOT / "source_template/tweaks/Hello/tweak.js").is_file()
+      and (ROOT / "source/source.json").is_file()
+      and (ROOT / "tools/make_source.py").is_file(),
+      "Samae ships source_template, its built-in source and the source builder")
+sources_tool = text(SRC / "App/SamaeNativeSourcesTool.swift")
+check("SamaeNativeRuntimeCreateSourcesViewController" in sources_tool
+      and "Open Sources" in sources_tool and "source_template" in sources_tool,
+      "Tweak Sources opens the native source manager")
 
 # Tools are registered.
 tools = text(SRC / "App/ToolsView.swift")
 for name in ("SamaeTerminusDeviceTweaksTool", "SamaeTerminusLiveTweaksTool",
-             "SamaeTerminusCylinderTool", "SamaeTerminusTweakSourcesTool"):
+             "SamaeTerminusCylinderTool", "SamaeNativeSourcesTool"):
     check(name + "()" in tools, f"Tools tab lists {name}")
 
 # Carrier Alias matching rules, compiled and run on the host.
@@ -162,14 +165,13 @@ brand = re.compile(r"\b(Cyanide|DarkSword|Facet)\b", re.I)
 ui_files = [SRC / "Access/Terminus/UI/SamaeTerminusDeviceTweaksTool.swift",
             SRC / "Access/Terminus/UI/SamaeTerminusLiveTweaksTool.swift",
             SRC / "Access/Terminus/UI/SamaeTerminusCylinderTool.swift",
-            SRC / "Access/Terminus/UI/SamaeTerminusTweakSourcesTool.swift",
-            SRC / "Access/Terminus/UI/SamaeTerminusTweakSourcesModel.swift"]
+            SRC / "App/SamaeNativeSourcesTool.swift"]
 hits = [p.name for p in ui_files if brand.search(text(p))]
 check(not hits, "new UI files carry no legacy vendor branding" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.8.6"' in project and 'CURRENT_PROJECT_VERSION: "31"' in project,
-      "project version is 3.8.6 (31)")
+check('MARKETING_VERSION: "3.8.7"' in project and 'CURRENT_PROJECT_VERSION: "32"' in project,
+      "project version is 3.8.7 (32)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.6 (" in changelog, "CHANGELOG has the 3.6 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

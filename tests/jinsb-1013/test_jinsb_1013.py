@@ -2,8 +2,8 @@
 """JinSB 1.0.13 Terminus beta-build fixes.
 
 This covers the GPL-3.0 Terminus-derived changes pulled into Samae's own
-Terminus core. The separate native hook runtime and its tweaks are embedded
-as JinSBNative.framework and covered by tests/jinsb-native.
+Terminus core. The separate native hook runtime and its tweaks are compiled
+into the Samae app and covered by tests/samae-native.
 """
 import pathlib
 
@@ -48,9 +48,9 @@ check("JinSB 1.0.13" in provenance and "kernel_layout.c" in provenance
       "provenance records the 1.0.13 Terminus beta fixes")
 check("JinSB Terminus extensions" in notices and "1.0.13" in notices,
       "third-party notices cover the beta fixes as GPL-3.0")
-check("1.0.13" in doc and "JinSBNative.framework" in doc
-      and "native hook" in doc and "runtime" in doc,
-      "the audit records the 1.0.13 review and the embedded native runtime")
+check("1.0.13" in doc and "SamaeNativeKernel" in doc
+      and "one Terminus" in doc and "native hook" in doc and "runtime" in doc,
+      "the audit records the 1.0.13 review and the single-engine native runtime")
 check(not (SRC / "Access/Terminus/Inject.m").exists()
       and not (SRC / "Access/Terminus/Hook.m").exists()
       and not (SRC / "Access/Terminus/Pump.m").exists(),

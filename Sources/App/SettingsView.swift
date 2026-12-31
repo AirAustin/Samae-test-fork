@@ -251,7 +251,7 @@ struct SettingsView: View {
                     }
                     .ignoresSafeArea()
                 }
-                if !model.isJinSBNativeMode && SamaeTerminusAccess.isSupported &&
+                if !model.isSamaeNativeMode && SamaeTerminusAccess.isSupported &&
                     (!SamaeTerminusAccess.isActive ||
                      (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive)) {
                     Button {
@@ -296,7 +296,7 @@ struct SettingsView: View {
                                 detail: L("Try this device's provisional Terminus profile"))
                     }
                     .tint(.orange)
-                    .disabled(model.isJinSBNativeMode)
+                    .disabled(model.isSamaeNativeMode)
                     if experimentalEnabled, !SamaeTerminusAccess.experimentalIdentifier.isEmpty {
                         LabeledContent(L("Profile"), value: SamaeTerminusAccess.experimentalIdentifier)
                     }
@@ -311,8 +311,8 @@ struct SettingsView: View {
             } header: {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
-                if model.isJinSBNativeMode {
-                    Text(L("JinSB native mode owns this run. Samae's Terminus engine is off; terminate Samae to return to the normal Terminus route."))
+                if model.isSamaeNativeMode {
+                    Text(L("Samae Native mode owns this run. Samae's Terminus engine is off; terminate Samae to return to the normal Terminus route."))
                         .font(.footnote)
                         .foregroundStyle(.orange)
                 } else if SamaeTerminusAccess.isSupported && SamaeTerminusAccess.requiresManualStart &&

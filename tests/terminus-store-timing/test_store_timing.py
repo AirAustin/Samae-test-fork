@@ -101,7 +101,7 @@ check("JinSB Terminus extensions" in notices
       "third-party notices credit the JinSB timing extension")
 check("34306 — jinsb" in readme,
       "README credits JinSB")
-check('login: "34306"' in about and "jinsb Terminus extensions" in about,
+check('login: "34306"' in about and "JinSB Terminus extensions" in about,
       "in-app credits include the JinSB timing extension")
 
 raise SystemExit(0 if ok else 1)

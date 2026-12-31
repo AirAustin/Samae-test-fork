@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.6-blue" alt="Source version 3.8.6"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.8.7-blue" alt="Source version 3.8.7"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,20 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.8.6** embeds JinSB 1.0.13's native SpringBoard hook runtime as an opt-in embedded framework, bringing its MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and Cylinder tweaks and built-in JavaScript source. Native mode releases Samae's own Terminus session first and is mutually exclusive with it for the rest of the process. Samae's Terminus core stays unchanged. The release keeps 3.8.5's beta-build fixes, 3.8.4's calibrated Terminus waits, socket visibility fix, 5 App Dock path, PosterBoard routing and earlier fixes. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+. The embedded native runtime needs arm64e and iOS 27.0–27.2.1.
+Version **3.8.7** removes the duplicated Terminus engine. The opt-in native hook runtime is now compiled into the app as **Samae Native Runtime** and runs on Samae's single newer Terminus core, with MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and the built-in JavaScript source. The duplicate native Cylinder/Lua was removed while Samae's existing Cylinder remains. Tweak Sources now uses the native source manager, JavaScript runtime and `source_template` format; the repository includes `source_template/` and `source/`. JinSB remains credited. The release keeps 3.8.5's beta-build fixes, 3.8.4's calibrated Terminus waits, 5 App Dock path, PosterBoard routing and earlier fixes. It supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-386) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-387) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.8.7
+
+- **One Terminus.** JinSB's older `terminus/` snapshot is gone. The native runtime's kernel adapter opens Samae's single Terminus engine, then closes the session after injection. There is no second engine, no second set of templates and no duplicate kernel setup.
+- **Samae Native Runtime.** The runtime is now part of the Samae app instead of a separate `JinSBNative.framework`. Paths, facades and UI use Samae naming. It is opt-in at **Tools → Tweaks & Sources → Samae Native Runtime**; starting it releases Samae's Terminus session and keeps Samae's Terminus routes off for the rest of the run.
+- **Cleaner native tweaks.** The duplicate native Cylinder and its Lua copy were removed. Samae's existing Cylinder remains. The native runtime keeps MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD, and the built-in JavaScript tweaks.
+- **Tweak Sources on native hooks.** Sources now use the `source_template` format (`source.json`, `package.json`, `tweak.js`) and the native JavaScript runtime. The repository includes `source_template/`, the built-in `source/` folder and `tools/make_source.py`. Samae's old RepoTweaks JSON-feed engine and the Live Tweaks downloaded-JS toggle were removed; existing built-in RemoteCall tools remain.
+- **Credits.** JinSB's runtime, native tweaks, source format and JavaScript tweaks are included with the author's permission. Attribution remains in the app credits, README, third-party notices and the [JinSB notice](Sources/Access/SamaeNative/NOTICE-JinSB.txt).
+- **Experimental and device-unvalidated.** The native runtime still installs hooks inside SpringBoard. It needs arm64e and iOS 27.0–27.2.1; a bad hook can freeze or restart SpringBoard. This build has compile/static verification only.
 
 ## What’s new in 3.8.6
 
@@ -36,9 +45,7 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 - **One hook channel at a time.** Starting native mode stops Samae Live Tweaks and releases Samae's Terminus kernel session. Samae's Terminus routes stay disabled for the rest of the run, because both engines use SpringBoard's exception/hook channel.
 - **Process-scoped.** JinSB cannot remove its hooks without ending the Samae process. Closing the JinSB screen after injection does not remove them. Terminate Samae to return to normal Samae/Terminus; the next launch starts in normal mode.
 - **Experimental.** Hooks run inside SpringBoard, so a faulty hook can freeze or restart it. The runtime is built as its own framework with its own Mach-O header and resources. This build has no physical-device validation.
-- **Permission and licences.** The unlicensed runtime and MilkyWay/DuoMirror are included under the JinSB author's stated permission, confirmed by the user. GPL-3.0/AGPL-3.0/MIT components keep their licences; see [JinSB native notice](Sources/Access/JinSBNative/NOTICE-JinSB.txt) and [third-party notices](THIRD_PARTY_NOTICES.md).
-
-## What’s new in 3.8.5
+- **Permission and licences.** The unlicensed runtime and MilkyWay/DuoMirror are included under the JinSB author's stated permission, confirmed by the user. GPL-3.0/AGPL-3.0/MIT components keep their licences; see [JinSB native notice](Sources/Access/SamaeNative/NOTICE-JinSB.txt) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## What’s new in 3.8.5
 
@@ -233,8 +240,8 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 | **System Tweaks** | A large set of hidden preference toggles grouped across animations, display, Safari, clipboard, accessibility, writing direction, AirDrop, Dynamic Island, Lock Screen, power, date and time, and more. Search the full list. |
 | **Hidden SpringBoard Settings** | Quick switches for normally hidden SpringBoard and system preference keys, including Show Touches, Show Build Version, Metal HUD, Low Battery alerts, breadcrumbs, lock after respring, paste sounds and notifications, App Store and Notes debug gestures, and Reduce Motion. Values are read from cfprefsd where possible and written as verified plists. |
 | **Device Tweaks** | CarPlay without Siri, Powercuff thermal levels, Carrier Alias names and FastLockX Lite Always On. CarPlay and Powercuff need the Duo engine; Carrier Alias and FastLockX Lite also work through the A13 legacy SpringBoard path. |
-| **Live Tweaks** | Keep StatBar, NSBar and NiceBar Lite updating while you use other apps. Holds one local Duo SpringBoard session with a main-run-loop pump and a background-audio keep-alive; also runs installed downloaded JavaScript tweaks. One session per Samae launch. |
-| **Tweak Sources** | Add HTTPS repository JSON sources, refresh and browse packages, download installs/updates, and apply an install/removal queue from a safe-area bottom bar. Downloaded JavaScript runs only from Live Tweaks, with explicit third-party-code warnings. |
+| **Live Tweaks** | Keep StatBar, NSBar and NiceBar Lite updating while you use other apps. Holds one local Duo SpringBoard session with a main-run-loop pump and a background-audio keep-alive. One session per Samae launch. Downloaded JavaScript tweaks run through Samae Native Runtime. |
+| **Tweak Sources** | Add HTTPS source addresses in the `source_template` format, refresh and browse packages, and install, update or remove them. The native source manager stores and validates the packages. Installed JavaScript runs through Samae Native Runtime after injection, with explicit third-party-code warnings. |
 | **Cylinder** | Experimental 71-effect Home Screen page animation picker, with search and ordered combination. Effects are baked in Samae and installed once through RemoteCall; the effect is removed by Apply/Remove or a respring. |
 | **Experimental** | Diagnostic profile keys and experimental toggles, including iOS 27.3 keys that can be tried on other versions. |
 | **UIKit** | Edit private UIKit keys per app or globally. Options now show readable names and descriptions; the app chooser has search, a global entry, and a custom bundle ID field. |
@@ -274,7 +281,7 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 | **What’s New** | Read the current release highlights, the full release notes, and earlier releases from **Settings → What’s New**. |
 | **App Source & Updates** | Open the app source details for signing tools, and run manual update checks from **Settings → App Source & Updates**. |
 | **Access & diagnostics** | **Settings → Access** shows the connected method, **Test Access**, and **Sandbox Token**. **Diagnostics** and **Credits & Licenses** live in the same area. |
-| **JinSB Native Runtime** | Experimental, opt-in switch to JinSB's native SpringBoard hook runtime and its MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and Cylinder tweaks. Starting it releases Samae's Terminus session and keeps Samae's Terminus routes off for the rest of the process. Requires arm64e and iOS 27.0–27.2.1. A bad hook can freeze or restart SpringBoard. |
+| **Samae Native Runtime** | Experimental, opt-in native SpringBoard hooks (MilkyWay, Atria, DuoMirror, Dock5, 2nd and NetHUD) on Samae's single Terminus engine. Starting it releases Samae's Terminus session and keeps Samae's Terminus routes off for the rest of the process. Requires arm64e and iOS 27.0–27.2.1. A bad hook can freeze or restart SpringBoard. |
 | **Session Log** | View diagnostic logs, and run the system-log scan and cleanup controls. |
 | **Reset App Data** | Schedule a local reset when Samae next opens. Choose to keep backups or remove everything; changes already applied to iOS remain in effect. |
 | **Accessibility** | Adds Reduce Transparency and Dynamic Type support across the interface, including adaptive layouts and pickers. |
@@ -403,7 +410,7 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - [rooootdev — Lara](https://github.com/rooootdev/lara) — the App Decrypt idea, 5 App Dock, 3 App Bypass, Font Overwrite, and Hide Labels reference
 - [Ping-2o — lara-f2](https://github.com/Ping-2o/lara-f2) — the SpringBoard clock-format, grid, rotation, debug-overlay and HUD tweak behaviour retained in Samae
 - [Terminus — Revealer-team](https://github.com/Revealer-team/Terminus) — the ANE kernel read/write core, KASLR resolver, sockets, RemoteCall and sealed templates
-- [34306 — jinsb](https://github.com/34306/jinsb) — the GPL-3.0 Terminus store-visibility calibration and iOS 27 beta-build signature fixes, plus the embedded native hook runtime and MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and Cylinder tweaks (included with the author's permission; Atria is GPL-3.0, Cylinder is AGPL-3.0)
+- [34306 — jinsb](https://github.com/34306/jinsb) — the GPL-3.0 Terminus store-visibility calibration and iOS 27 beta-build signature fixes, plus the native hook runtime, JavaScript source manager, `source_template` format and MilkyWay, Atria, DuoMirror, Dock5, 2nd and NetHUD tweaks (included with the author's permission; Atria is GPL-3.0)
 - [kolbicz — Cyanide](https://github.com/kolbicz/Cyanide-terminus) — Terminus integration, exact-build target table, RemoteCall orchestration, sandbox-token path, SBCustomizer, StatBar, NSBar, NiceBar Lite, Locked App Previews, iPad Dock, Hide Home Bar, Process Viewer telemetry, Daemon Manager catalog and App Decrypt
 - [kolbicz — DarkSword-Tweaks](https://github.com/kolbicz/DarkSword-Tweaks) — one-shot App Library, icon fly-in, new-app dots, Dock/page dots, wake/backlight, Double-Tap to Lock, Drag Coefficient and Home Layout Extras
 - [d1y — cyanide-ios](https://github.com/d1y/cyanide-ios) — SBCustomizer, StatBar, NSBar, NiceBar Lite and SnowBoard Lite sources adapted by Cyanide
@@ -414,7 +421,6 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 - [Reed Weichler / Ryan Nair — Cylinder and Cylinder-Reborn](https://github.com/ryannair05/Cylinder-Reborn) and the named effect authors — the 62 MIT-licensed scripted effects and the 9 built-in effects
 - [Lua 5.5.1](https://www.lua.org/) — the vendored MIT-licensed runtime used to bake Cylinder effects
 - `rpetrich` — original Powercuff idea and thermal-simulation behaviour
-- `MinePlayer16` — the community RepoTweaks source format used by Tweak Sources
 - [abooodix0 — SysMetricMeasurement](https://github.com/abooodix0/SysMetricMeasurement) — research behind the Process Viewer’s MetricMeasurement trace and MXM metrics
 
 ## License
