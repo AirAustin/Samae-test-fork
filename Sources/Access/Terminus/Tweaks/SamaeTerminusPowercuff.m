@@ -6,6 +6,7 @@
 #import "SamaeTerminusRemoteObjC.h"
 #import "../TaskRop/RemoteCall.h"
 #import "../Kernel/terminus_duo_selftest.h"
+#import "../Kernel/terminus_a13_legacy.h"
 #import <stdio.h>
 #import <string.h>
 #import <unistd.h>
@@ -29,9 +30,10 @@ bool SamaeTerminusPowercuffApply(const char *level)
     }
     printf("[POWERCUFF] === entry === target=%s\n", level);
 
-    // iOS 27: a Duo session of its own. thermalmonitord's main thread runs a
-    // CFRunLoop with a 5 s timer, so it is reached within the engine's 10 s
-    // wait, and the engine's breaks keep that loop served while it is held.
+    // iOS 27: a named Duo session when that engine is available, otherwise the
+    // A13 legacy session. thermalmonitord's main thread runs a CFRunLoop with
+    // a 5 s timer, so it is reached within the engine's 10 s wait, and the
+    // engine's breaks keep that loop served while it is held.
     const bool duo = TerminusDuoRemoteCallSupported();
     if (duo) {
         NSString *duoError = nil;
@@ -47,7 +49,8 @@ bool SamaeTerminusPowercuffApply(const char *level)
     }
     // Match the v1.3.6 arm count for this daemon without changing the
     // launchd-oriented default or the shared RemoteCall safety checks.
-    if (!duo) remote_call_set_next_init_target_threads("thermalmonitord", 2);
+    // The A13 legacy session picks its own target thread.
+    if (!duo && !TerminusA13LegacyDevice()) remote_call_set_next_init_target_threads("thermalmonitord", 2);
     if (!duo && init_remote_call("thermalmonitord", false) != 0) {
         printf("[POWERCUFF] init_remote_call(thermalmonitord) failed\n");
         return false;

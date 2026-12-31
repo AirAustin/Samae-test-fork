@@ -125,8 +125,8 @@ FOUNDATION_EXPORT BOOL SamaeTerminusApplyCarPlayWithoutSiri(
 /// moderate or heavy. The setting lasts until thermalmonitord restarts.
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyPowercuff(
     NSString *level, NSString * _Nullable * _Nullable error);
-/// CarPlay and Powercuff target another process and need the Duo engine. The
-/// A13 legacy SpringBoard path does not provide these named sessions.
+/// CarPlay and Powercuff target another process. They use named Duo sessions
+/// where available, or the A13 legacy named-process path.
 FOUNDATION_EXPORT BOOL SamaeTerminusNamedProcessSessionsSupported(void);
 
 /// Applies carrier display-name rules. Pass an empty array to restore the

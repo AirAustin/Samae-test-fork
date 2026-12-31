@@ -26,6 +26,9 @@
 static inline const char *KRWOffsetsBuild(const char *machine,
                                           const char *build) {
     static const char *const kPhones[] = {
+        // iPhone 12 (iPhone13,1-13,4): 24A435 and 24A437 com.apple.kernel and
+        // ANE drivers match 24A446 byte for byte (kernelcache comparison).
+        "iPhone13,1", "iPhone13,2", "iPhone13,3", "iPhone13,4",
         "iPhone14,2", "iPhone14,3", "iPhone14,4", "iPhone14,5", "iPhone14,6",
         "iPhone14,7", "iPhone14,8", "iPhone15,2", "iPhone15,3", "iPhone15,4",
         "iPhone15,5", "iPhone16,1", "iPhone16,2", "iPhone17,1", "iPhone17,2",

@@ -1139,15 +1139,10 @@ BOOL SamaeTerminusStopNSBar(NSString **error) {
 }
 
 BOOL SamaeTerminusApplyHideHomeBar(BOOL enable, NSString **error) {
-    if (!BeginSession(error)) return NO;
-    BOOL ok = enable ? SamaeTerminusHideHomeBarApply() : SamaeTerminusHideHomeBarRestore();
-    EndSession();
-    if (!ok) {
-        SetError(error, enable ? @"The Home Bar asset page could not be changed."
-                               : @"The Home Bar restore could not be prepared.");
-        return NO;
-    }
-    return YES;
+    return RunSpringBoardSession(^BOOL {
+        return enable ? SamaeTerminusHideHomeBarApplyInSession()
+                      : SamaeTerminusHideHomeBarRestoreInSession();
+    }, error);
 }
 
 BOOL SamaeTerminusApplyNiceBarLiteDefault(NSString **error) {
@@ -1295,7 +1290,7 @@ BOOL SamaeTerminusApplyPowercuff(NSString *level, NSString **error) {
 }
 
 BOOL SamaeTerminusNamedProcessSessionsSupported(void) {
-    return TerminusDuoRemoteCallSupported() &&
+    return (TerminusDuoRemoteCallSupported() || TerminusA13LegacyDevice()) &&
            !terminus_backend_file_tools_only();
 }
 

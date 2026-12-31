@@ -69,8 +69,8 @@ for key in removed:
 
 # Release metadata.
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.8.8"' in project and 'CURRENT_PROJECT_VERSION: "33"' in project,
-      "project version is 3.8.8 (33)")
+check('MARKETING_VERSION: "3.8.9"' in project and 'CURRENT_PROJECT_VERSION: "34"' in project,
+      "project version is 3.8.9 (34)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.7.2 (" in changelog, "CHANGELOG has the 3.7.2 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

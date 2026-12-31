@@ -186,7 +186,7 @@ struct SamaeTerminusDeviceTweaksTool: View {
                     }
                     .disabled(model.busy || !app.isTerminusUser)
                 } else {
-                    Text(L("Requires the Terminus Duo engine; named target sessions are not available on the A13 legacy path."))
+                    Text(L("Requires a named Terminus target session; this route does not provide one."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -211,7 +211,7 @@ struct SamaeTerminusDeviceTweaksTool: View {
                     }
                     .disabled(model.busy || !app.isTerminusUser)
                 } else {
-                    Text(L("Requires the Terminus Duo engine; the A13 legacy path cannot reach thermalmonitord."))
+                    Text(L("Requires a named Terminus target session; this route does not provide one."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

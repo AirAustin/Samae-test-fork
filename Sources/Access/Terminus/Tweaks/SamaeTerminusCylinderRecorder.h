@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-//  Adapted for Samae from the Cylinder implementation in
-//  https://github.com/vishalvinjapuri/ios-cylinder by vishalvinjapuri,
-//  itself adapted from Cyanide. The Cylinder effect scripts and Lua runtime
-//  are MIT-licensed; see Cylinder/LICENSE-Cylinder and Cylinder/LICENSE-Lua.
+// Adapted for Samae from the Cylinder implementation in
+// https://github.com/vishalvinjapuri/ios-cylinder by vishalvinjapuri,
+// itself adapted from Cyanide. Ported practical updates from Cylinder-Reborn
+// v1.2.1 and Cyanide (kolbicz/Cyanide-terminus).
+// The Cylinder effect scripts and Lua runtime are MIT-licensed; see
+// Cylinder/LICENSE-Cylinder and Cylinder/LICENSE-Lua.
 //
-
 //
 //  SamaeTerminusCylinderRecorder.h
 //  Samae
 //
-//  Runs Cylinder's effect scripts here, in Cyanide, over a whole page swipe and
+//  Runs Cylinder's effect scripts here, in Samae, over a whole page swipe and
 //  keeps what they do to the page and its icons as keyframes. Knows nothing of
 //  SpringBoard, so the tests can run every effect on the Mac.
 //
@@ -26,6 +27,11 @@ typedef struct {
     CGSize page, screen;
     long columns, rows, maxIcons;
     double looseness;      // 0 or 1: exact to the eye; more: fewer keyframes
+    // Where the first cell is and how far apart cells are. 0 if not known: then
+    // rows are told apart by the icons themselves, so an empty one isn't seen.
+    // Columns can go right to left, with a negative width.
+    CGPoint firstCell;
+    CGSize cellPitch;
 } SamaeTerminusCylinderGeometry;
 
 // What happens to one layer from "one page to the right" (time 0) through "in
@@ -40,9 +46,10 @@ typedef struct {
 @property (nonatomic) SamaeTerminusCylinderTrack *page;                  // nil if icons move by themselves
 @property (nonatomic) NSArray<SamaeTerminusCylinderTrack *> *icons;      // in the order given; nil if only the page moves
 @property (nonatomic) NSUInteger keyframes;
+@property (nonatomic) BOOL tilts;                      // some edge is ever not upright or level
 @end
 
-// Effects are named "author/effect", or just "effect" for Cyanide's own.
+// Effects are named "author/effect", or just "effect" for Cylinder's own.
 NSArray<NSString *> *SamaeTerminusCylinderAllEffects(void);
 NSString *SamaeTerminusCylinderEffectTitle(NSString *effect);
 NSString *SamaeTerminusCylinderEffectAuthor(NSString *effect);

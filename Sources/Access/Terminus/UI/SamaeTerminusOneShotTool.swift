@@ -212,16 +212,16 @@ struct SamaeTerminusOneShotTool: View {
             .themedCard()
 
             Section {
-                Stepper(value: $homeExtraLeft, in: 0...300) {
+                Stepper(value: $homeExtraLeft, in: -40...300) {
                     LabeledContent(L("Home extra left"), value: "\(homeExtraLeft) pt")
                 }
-                Stepper(value: $homeExtraRight, in: 0...300) {
+                Stepper(value: $homeExtraRight, in: -40...300) {
                     LabeledContent(L("Home extra right"), value: "\(homeExtraRight) pt")
                 }
-                Stepper(value: $homeExtraTop, in: 0...400) {
+                Stepper(value: $homeExtraTop, in: -40...400) {
                     LabeledContent(L("Home extra top"), value: "\(homeExtraTop) pt")
                 }
-                Stepper(value: $homeExtraBottom, in: 0...400) {
+                Stepper(value: $homeExtraBottom, in: -40...400) {
                     LabeledContent(L("Home extra bottom"), value: "\(homeExtraBottom) pt")
                 }
                 Stepper(value: $dockExtraLeft, in: 0...200) {
@@ -260,7 +260,7 @@ struct SamaeTerminusOneShotTool: View {
             } header: {
                 Text(L("Home Layout Extras"))
             } footer: {
-                Text(L("Adds padding around the Home Screen and Dock and scales icons. A respring restores the stock layout."))
+                Text(L("Adds padding around the Home Screen and Dock and scales icons. Negative Home extra values move icons toward the edge; they stop before leaving the screen. A respring restores the stock layout."))
             }
             .themedCard()
         }

@@ -1,5 +1,22 @@
 # Samae changelog
 
+## 3.8.9 (2026-12-31)
+
+Terminus and tweak fixes from Cyanide-terminus after 3.8.8 (`8301691` through beta-9).
+
+- **RemoteCall safety.** When Terminus is the active route, the iOS 26 legacy RemoteCall engine is refused for every process, SpringBoard included. Without a named Duo target the old engine would have written the A13 `task_exc_guard` offset and armed threads with iOS 26 layout offsets. SpringBoard tweaks now fail closed on builds without a Duo target instead.
+- **iPhone 12 on the iOS 27 release builds.** `iPhone13,1`–`iPhone13,4` on `24A435` and `24A437` alias the byte-identical `24A446` RemoteCall target, and the iPhone 12 Duo target selects through the same build alias. The support matrix admits eight more pairs by default (161 supported, 11 Experimental).
+- **Hide Home Bar without a respring.** On iOS 27 the bar's height comes from `MTLumaDodgePillSettings`; Samae sets the phone and iPad heights to 0 in SpringBoard, relayouts the Lock Screen affordance, and restores both in session. The old MaterialKit page-zeroing path and the unused kernel file-page zero helper are removed.
+- **Negative Home Screen margins.** Home Layout Extras accepts negative Home extra values down to -40 pt and clamps them so the top row stays under the status bar, the sides keep 8 pt and the bottom labels stay above the search button. The per-page fallback refuses outward movement because it cannot read the stock margins.
+- **A13 Powercuff and CarPlay without Siri.** The A13 legacy path opens named per-process sessions for CarPlay and thermalmonitord. thermalmonitord targets its main thread, and Powercuff skips the Duo thread override there. The device-tweaks UI offers both tools whenever a named session route exists.
+- **Cylinder updates.** Cylinder takes the Cylinder-Reborn v1.2.1 engine: it finds every Home Screen view, reads the real cell grid, defers per-page icon work until a swipe starts, handles tilted effects and restores edge antialiasing, with the faster flick path. The Suck script clamps before the square root and icon_random guards a one-icon list; scripts update to upstream commit `bb6198e9`.
+- **Not ported:** Cyanide's own UI, localization, log-color and LiveWP/Gravity Lite work, plus commits that depend on its separate architecture. Samae's Live Tweaks are Duo-only, so the A13 Live Tweaks removal does not apply.
+- **Device validation:** compile and static checks only; no physical device was available. Terminus tweaks remain experimental.
+
+## Build
+
+- Version **3.8.9 (34)**, arm64e.
+
 ## 3.8.8 (2026-12-31)
 
 JinSB 1.0.14 runtime safety and speed fix for Samae Native Runtime.

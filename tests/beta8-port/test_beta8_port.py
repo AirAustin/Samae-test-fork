@@ -124,14 +124,14 @@ profile = json.loads(text(ROOT / "tools/terminus/device_profiles/iphone16,1-24b1
 check(profile.get("runtime_validated") is True,
       "the iPhone 15 Pro 24B156 profile is marked runtime validated")
 matrix = text(ROOT / "SUPPORT-MATRIX.md")
-check("| Supported | 153 |" in matrix and "| Experimental | 19 |" in matrix,
-      "the support matrix reflects the two newly admitted iPhone 12 pairs")
+check("| Supported | 161 |" in matrix and "| Experimental | 11 |" in matrix,
+      "the support matrix reflects the admitted iPhone 12 build pairs")
 
 # Release metadata.
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.8.8"' in project
-      and 'CURRENT_PROJECT_VERSION: "33"' in project,
-      "project version is 3.8.8 (33)")
+check('MARKETING_VERSION: "3.8.9"' in project
+      and 'CURRENT_PROJECT_VERSION: "34"' in project,
+      "project version is 3.8.9 (34)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.8.0 (" in changelog,
       "CHANGELOG has the 3.8.0 entry")

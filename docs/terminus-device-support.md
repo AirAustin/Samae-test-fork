@@ -33,7 +33,7 @@ Samae therefore keeps the current core rather than importing that rewrite.
   There are **560 profile records** in `tools/terminus/device_profiles/` and
   **11 sealed HWX templates** in `Engine/Resources/`. The generated
   [support matrix](../SUPPORT-MATRIX.md) currently classifies:
-  **153** pairs as admitted by default, **19** as Experimental, **383** beta
+  **161** pairs as admitted by default, **11** as Experimental, **383** beta
   pairs as kernel/file-tools only, and **5** as blocked before a carrier plan.
 - **Experimental Terminus.** When a device has a manifest profile with a
   supported ANE plan but is not on the default allowlist, Settings → Access
@@ -50,6 +50,12 @@ Samae therefore keeps the current core rather than importing that rewrite.
   kernelcache and RemoteCall target with the iPhone 12 and 12 Pro, and are
   admitted by default. The iPhone 13 Pro Max `24A446` and iPhone 15 Pro
   `24B156` profiles carry their upstream device-validation records.
+- **iPhone 12 on 27.0 RC/R1 (`24A435`/`24A437`):** the four iPhone 12 models
+  alias the byte-identical `24A446` kernel and RemoteCall target, so those
+  eight build pairs are admitted by default as well. When Terminus is the
+  active route, the old iOS 26 RemoteCall engine is refused for every process
+  including SpringBoard; a process without a named Duo session fails closed
+  instead of using the legacy offsets.
 - **iPhone 11 on 27.2:** build `24B120`, the OTA build, reads the `24B119`
   kernelcache and offsets. **iPhone 16 Pro Max (`iPhone17,2`)** on 27.2 beta 2
   (`24B5089g`) has a runtime-validated RemoteCall target and supports tweaks.
@@ -128,8 +134,9 @@ Samae therefore keeps the current core rather than importing that rewrite.
   `UIBackgroundModes=audio` are required while minimized. Terminus permits one
   SpringBoard session per Samae launch; stopping live mode uses it up, and
   force-quitting while it runs can freeze SpringBoard. CarPlay/Powercuff use
-  named target sessions and need the Duo engine; A13 legacy supports
-  SpringBoard-only FastLockX/Carrier Alias.
+  named target sessions through the Duo engine where available and the A13
+  legacy named-process path on A13; A13 legacy also supports SpringBoard-only
+  FastLockX/Carrier Alias.
 - **Tweak Sources:** user-added source addresses serve the Samae
   `source_template` format (`source.json` plus packages with `script` and
   `prefs`). The native source manager fetches, validates and caches packages.
@@ -167,10 +174,15 @@ Samae therefore keeps the current core rather than importing that rewrite.
   Coefficient in one SpringBoard session. Turning a selection off puts that
   tweak back when its journal entry is still held. **Home Layout Extras**
   applies Home Screen and Dock padding plus per-icon scaling from the same
-  tool, in its own SpringBoard session. A respring restores both.
+  tool, in its own SpringBoard session. Negative Home margins move icons
+  outward and stop before the status bar, the screen edge and the bottom
+  labels; the per-page fallback refuses outward movement. A respring restores
+  both.
 - The Terminus Extras page adds SBCustomizer, App Switcher Grid, iPad Dock,
   Locked App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and JIT
-  Enabler.
+  Enabler. On iOS 27 Hide Home Bar sets the MTLumaDodgePillSettings heights
+  and relayouts the Lock Screen bar without a respring; it restores both in
+  session and otherwise lasts until the next respring.
 - The KASLR search caps iPhone 16/16 Plus/16e at 2560 MB, caps other 8 GB
   phones at 5 GB where no explicit limit exists, and releases up to 256 MB
   faster under memory pressure.

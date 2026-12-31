@@ -93,7 +93,7 @@ final class SamaeTerminusExtrasModel: ObservableObject {
             var error: NSString?
             let ok = SamaeTerminusApplyHideHomeBar(enabled, &error)
             return ok
-                ? (true, enabled ? L("Hide Home Bar applied. Respring to refresh SpringBoard.") : L("Home Bar restore queued. Respring to refresh SpringBoard."))
+                ? (true, enabled ? L("Home bar hidden until the next respring.") : L("The home bar is back."))
                 : (false, (error as String?) ?? "The Home Bar tweak failed.")
         }
     }
@@ -316,7 +316,7 @@ struct SamaeTerminusExtrasTool: View {
             } header: {
                 Text(L("SpringBoard Extras"))
             } footer: {
-                Text(L("App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar changes a system asset and may need a respring."))
+                Text(L("App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar works immediately and lasts until the next respring."))
             }
             .themedCard()
             .disabled(model.busy || !app.isTerminusUser)
