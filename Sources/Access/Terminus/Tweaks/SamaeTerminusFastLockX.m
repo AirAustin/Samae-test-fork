@@ -1298,10 +1298,20 @@ static const char *const kFastLockXNativeJS =
     "var _flxLastDismissMs = 0;\n"
     "var _flxLastPulseMs = 0;\n"
     "var _flxPulseWaitingOn = false;\n"
-    // A cover sheet is also Notification Centre, so presentation alone
-    // must not start a lock cycle. Allow only one dismissal per observed lock.
-    "var _flxLastLocked = false;\n"
+    // A presented Notification Centre can report isUILocked on some builds.
+    // Arm only after an observed screen-off/wake cycle, never on a cover-sheet event.
+    "var _flxSawScreenOff = false;\n"
+    "var _flxSawLockedOff = false;\n"
+    "var _flxSawUnauthed = false;\n"
+    "var _flxWakeMs = 0;\n"
     "var _flxLockCycleArmed = false;\n"
+    "function _flxResetCycle() {\n"
+    "  _flxSawScreenOff = false; _flxSawLockedOff = false; _flxSawUnauthed = false;\n"
+    "  _flxWakeMs = 0; _flxLockCycleArmed = false; _flxPulseWaitingOn = false;\n"
+    "}\n"
+    "function _flxKnownBool(value) {\n"
+    "  return value === true || value === false || value === 0 || value === 1;\n"
+    "}\n"
     "function _flxStillLocked() {\n"
     "  var l = false;\n"
     "  if (mgr) { try { if (mgr.isUILocked) l = true; } catch(e) {} }\n"
@@ -1316,39 +1326,41 @@ static const char *const kFastLockXNativeJS =
     "  return false;\n"
     "}\n"
     "function flxTick() {\n"
-    "  var lockValue;\n"
+    "  var lockValue, screenOffValue;\n"
     "  if (mgr) { try { lockValue = mgr.isUILocked; } catch(e) {} }\n"
-    "  if (lockValue !== true && lockValue !== false && lockValue !== 0 && lockValue !== 1) {\n"
-    "    _flxLockCycleArmed = false;\n"
-    "    _flxPulseWaitingOn = false;\n"
-    "    return 'unknown-lock-state';\n"
-    "  }\n"
-    "  var locked = !!lockValue;\n"
-    "  if (locked && !_flxLastLocked) _flxLockCycleArmed = true;\n"
-    "  _flxLastLocked = locked;\n"
+    "  if (!_flxKnownBool(lockValue)) { _flxResetCycle(); return 'unknown-lock-state'; }\n"
+    "  if (env) { try { screenOffValue = env.isInScreenOffMode; } catch(e) {} }\n"
+    "  if (!_flxKnownBool(screenOffValue)) { _flxResetCycle(); return 'unknown-screen-state'; }\n"
+    "  var locked = !!lockValue, screenOff = !!screenOffValue;\n"
+    "  var now = Date.now(), authed = _flxAuthed();\n"
     "  var presented = false;\n"
     "  if (csMgr) { try { presented = !!(csMgr.isPresented || csMgr.isCoverSheetPresented); } catch(e) {} }\n"
-    "  if (!locked && !presented) _flxLockCycleArmed = false;\n"
-    "  if (!_flxLockCycleArmed) {\n"
-    "    _flxPulseWaitingOn = false;\n"
-    "    return 'unlocked';\n"
-    "  }\n"
-    "  var screenOff = false;\n"
-    "  if (env) { try { screenOff = !!env.isInScreenOffMode; } catch(e) {} }\n"
+    // Screen-off is the only event allowed to establish a new cycle.
     "  if (screenOff) {\n"
-    "    _flxPulseWaitingOn = false;\n"
+    "    if (!_flxSawScreenOff) { _flxResetCycle(); _flxSawScreenOff = true; }\n"
+    "    if (locked) _flxSawLockedOff = true;\n"
+    "    if (locked && !authed) _flxSawUnauthed = true;\n"
     "    return 'screen-off';\n"
     "  }\n"
-    "  var now = Date.now();\n"
-    "  if (_flxAuthed()) {\n"
+    "  if (_flxSawScreenOff) {\n"
+    "    _flxSawScreenOff = false;\n"
+    "    _flxLockCycleArmed = (_flxSawLockedOff || locked) && (locked || presented);\n"
+    "    _flxSawLockedOff = false; _flxWakeMs = now;\n"
+    "  }\n"
+    // Disarm if the user left the lock screen or the wake window has expired.
+    "  if ((!locked && !presented) || now < _flxWakeMs || now - _flxWakeMs > 8000) _flxResetCycle();\n"
+    "  if (!_flxLockCycleArmed) { _flxResetCycle(); return 'unlocked'; }\n"
+    "  if (!authed && locked) _flxSawUnauthed = true;\n"
+    "  var unlocking = false;\n"
+    "  if (mgr) { try { unlocking = !!mgr.isUIUnlocking; } catch(e) {} }\n"
+    "  if (unlocking) { _flxResetCycle(); return 'already-unlocking'; }\n"
+    "  if (authed) {\n"
     "    _flxPulseWaitingOn = false;\n"
-    "    var unlocking = false;\n"
-    "    if (mgr) { try { unlocking = !!mgr.isUIUnlocking; } catch(e) {} }\n"
-    // A user-initiated swipe is already handling this lock cycle.
-    "    if (unlocking) { _flxLockCycleArmed = false; return 'already-unlocking'; }\n"
+    // Do not act on an authentication state that was already true at lock/wake.
+    "    if (!_flxSawUnauthed) { _flxResetCycle(); return 'no-fresh-auth'; }\n"
     "    if ((now - _flxLastDismissMs) >= 220) {\n"
     // Consume this lock cycle before invoking any dismissal (including failures).
-    "      _flxLockCycleArmed = false;\n"
+    "      _flxResetCycle();\n"
     "      _flxLastDismissMs = now;\n"
     "      if (invIntent3) { try { invIntent3.invoke(); } catch(e) {} }\n"
     "      if (_flxStillLocked() && invUnlock) { try { invUnlock.invoke(); } catch(e) {} }\n"
@@ -1686,6 +1698,15 @@ static bool flx_install_native_auto_unlock_engine(uint64_t manager,
         if (utf8) remote_read_string(utf8, stateBuf, sizeof(stateBuf));
     }
 
+    // Unsupported state signals must not appear as a successfully armed engine.
+    if (!stateBuf[0] || strcmp(stateBuf, "unknown-lock-state") == 0 ||
+        strcmp(stateBuf, "unknown-screen-state") == 0) {
+        log_user("[FLX] Auto-dismiss unavailable: initial lock/wake state could not be verified (%s).\n",
+                 stateBuf[0] ? stateBuf : "unknown");
+        flx_release_remote_object(jsCtx);
+        return false;
+    }
+
     FastLockXInvocationArg tickArgs[] = {
         { &emptyArr, sizeof(emptyArr) },
     };
@@ -1784,7 +1805,7 @@ bool SamaeTerminusFastLockXEnableAlwaysOnInSession(SamaeTerminusFastLockXConfig 
             return false;
         }
         gFastLockXAlwaysOnApplied = true;
-        log_user("[FLX] FastLockX Always On enabled (native Face ID auto-scroll engine; instant dismiss on authentication).\n");
+        log_user("[FLX] FastLockX Always On enabled (screen-off/wake cycle and fresh authentication required).\n");
         return true;
     }
 

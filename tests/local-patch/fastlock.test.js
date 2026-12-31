@@ -24,71 +24,119 @@ function newEngine({ failing = false, pulse = false } = {}) {
         Date:{now(){return now}} };
     vm.createContext(c); vm.runInContext(js, c);
     return {mgr, csMgr, userAuth, env,
-        tick(){now += 500; return vm.runInContext('flxTick()',c)},
+        tick(ms=500){now += ms; return vm.runInContext('flxTick()',c)},
         calls(){return calls}, pulseCalls(){return pulseCalls} };
 }
 
-// A presented cover sheet when already unlocked is Notification Centre.
+function sleepLocked(e, authed=false) {
+    e.mgr.isUILocked = true;
+    e.csMgr.isPresented = true;
+    e.env.isInScreenOffMode = true;
+    e.userAuth.isAuthenticated = authed;
+    assert.equal(e.tick(), 'screen-off');
+    e.env.isInScreenOffMode = false;
+}
+
+// Notification Centre when already unlocked, even if its presentation says locked.
 const fresh = newEngine({pulse:true});
 fresh.csMgr.isPresented = true;
+fresh.mgr.isUILocked = true;
+fresh.userAuth.isAuthenticated = true;
+for(let i=0;i<5;i++) assert.equal(fresh.tick(), 'unlocked');
+fresh.userAuth.isAuthenticated = false;
+assert.equal(fresh.tick(), 'unlocked');
 fresh.userAuth.isAuthenticated = true;
 assert.equal(fresh.tick(), 'unlocked');
 assert.equal(fresh.calls(), 0);
-fresh.userAuth.isAuthenticated = false;
-assert.equal(fresh.tick(), 'unlocked');
 assert.equal(fresh.pulseCalls(), 0);
 
-// A real lock, screen off -> awake -> Face ID -> dismissal.
+// Actual screen-off, wake, authenticated dismissal, then Notification Centre.
 const a = newEngine();
-a.mgr.isUILocked = true;
-a.csMgr.isPresented = true;
-a.env.isInScreenOffMode = true;
-assert.equal(a.tick(), 'screen-off');
-assert.equal(a.calls(), 0);
-a.env.isInScreenOffMode = false;
+sleepLocked(a);
 assert.equal(a.tick(), 'waiting-auth');
-assert.equal(a.calls(), 0);
-a.mgr.isUILocked = false; // authenticated while sheet is still presented
+a.mgr.isUILocked = false;
 a.userAuth.isAuthenticated = true;
 assert.equal(a.tick(), 'authed-dismiss');
 assert.equal(a.calls(), 1);
 a.csMgr.isPresented = true;
+a.mgr.isUILocked = true;
 for(let i=0;i<5;i++) assert.equal(a.tick(), 'unlocked');
 assert.equal(a.calls(), 1);
-a.mgr.isUILocked = true;
-a.userAuth.isAuthenticated = false;
+sleepLocked(a);
 assert.equal(a.tick(), 'waiting-auth');
 a.userAuth.isAuthenticated = true;
 assert.equal(a.tick(), 'authed-dismiss');
 assert.equal(a.calls(), 2);
 
-// If dismissal fails, the same observed lock must not repeatedly dismiss.
+// An authenticated wake without a newly observed unauthenticated state never dismisses.
+const stale = newEngine();
+sleepLocked(stale, true);
+assert.equal(stale.tick(), 'no-fresh-auth');
+assert.equal(stale.calls(), 0);
+
+// Fast authentication can happen before the first awake tick if the device was
+// unauthenticated during the actual screen-off interval.
+const fast = newEngine();
+sleepLocked(fast);
+fast.userAuth.isAuthenticated = true;
+assert.equal(fast.tick(), 'authed-dismiss');
+assert.equal(fast.calls(), 1);
+
+// Failed dismissals must never repeat during the same wake cycle.
 const b = newEngine({failing:true});
-b.mgr.isUILocked = true;
-b.csMgr.isPresented = true;
+sleepLocked(b);
 b.userAuth.isAuthenticated = true;
 assert.equal(b.tick(), 'authed-dismiss');
 for(let i=0;i<5;i++) assert.equal(b.tick(), 'unlocked');
 assert.equal(b.calls(), 1);
 
-// A manual unlock in progress consumes the cycle, preventing competition.
+// Manual unlock consumes the cycle, even if opening Notification Centre later
+// makes the lock flag true.
 const m = newEngine();
-m.mgr.isUILocked = true;
+sleepLocked(m);
 assert.equal(m.tick(), 'waiting-auth');
 m.userAuth.isAuthenticated = true;
 m.mgr.isUIUnlocking = true;
 assert.equal(m.tick(), 'already-unlocking');
 m.mgr.isUIUnlocking = false;
-m.mgr.isUILocked = false;
+m.mgr.isUILocked = true;
 m.csMgr.isPresented = true;
 assert.equal(m.tick(), 'unlocked');
 assert.equal(m.calls(), 0);
 
-// Unknown lock status fails closed.
+// Manual dismissal observed without the unlocking flag also clears stale state.
+const leave = newEngine();
+sleepLocked(leave);
+assert.equal(leave.tick(), 'waiting-auth');
+leave.mgr.isUILocked = false;
+leave.csMgr.isPresented = false;
+assert.equal(leave.tick(), 'unlocked');
+leave.mgr.isUILocked = true;
+leave.csMgr.isPresented = true;
+leave.userAuth.isAuthenticated = true;
+assert.equal(leave.tick(), 'unlocked');
+assert.equal(leave.calls(), 0);
+
+// No dismissal from an expired wake window.
+const late = newEngine();
+sleepLocked(late);
+assert.equal(late.tick(), 'waiting-auth');
+late.userAuth.isAuthenticated = true;
+assert.equal(late.tick(8500), 'unlocked');
+assert.equal(late.calls(), 0);
+
+// Unknown device state fails closed.
 const u = newEngine();
 u.mgr.isUILocked = undefined;
 u.csMgr.isPresented = true;
 u.userAuth.isAuthenticated = true;
 assert.equal(u.tick(), 'unknown-lock-state');
 assert.equal(u.calls(), 0);
-console.log('FastLock: six regression scenarios passed.');
+const screen = newEngine();
+screen.env.isInScreenOffMode = undefined;
+screen.mgr.isUILocked = true;
+screen.csMgr.isPresented = true;
+screen.userAuth.isAuthenticated = true;
+assert.equal(screen.tick(), 'unknown-screen-state');
+assert.equal(screen.calls(), 0);
+console.log('FastLock: ten regression scenarios passed.');
