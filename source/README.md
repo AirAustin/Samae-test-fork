@@ -5,9 +5,13 @@ This folder is the source of the JavaScript tweaks bundled with Samae:
 - ClearDock
 - LabelFade
 - NoPageDots
+- Facebook Plus Lite (Facebook)
+- YouTube Lite (YouTube)
+- X Lite (X)
+- TikTok Lite (TikTok)
 
 The package identifiers use the `com.hitori.samae` prefix and the source is named Samae. The JavaScript and
-package descriptions come from [JinSB](https://github.com/34306/jinsb) by 34306, used with permission.
+package descriptions come from [JinSB](https://github.com/34306/jinsb) by 34306, used with permission. The app tweaks credit their upstream sources in each package.
 
 Rebuild the copy that ships in the app with:
 

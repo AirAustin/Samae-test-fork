@@ -90,14 +90,35 @@ check("krw_ext.h" not in kernel and "sandbox_token.h" not in kernel
       "kernel adapter no longer opens its own Terminus session")
 hook_m = text(RUNTIME / "Hook.m")
 inject_m = text(RUNTIME / "Inject.m")
-check('#define SAMAENATIVE_RUNTIME_VERSION @"1.0.14"' in text(RUNTIME / "SamaeNativeBundle.h")
+pump_m = text(RUNTIME / "Pump.m")
+check('#define SAMAENATIVE_RUNTIME_VERSION @"2.0"' in text(RUNTIME / "SamaeNativeBundle.h")
       and "DM_HELD" in hook_m and "gate_returns();" in hook_m
       and "char cname[64], sel[768], types[224]" in hook_m
-      and "g_lost" in hook_m and "SpringBoard ran on by itself during a call" in hook_m,
-      "JinSB 1.0.14's held-exception and gate-return hook fix is ported")
-check("usleep(3000)" in inject_m and "if (slot) seen = (int)(slot - ks);" in inject_m
-      and "g_ncand < 3" in inject_m and "the lock was held for" in inject_m,
-      "JinSB 1.0.14's shorter injection lock hold is ported")
+      and "g_lost" in hook_m and "SpringBoard ran on by itself during a call" in hook_m
+      and "RL_APP_ENGINE" in hook_m and "RL_EP" in hook_m
+      and "rl_hook_filter(" in hook_m and "rl_filter_set(" in hook_m,
+      "JinSB 2.0's held-exception hook fix, app-engine mode and filters are ported")
+check("OPT_IDLE" in inject_m and "swapDepth" in inject_m
+      and "slice_ok()" in inject_m and "g_ncand < 3" in inject_m
+      and "usleep(3000)" in inject_m and "the lock was held for" in inject_m
+      and "inj_state_flags(" in inject_m and "inj_target_alive(" in inject_m
+      and "if (now - t0 > 1000000000ull)" in pump_m,
+      "JinSB 2.0's shorter injection lock, CPU-time fix, slice check and app pump liveness are ported")
+for name in ("AppInject.h", "AppInject.m", "AppsUI.m"):
+    check((RUNTIME / name).is_file(), "JinSB 2.0 app-target runtime file exists: " + name)
+app_engine = RUNTIME / "AppEngine"
+check((app_engine / "AppEngine1.h").is_file()
+      and (app_engine / "AE1_Inject.m").is_file()
+      and (app_engine / "AppEngine2.h").is_file()
+      and (app_engine / "AE2_Hook.m").is_file()
+      and (app_engine / "AppEngine3.h").is_file()
+      and (app_engine / "AE3_Script.m").is_file(),
+      "three isolated copies of the native engine are compiled for app targets")
+check('extern int ae##n##_inject_bootstrap' in text(RUNTIME / "AppInject.m")
+      and "rl_app_icon" in text(RUNTIME / "Bridge.m")
+      and "inject_app_channel" in text(RUNTIME / "Inject.m")
+      and "if (now - t0 > 1000000000ull)" in pump_m,
+      "app targets use their own engine state, channel and liveness checks")
 check("samaeNativeResourceBundle()" in sources_m
       and "samaeNativeResourceBundle()" in text(RUNTIME / "Respring.m")
       and "samaeNativeOwnHeader()" in text(RUNTIME / "TweakRT.m")
@@ -260,13 +281,14 @@ with tempfile.TemporaryDirectory() as td:
           "source_template builds with the Samae source tool")
 
 # Attribution.
-check("Tag: 1.0.14" in notice and "4c60d89" in notice
+check("Tag: 2.0" in notice and "83559cc" in notice
       and "Samae's single, newer Terminus engine" in notice
       and "Not copied from JinSB" in notice
       and "not a claim that those parts are GPL" in notice
       and "Atria: GPL-3.0" in notice
+      and "Facebook Plus Lite" in notice
       and "SamaeNativeRuntime" in notice,
-      "the JinSB notice records the single-engine integration and permission")
+      "the JinSB notice records the 2.0 single-engine integration and permission")
 check("JinSB native runtime, source format and tweaks" in notices
       and "Sources/Access/SamaeNative" in notices
       and "not copied" in notices
@@ -283,22 +305,28 @@ check("No second Terminus" in doc and "SamaeNativeKernel" in doc
 # Release metadata.
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
 latest = changelog["versions"][0]
-check(latest["version"] == "3.8.9"
-      and "Cylinder-Reborn" in json.dumps(latest, ensure_ascii=False)
-      and "MTLumaDodgePillSettings" in json.dumps(latest, ensure_ascii=False)
-      and "iPhone 12" in json.dumps(latest, ensure_ascii=False)
+check(latest["version"] == "3.9.0"
+      and "JinSB 2.0" in json.dumps(latest, ensure_ascii=False)
+      and "Apps" in json.dumps(latest, ensure_ascii=False)
+      and "Facebook Plus Lite" in json.dumps(latest, ensure_ascii=False)
+      and "27.0–27.2.1" in json.dumps(latest, ensure_ascii=False)
       and latest["items"],
-      "in-app release notes list 3.8.9's Cyanide-terminus fixes")
-check("# Samae 3.8.9" in latest["notes"] and "3.8.9 (34)" in latest["notes"],
-      "3.8.9 notes carry the build number")
+      "in-app release notes list 3.9.0's JinSB 2.0 app tweaks and UI gate")
+check("# Samae 3.9.0" in latest["notes"] and "3.9.0 (35)" in latest["notes"],
+      "3.9.0 notes carry the build number")
+prior = next(v for v in changelog["versions"] if v["version"] == "3.8.9")
+check("Cylinder-Reborn" in json.dumps(prior, ensure_ascii=False)
+      and "MTLumaDodgePillSettings" in json.dumps(prior, ensure_ascii=False),
+      "3.8.9 still lists its Cyanide-terminus fixes")
 prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.8.9" in text(ROOT / "CHANGELOG.md")
-      and "source-3.8.9-blue" in readme
-      and 'MARKETING_VERSION: "3.8.9"' in project
-      and 'CURRENT_PROJECT_VERSION: "34"' in project,
-      "source version is 3.8.9 (34)")
+check("## 3.9.0" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.0-blue" in readme
+      and "What’s new in 3.9.0" in readme
+      and 'MARKETING_VERSION: "3.9.0"' in project
+      and 'CURRENT_PROJECT_VERSION: "35"' in project,
+      "source version is 3.9.0 (35)")
 
 raise SystemExit(0 if ok else 1)

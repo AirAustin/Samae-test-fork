@@ -38,6 +38,12 @@ if command -v python3 >/dev/null 2>&1 && [ -f tools/make_source.py ] && [ -d sou
     Sources/Access/SamaeNative/runtime/default_source.json >/dev/null
 fi
 
+# The per-app native engines are generated copies of the runtime sources. Keep
+# their prefixed symbols in sync before compiling them into the app.
+if command -v python3 >/dev/null 2>&1 && [ -f tools/make_app_engine.py ]; then
+  python3 tools/make_app_engine.py >/dev/null
+fi
+
 xcodebuild -project Samae.xcodeproj -scheme Samae \
   -configuration Release -sdk iphoneos ARCHS=arm64e \
   -destination 'generic/platform=iOS' \

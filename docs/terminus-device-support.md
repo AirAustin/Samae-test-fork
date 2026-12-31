@@ -39,6 +39,11 @@ Samae therefore keeps the current core rather than importing that rewrite.
   supported ANE plan but is not on the default allowlist, Settings → Access
   offers an opt-in. A run can fail or restart the iPhone; the normal Run
   Terminus confirmation and the A18/M4 manual-start rule still apply.
+- **UI visibility.** Terminus access actions, every Terminus tool group,
+  Tweak Sources and Samae Native Runtime are shown only on iOS **27.0–27.2.1**.
+  On iOS 26 and iOS 27.3+ they are hidden and the app keeps its normal
+  non-Terminus routes. The hard C gate in `Kernel/os_version_gate.h` enforces
+  the same range even if a tool is opened another way.
 - **iPhone 16 family on 27.2 and 27.2.1:** the engine now uses a write method
   that works there and needs less memory while acquiring kernel access.
   iPhone 16 on 27.2.1 uses the corrected two-map zero carrier, and the KASLR

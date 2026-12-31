@@ -83,16 +83,6 @@ struct ToolsView: View {
                         title: L("Camera"), detail: L("Hidden camera switches"),
                         destination: AnyView(SpringBoardTool(domains: [.camera], titleKey: "Camera", flatGroups: true))),
             ]),
-            ToolGroup(title: "Tweaks & Sources", tools: [
-                ToolDef(icon: "tray.and.arrow.down.fill", tint: .indigo,
-                        title: L("Tweak Sources"),
-                        detail: L("Native JavaScript sources in the Samae source format"),
-                        destination: AnyView(SamaeNativeSourcesTool())),
-                ToolDef(icon: "bolt.fill", tint: .pink,
-                        title: L("Samae Native Runtime"),
-                        detail: L("Opt-in native hooks: MilkyWay, Atria, DuoMirror and more"),
-                        destination: AnyView(SamaeNativeTool())),
-            ]),
             ToolGroup(title: "Software Updates", tools: [
                 ToolDef(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
                         title: L("Software Updates"), detail: L("Software update and beta controls"),
@@ -121,6 +111,26 @@ struct ToolsView: View {
             ]),
             ToolGroup(title: "Utilities", tools: []),
         ]
+        // Tweak Sources and Samae Native Runtime both run through the
+        // Terminus/native engine, which is available only on iOS 27.0 through
+        // 27.2.1. Do not advertise either entry on any other iOS version.
+        if SamaeTerminusAccess.isSupported {
+            let nativeGroup = ToolGroup(title: "Tweaks & Sources", tools: [
+                ToolDef(icon: "tray.and.arrow.down.fill", tint: .indigo,
+                        title: L("Tweak Sources"),
+                        detail: L("Native JavaScript sources in the Samae source format"),
+                        destination: AnyView(SamaeNativeSourcesTool())),
+                ToolDef(icon: "bolt.fill", tint: .pink,
+                        title: L("Samae Native Runtime"),
+                        detail: L("Opt-in native hooks: SpringBoard and app tweaks"),
+                        destination: AnyView(SamaeNativeTool())),
+            ])
+            if let index = all.firstIndex(where: { $0.title == "Software Updates" }) {
+                all.insert(nativeGroup, at: index)
+            } else {
+                all.append(nativeGroup)
+            }
+        }
         if model.isTerminusUser {
             let terminusGroups = [
                 ToolGroup(title: "SpringBoard Tweaks", tools: [

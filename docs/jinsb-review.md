@@ -1,7 +1,7 @@
 # JinSB integration and Samae Native Runtime
 
 Initially reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
-(`6a774cb`); the native runtime is now updated to tag **1.0.14** (`4c60d89`). The project describes iOS 27.0–27.2.1 and the betas from
+(`6a774cb`); the native runtime is now updated to tag **2.0** (`83559cc`). The project describes iOS 27.0–27.2.1 and the betas from
 27.0 beta 3 to 27.2.
 
 ## 3.8.7: one Terminus, Samae naming, native sources
@@ -84,6 +84,49 @@ tweaks were untouched. Both files are ported into
   only. The freeze scenario addressed by 1.0.14 still needs a physical device
   to confirm.
 
+## 3.9.0: JinSB 2.0 app targets and injector safety
+
+JinSB tag **2.0** (`83559cc`) adds tweaks inside ordinary apps and further
+injection safety. Samae carries the runtime and source format, not JinSB's
+Terminus tree or its native Cylinder.
+
+- **App-target engine.** `AppInject` and `AppsUI` add an **Apps** tab to the
+  native runtime. After SpringBoard is injected, it can enter Facebook,
+  YouTube, X or TikTok and run the packages installed for that app. Three
+  generated copies of Pump, Inject, Bridge, Hook, TweakRT and Script live in
+  `runtime/AppEngine`, each with `RL_EP`/`RL_APP_ENGINE` symbol prefixes and
+  state. The host app's own hooks are unchanged, and the app's tweaks last
+  until that app is closed.
+- **Script API and sources.** Scripts gain `always()` for a constant answer
+  and `filter()` for an `NSPredicate` over an array argument. A package with
+  `"app": "<bundle id>"` is loaded only in that app's engine. The built-in
+  source adds Facebook Plus Lite 1.1, YouTube Lite 1.0, X Lite 1.0 and
+  TikTok Lite 1.0; `ready_made` installs those packages on first use. The
+  SpringBoard tweak list and its switches skip app packages, and
+  `tools/make_source.py`, `source_template/` and `Sources.h` carry the field.
+- **Injector safety.** The helper thread is marked `TH_OPT_IDLE` while the
+  task lock is held, so `proc_pid_rusage` cannot freeze the phone during the
+  exception-port swap. The stack depth of the last successful swap is saved
+  in defaults. Injection refuses a build whose arm64e slice differs from the
+  iPhone's system binaries, checks only idle candidate threads, and stops a
+  target app while its threads are examined. The later 1a2378f change stops
+  busy and ending threads from being read. `inj_state_flags` handles the
+  plain-arm64 target state flags.
+- **Liveness and log bounds.** A pump waits for an app that is asleep in the
+  background, stopped apps are continued on failure, the app hook thread
+  notices when the target ends, and the SpringBoard pump notices a vanished
+  target. The log rotates after 4 MB to `samae_native_log_old.txt` and the
+  in-memory copy is capped.
+- **One engine.** App targets use the same Samae Native Kernel adapter and
+  Samae's single Terminus engine. JinSB's own Terminus, native Cylinder and
+  Lua copy remain absent.
+- **UI gate.** All Terminus tool groups, Tweak Sources and Samae Native
+  Runtime entries are shown only on iOS 27.0–27.2.1; the C kernel gate is
+  unchanged and remains the hard limit.
+
+Device validation was not possible. The app-target engine and the safety
+changes are covered by compile and static checks only.
+
 ## Permission and the two engines
 
 The native hook engine and Samae's Terminus core both use SpringBoard's
@@ -132,10 +175,13 @@ now been adopted on top of Samae's newer engine.
 | JinSB feature | Samae status |
 |---|---|
 | Native runtime / hooks | Adapted into the app and running on Samae's single Terminus engine. |
+| Apps / tweaks inside apps | Added in 3.9.0: the runtime's Apps tab injects app-target engines into Facebook, YouTube, X and TikTok. |
 | MilkyWay, DuoMirror, Dock5, 2nd, NetHUD, Atria | Included as native tweaks; enabled from the Samae Native Runtime panel. |
+| `always()` / `filter()` | Added in 3.9.0; `filter()` runs in app targets, `always()` works on every thread. |
+| App tweaks | Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite are installed from the Samae default source. |
 | Cylinder | Samae's existing implementation remains on RemoteCall for now; JinSB's duplicate native Cylinder and Lua copy were removed. |
 | Source format and source manager | Adopted as Samae's Tweak Sources format; `source_template/` and `source/` are included. |
-| ClearDock, LabelFade, NoPageDots | Included as built-in JavaScript source packages under the Samae source. |
+| ClearDock, LabelFade, NoPageDots | Included as SpringBoard JavaScript source packages under the Samae source. |
 | Tweak Sources UI | Samae's old RepoTweaks JSON-feed engine was removed; the native source manager/UI is used. |
 
 ## The runtime was deferred in 3.8.4 and 3.8.5

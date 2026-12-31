@@ -46,6 +46,21 @@ struct CreditsView: View {
             .init(name: "JinSB Terminus extensions", license: "GPL-3.0", url: "https://github.com/34306/jinsb"),
             .init(name: "JinSB native runtime, source format & tweaks", license: "By permission; Atria GPL-3.0", url: "https://github.com/34306/jinsb")
         ]),
+        .init(login: "shajon-dev", name: "S. SHAJON", projects: [
+            .init(name: "Facebook Plus", license: "GPL-3.0", url: "https://github.com/shajon-dev/Facebook-Plus")
+        ]),
+        .init(login: "PoomSmart", name: "PoomSmart", projects: [
+            .init(name: "YouTube-X", license: "", url: "https://github.com/PoomSmart/YouTube-X")
+        ]),
+        .init(login: "Tonwalter888", name: "Tonwalter888", projects: [
+            .init(name: "YouMod", license: "", url: "https://github.com/Tonwalter888/YouMod")
+        ]),
+        .init(login: "NeoFreeBird", name: "NeoFreeBird", projects: [
+            .init(name: "NeoFreeBird", license: "GPL-3.0", url: "https://github.com/NeoFreeBird/app")
+        ]),
+        .init(login: "BandarHL", name: "BandarHL", projects: [
+            .init(name: "BHTikTok", license: "", url: "https://github.com/BandarHL/BHTikTok")
+        ]),
         .init(login: "rooootdev", name: "roooot / ruter", projects: [
             .init(name: "blobswap", license: "GPL-3.0", url: "https://github.com/rooootdev/blobswap"),
             .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring"),

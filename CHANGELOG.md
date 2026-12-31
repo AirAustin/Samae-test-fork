@@ -1,5 +1,21 @@
 # Samae changelog
 
+## 3.9.0 (2026-12-31)
+
+JinSB 2.0 native runtime with tweaks inside apps, and a strict iOS 27.0–27.2.1 gate for every Terminus surface.
+
+- **Tweaks inside apps.** Samae Native Runtime now has JinSB 2.0's Apps tab. After SpringBoard is injected, choose Facebook, YouTube, X or TikTok and tap Inject to run installed source tweaks inside that app. Each entered app gets its own isolated engine copy (three per run), and the tweaks last until the app is closed.
+- **Built-in app tweaks.** The built-in source adds Facebook Plus Lite 1.1, YouTube Lite 1.0, X Lite 1.0 and TikTok Lite 1.0. The script API adds `always()` and `filter()`; `package.json` accepts an `app` bundle identifier, and `tools/make_source.py` and `source_template` carry it.
+- **Safer injection.** The runtime marks its sleeping helper thread `TH_OPT_IDLE` before taking the task lock, so an iOS CPU-time query cannot freeze the phone. It remembers the deepest stack slot where the lock swap last succeeded and checks that the app's arm64e slice matches the phone's system binaries. Entering an app now stops it while its threads are examined, arms only idle candidate threads, and handles a target that ends. Hook thread-state flags use `inj_state_flags` on arm64 targets.
+- **Smaller log.** The native log rotates at 4 MB to `samae_native_log_old.txt`; the in-memory log is capped at 1.5 MB.
+- **Terminus UI gate.** Samae now hides every Terminus tool group, the Tweak Sources entry and the Samae Native Runtime entry whenever the iOS version/build is outside 27.0–27.2.1. The C kernel gate remains the hard limit. iOS 26 and 27.3+ keep their non-Terminus access routes.
+- **Credits and notices.** JinSB 2.0, the app engine and the app tweak sources are credited in the notice, third-party notices, README and in-app credits.
+- **Device validation:** compile and static checks only; no physical device was available. The native runtime remains experimental and can freeze or restart SpringBoard or an app.
+
+## Build
+
+- Version **3.9.0 (35)**, arm64e.
+
 ## 3.8.9 (2026-12-31)
 
 Terminus and tweak fixes from Cyanide-terminus after 3.8.8 (`8301691` through beta-9).

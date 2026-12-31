@@ -61,7 +61,7 @@ struct SamaeNativeTool: View {
             Section {
                 SamaeTabHero(icon: "bolt.fill", tint: .pink,
                              title: L("Samae Native Runtime"),
-                             detail: L("Opt-in native SpringBoard hooks on Samae's Terminus engine"))
+                             detail: L("Opt-in native SpringBoard hooks and app tweaks on Samae's Terminus engine"))
             }
             .samaeBannerRow()
 
@@ -69,7 +69,7 @@ struct SamaeNativeTool: View {
                 Section {
                     ToolRow(icon: "checkmark.shield.fill", tint: .orange,
                             title: L("Native mode is active"),
-                            detail: L("Samae's Terminus engine is released for this run. Atria, MilkyWay, DuoMirror, 2nd, NetHUD and the other native tweaks live in the runtime panel."))
+                            detail: L("Samae's Terminus engine is released for this run. Atria, MilkyWay, DuoMirror, 2nd, NetHUD and the other native tweaks live in the runtime panel. Its Apps tab adds Facebook, YouTube, X and TikTok tweaks."))
                     Button {
                         showRuntime = true
                     } label: {
@@ -99,7 +99,7 @@ struct SamaeNativeTool: View {
                 Text(L("Native mode"))
             } footer: {
                 if supported {
-                    Text(L("This stops Samae's Terminus engine and its SpringBoard sessions before the native runtime's kernel engine and hook channel start. Samae's Terminus tools stay disabled for this app run. Wait for the kernel session to close; then use the runtime's Inject button on its Log tab."))
+                    Text(L("This stops Samae's Terminus engine and its SpringBoard sessions before the native runtime's kernel engine and hook channel start. Samae's Terminus tools stay disabled for this app run. Wait for the kernel session to close; then use the runtime's Inject button on its Log tab. After SpringBoard is injected, the Apps tab can inject the Facebook, YouTube, X and TikTok tweaks."))
                 } else {
                     Text(L("The native runtime requires iOS 27.0–27.2.1."))
                 }
@@ -111,7 +111,7 @@ struct SamaeNativeTool: View {
                     .foregroundStyle(.orange)
                 Label(L("Signing: the IPA must keep the arm64e slice. A signer that converts it to plain arm64 cannot run the native runtime."), systemImage: "signature")
                     .foregroundStyle(.secondary)
-                Label(L("Native runtime and tweaks from JinSB by 34306, included with permission: MilkyWay, Atria, DuoMirror, Dock5, NetHUD and 2nd. See Credits."), systemImage: "shippingbox.fill")
+                Label(L("Native runtime and tweaks from JinSB by 34306, included with permission: MilkyWay, Atria, DuoMirror, Dock5, NetHUD and 2nd, plus the app tweak engine. The built-in app tweaks are in the Apps tab. See Credits."), systemImage: "shippingbox.fill")
                     .foregroundStyle(.secondary)
             } header: {
                 Text(L("Important"))

@@ -48,7 +48,7 @@ struct SamaeNativeSourcesTool: View {
                     .foregroundStyle(.secondary)
                 Label(L("Source addresses must use HTTPS."), systemImage: "lock.fill")
                     .foregroundStyle(.secondary)
-                Label(L("Installed JavaScript tweaks run through Samae Native Runtime. Start it from Tweaks & Sources, then tap Inject on its Log tab."),
+                Label(L("Installed JavaScript tweaks run through Samae Native Runtime. Start it from Tweaks & Sources, then tap Inject on its Log tab. Scripts with an app bundle ID appear in the runtime's Apps tab."),
                       systemImage: "bolt.fill")
                     .foregroundStyle(.secondary)
                 Label(L("JavaScript tweaks have the same SpringBoard access as native hooks. Only add sources you trust. A bad tweak can freeze or restart SpringBoard."),

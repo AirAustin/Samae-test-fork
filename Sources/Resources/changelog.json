@@ -1,6 +1,43 @@
 {
   "versions": [
     {
+      "version": "3.9.0",
+      "date": "2026-12-31",
+      "notes": "# Samae 3.9.0\n\nJinSB 2.0 native runtime with tweaks inside apps, and a strict iOS 27.0–27.2.1 gate for every Terminus surface.\n\n## New\n\n- Samae Native Runtime now has JinSB 2.0's Apps tab. After SpringBoard is injected, choose Facebook, YouTube, X or TikTok and tap Inject to run installed source tweaks inside that app. Each entered app gets its own isolated engine copy (three per run), and the tweaks last until the app is closed.\n- The built-in source adds Facebook Plus Lite 1.1, YouTube Lite 1.0, X Lite 1.0 and TikTok Lite 1.0. The script API adds always() and filter(); package.json accepts an app bundle identifier, and tools/make_source.py and source_template carry it.\n- Safer injection: the sleeping helper thread is marked TH_OPT_IDLE so an iOS CPU-time query cannot freeze the phone, the swap stack depth is remembered, the arm64e slice is checked, only idle target threads are armed, the target is stopped while its threads are examined, and an app that ends is handled.\n- The native log now rotates at 4 MB to samae_native_log_old.txt and the in-memory log is capped at 1.5 MB.\n\n## Changed\n\n- Every Terminus tool group, the Tweak Sources entry and the Samae Native Runtime entry are hidden whenever the iOS version/build is outside 27.0–27.2.1. The C kernel gate remains the hard limit; iOS 26 and 27.3+ keep their non-Terminus access routes.\n- JinSB 2.0, the app engine and the app tweak sources are credited in the notice, third-party notices, README and in-app credits.\n\n## Build\n\n- Version **3.9.0 (35)**, arm64e.\n\n## Important\n\n- Compile and static verification only; no physical device was available. The native runtime remains experimental and can freeze or restart SpringBoard or an app.\n\n",
+      "items": [
+        {
+          "icon": "apps.iphone",
+          "title": "Tweaks inside apps",
+          "detail": "The native runtime's Apps tab injects installed source tweaks into Facebook, YouTube, X and TikTok after SpringBoard is injected."
+        },
+        {
+          "icon": "shippingbox.fill",
+          "title": "Built-in app tweaks",
+          "detail": "Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite ship in the Samae source. always() and filter() are added to the script API."
+        },
+        {
+          "icon": "shield.lefthalf.filled",
+          "title": "Safer injection",
+          "detail": "The helper thread is idle during the task lock, the arm64e slice is checked, and only idle app threads are armed after the app is stopped."
+        },
+        {
+          "icon": "doc.text",
+          "title": "Bounded log",
+          "detail": "The native log rotates at 4 MB and the in-memory log is capped, so long runs stay small."
+        },
+        {
+          "icon": "eye.slash",
+          "title": "Terminus shown only on 27.0–27.2.1",
+          "detail": "All Terminus tools, Tweak Sources and Samae Native Runtime are hidden on iOS 26 and iOS 27.3+, while the kernel gate remains enforced."
+        },
+        {
+          "icon": "checkmark.shield",
+          "title": "Credits and validation",
+          "detail": "JinSB 2.0 and the app tweak sources are credited. This build has compile and static checks only."
+        }
+      ]
+    },
+    {
       "version": "3.8.9",
       "date": "2026-12-31",
       "notes": "# Samae 3.8.9\n\nTerminus and tweak fixes from the upstream Terminus project after 3.8.8.\n\n## Fix\n\n- On a Terminus target, the old iOS 26 RemoteCall engine is refused for every process, SpringBoard included. A build without a named Duo target now refuses SpringBoard tweaks instead of using the A13 task_exc_guard slot or iOS 26 layout offsets.\n- iPhone 12 mini, 12, 12 Pro and 12 Pro Max on 24A435 and 24A437 alias the byte-identical 24A446 RemoteCall target. The support matrix admits eight more pairs by default (161 supported, 11 Experimental).\n- Hide Home Bar uses MTLumaDodgePillSettings on iOS 27: it sets the phone and iPad heights, relayouts the Lock Screen bar and restores both in session. The old MaterialKit page-zeroing path and the unused file-page zero helper are removed.\n- Home Layout Extras accepts negative Home extra values down to -40 pt, clamped before the status bar, screen sides and bottom labels. The per-page fallback refuses outward movement.\n- On A13, CarPlay and thermalmonitord open named legacy sessions, thermalmonitord targets its main thread and Powercuff skips the Duo thread override. The device-tweaks UI offers both tools whenever a named session route exists.\n- Cylinder moves to the Cylinder-Reborn v1.2.1 engine: it finds every Home Screen view, reads the real cell grid, defers per-page icon work until a swipe starts, handles tilted effects, restores edge antialiasing and uses the faster flick path. The Suck and icon_random Lua scripts get their upstream edge-case fixes.\n- The upstream project's own UI, localization, log-color and LiveWP/Gravity Lite work is not ported, and the A13 Live Tweaks removal does not apply because Samae's Live Tweaks are Duo-only.\n\n## Build\n\n- Version **3.8.9 (34)**, arm64e.\n\n## Important\n\n- Compile and static verification only; no physical device was available. Terminus tweaks remain experimental.\n\n",

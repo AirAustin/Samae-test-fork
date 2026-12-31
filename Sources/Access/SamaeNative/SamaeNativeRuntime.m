@@ -1,5 +1,6 @@
 #import "SamaeNativeRuntime.h"
 #import "runtime/ViewController.h"
+#import "runtime/AppInject.h"
 #import "runtime/Prefs.h"
 #import "runtime/Sources.h"
 #import "runtime/Bridge.h"
@@ -45,13 +46,18 @@ UIViewController *SamaeNativeRuntimeCreateViewController(void) {
     tweaks.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Tweaks")
         image:[UIImage systemImageNamed:@"slider.horizontal.3"] tag:1];
 
+    UINavigationController *apps = [[UINavigationController alloc]
+        initWithRootViewController:[AppsViewController new]];
+    apps.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Apps")
+        image:[UIImage systemImageNamed:@"app.badge.checkmark"] tag:2];
+
     UINavigationController *sources = [[UINavigationController alloc]
         initWithRootViewController:[SourcesViewController new]];
     sources.tabBarItem = [[UITabBarItem alloc] initWithTitle:T(@"Sources")
-        image:[UIImage systemImageNamed:@"shippingbox"] tag:2];
+        image:[UIImage systemImageNamed:@"shippingbox"] tag:3];
 
     UITabBarController *tabs = [UITabBarController new];
-    tabs.viewControllers = @[log, tweaks, sources];
+    tabs.viewControllers = @[log, tweaks, apps, sources];
     [log.viewControllers.firstObject loadViewIfNeeded];
     return tabs;
 }
