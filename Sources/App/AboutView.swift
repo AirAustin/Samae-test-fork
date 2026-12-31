@@ -11,7 +11,10 @@ import SwiftUI
 struct CreditsView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     private struct Project: Identifiable {
-        var id: String { url }
+        // One contributor can link several projects to the same repository
+        // page (for example the JinSB runtime and its Terminus extensions).
+        // The project name keeps every credit row distinct.
+        var id: String { "\(name)|\(url)" }
         let name: String
         let license: String
         let url: String

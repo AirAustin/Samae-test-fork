@@ -19,7 +19,11 @@ struct ToolsView: View {
 
     /// A single navigable tool row, held as data with a consistent appearance.
     private struct ToolDef: Identifiable {
-        var id: String { icon }
+        // Several tools intentionally share a symbol ("Real App Icon" and
+        // "3 App Bypass" both use app.badge.checkmark). The icon alone is not
+        // a row identity: SwiftUI then reuses one row for both and can hide
+        // the other. Use the complete visible content instead.
+        var id: String { "\(icon)|\(title)|\(detail)" }
         let icon: String
         let tint: Color
         let title: String

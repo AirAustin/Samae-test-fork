@@ -1,5 +1,17 @@
 # Samae changelog
 
+## 3.9.1 (2026-12-31)
+
+Fix the duplicate Tools row reported on 3.8.8.
+
+- **No duplicate Tools rows.** Tools rows used only their SF Symbol as the SwiftUI identity. In App Tweaks, "Real App Icon" and "3 App Bypass" both use `app.badge.checkmark`, so SwiftUI could draw Real App Icon twice and leave 3 App Bypass out. Row identity now includes icon, title and detail; all 39 tools across 10 sections appear once.
+- **Distinct credit rows.** Credits project rows now identify by name and URL. Contributors whose projects share one repository link (34306 and kolbicz) no longer share a row identity.
+- **Checks.** Added a catalog audit covering every Tools section, the seven App Tweaks rows and the credit-project identities. No runtime behavior changed in this patch.
+
+## Build
+
+- Version **3.9.1 (36)**, arm64e.
+
 ## 3.9.0 (2026-12-31)
 
 JinSB 2.0 native runtime with tweaks inside apps, and a strict iOS 27.0–27.2.1 gate for every Terminus surface.

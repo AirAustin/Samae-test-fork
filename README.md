@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.0-blue" alt="Source version 3.9.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.1-blue" alt="Source version 3.9.1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,11 +24,19 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.9.0** brings JinSB 2.0 into **Samae Native Runtime**: a new Apps tab injects source tweaks into Facebook, YouTube, X and TikTok, and the injector now handles CPU-time queries, arm64e.x1 builds, app startup and app exit more safely. The built-in source adds Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite, and the script API gains `always()` and `filter()`. It keeps 3.8.9's Terminus and tweak fixes (RemoteCall fallback refusal, iPhone 12 build aliases, iOS 27 Hide Home Bar, negative Home margins, A13 Powercuff/CarPlay and Cylinder-Reborn v1.2.1) and 3.8.8's JinSB 1.0.14 native-runtime fixes. The runtime still runs on Samae's single newer Terminus engine, compiled into the app with Samae naming and MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD and the built-in JavaScript source. Tweak Sources uses the native source manager, JavaScript runtime and `source_template` format; the repository includes `source_template/` and `source/`. JinSB remains credited. The release keeps 3.8.7's single-engine cleanup, 3.8.5's beta-build fixes, 3.8.4's calibrated Terminus waits, 5 App Dock path, PosterBoard routing and earlier fixes. Every Terminus tool group, Tweak Sources and Samae Native Runtime are shown only on **iOS 27.0–27.2.1**; the rest of Samae still supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on iOS 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on iOS 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
+Version **3.9.1** fixes the duplicated **Real App Icon** row seen in Tools on 3.8.8. In App Tweaks, "Real App Icon" and "3 App Bypass" both use `app.badge.checkmark`, but SwiftUI was using the symbol alone as the row identity, so one row could be drawn twice and the other hidden. Rows now use icon, title and detail, and Credits project rows use name and URL.
+
+It keeps 3.9.0's **JinSB 2.0** native runtime: an **Apps** tab injects source tweaks into Facebook, YouTube, X and TikTok, the built-in source adds Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite, and injection and logs are safer. It also keeps 3.8.9's Terminus and tweak fixes and 3.8.8's JinSB 1.0.14 fixes. Samae's native runtime still runs on its single newer Terminus engine, with Samae naming, Tweak Sources and JinSB credited. Every Terminus tool group, Tweak Sources and Samae Native Runtime are shown only on **iOS 27.0–27.2.1**; the rest of Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-390) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-391) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.9.1
+
+- **No duplicate Tools rows.** App Tweaks has two rows that share the `app.badge.checkmark` symbol: **Real App Icon** and **3 App Bypass**. The tools list used only that symbol as each row's SwiftUI identity, so one row could be drawn twice and the other left out (reported on 3.8.8). The identity now includes icon, title and detail; all 39 tools across 10 sections show once.
+- **Distinct credit rows.** Credits project rows now identify by name and URL, so contributors whose projects share one repository link (34306 and kolbicz) keep every row.
+- **Checked.** Added a catalog audit covering every Tools section, the seven App Tweaks rows and every credit-project ID. No runtime behavior changed in this patch.
 
 ## What’s new in 3.9.0
 

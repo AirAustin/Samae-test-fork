@@ -305,15 +305,20 @@ check("No second Terminus" in doc and "SamaeNativeKernel" in doc
 # Release metadata.
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
 latest = changelog["versions"][0]
-check(latest["version"] == "3.9.0"
-      and "JinSB 2.0" in json.dumps(latest, ensure_ascii=False)
-      and "Apps" in json.dumps(latest, ensure_ascii=False)
-      and "Facebook Plus Lite" in json.dumps(latest, ensure_ascii=False)
-      and "27.0–27.2.1" in json.dumps(latest, ensure_ascii=False)
+check(latest["version"] == "3.9.1"
+      and "Real App Icon" in json.dumps(latest, ensure_ascii=False)
+      and "3 App Bypass" in json.dumps(latest, ensure_ascii=False)
+      and "app.badge.checkmark" in json.dumps(latest, ensure_ascii=False)
       and latest["items"],
-      "in-app release notes list 3.9.0's JinSB 2.0 app tweaks and UI gate")
-check("# Samae 3.9.0" in latest["notes"] and "3.9.0 (35)" in latest["notes"],
-      "3.9.0 notes carry the build number")
+      "in-app release notes list 3.9.1's row-identity fix")
+check("# Samae 3.9.1" in latest["notes"] and "3.9.1 (36)" in latest["notes"],
+      "3.9.1 notes carry the build number")
+prior = next(v for v in changelog["versions"] if v["version"] == "3.9.0")
+check("JinSB 2.0" in json.dumps(prior, ensure_ascii=False)
+      and "Apps" in json.dumps(prior, ensure_ascii=False)
+      and "Facebook Plus Lite" in json.dumps(prior, ensure_ascii=False)
+      and "27.0–27.2.1" in json.dumps(prior, ensure_ascii=False),
+      "3.9.0 still lists its JinSB 2.0 app tweaks and UI gate")
 prior = next(v for v in changelog["versions"] if v["version"] == "3.8.9")
 check("Cylinder-Reborn" in json.dumps(prior, ensure_ascii=False)
       and "MTLumaDodgePillSettings" in json.dumps(prior, ensure_ascii=False),
@@ -322,11 +327,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.0" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.0-blue" in readme
-      and "What’s new in 3.9.0" in readme
-      and 'MARKETING_VERSION: "3.9.0"' in project
-      and 'CURRENT_PROJECT_VERSION: "35"' in project,
-      "source version is 3.9.0 (35)")
+check("## 3.9.1" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.1-blue" in readme
+      and "What’s new in 3.9.1" in readme
+      and 'MARKETING_VERSION: "3.9.1"' in project
+      and 'CURRENT_PROJECT_VERSION: "36"' in project,
+      "source version is 3.9.1 (36)")
 
 raise SystemExit(0 if ok else 1)
